@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Fetched pages and caches
+.cache/
+/cache/
+/indian-bond-analyzer/cache/
+
+# Generated output (reports, data bundles, eval runs)
+/reports/
+/indian-bond-analyzer/reports/
+bundle.json
+indian-bond-analyzer/evals/results/
+
+# Local settings and secrets
+.env
+.env.*
+.claude/settings.local.json
+
+# OS and editors
+.DS_Store
+*.swp
+
+# Test fixtures are always tracked
+!indian-bond-analyzer/tests/fixtures/**
+
+# Real Infomerics press releases: third-party documents, kept locally only.
+# Must stay after the fixtures line above. Tests that need them skip when absent.
+/indian-bond-analyzer/tests/fixtures/infomerics/*.pdf
+
+# Internal working notes: kept locally, never published.
+/.scratch/
+/memory.md
+/source.md
+/Indian bond analysis skill plan and architecture.md
+/AGENTS.md
+/CLAUDE.md
+/CODE_IMPROVEMENT_ADVISOR.md
+/issues/
+/docs/agents/

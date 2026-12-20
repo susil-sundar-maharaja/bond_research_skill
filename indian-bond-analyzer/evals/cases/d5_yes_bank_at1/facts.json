@@ -1,0 +1,210 @@
+{
+  "isin": "INE528G08394",
+  "fields": {
+    "issuer_name": {
+      "value": "Yes Bank Ltd",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Aug 31, 2019 | Yes Bank Ltd|Private Sector Bank"
+    },
+    "issuer_business": {
+      "value": "bank",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Aug 31, 2019 | Yes Bank Ltd|Private Sector Bank"
+    },
+    "issuer_ownership": {
+      "value": "private",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Aug 31, 2019 | Yes Bank Ltd|Private Sector Bank"
+    },
+    "coupon": {
+      "value": "9.0%",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Additional Tier-1 Basel III bonds | INE528G08394 | 18 October 2017 | 9.0 | Perpetual | INR54.15 | IND A-/Negative"
+    },
+    "maturity": {
+      "value": "perpetual",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Additional Tier-1 Basel III bonds | INE528G08394 | 18 October 2017 | 9.0 | Perpetual | INR54.15 | IND A-/Negative"
+    },
+    "security": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "listing": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "issue_size": {
+      "value": "INR54.15 billion",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Additional Tier-1 Basel III bonds | INE528G08394 | 18 October 2017 | 9.0 | Perpetual | INR54.15 | IND A-/Negative"
+    }
+  },
+  "ratings": {
+    "indiaratings": {
+      "rating": {
+        "value": "IND A-",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Additional Tier-1 Basel III bonds | INE528G08394 | 18 October 2017 | 9.0 | Perpetual | INR54.15 | IND A-/Negative"
+      },
+      "outlook": {
+        "value": "Negative",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Additional Tier-1 Basel III bonds | INE528G08394 | 18 October 2017 | 9.0 | Perpetual | INR54.15 | IND A-/Negative"
+      },
+      "as_published": {
+        "value": "IND A-/Negative",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Additional Tier-1 Basel III bonds | INE528G08394 | 18 October 2017 | 9.0 | Perpetual | INR54.15 | IND A-/Negative"
+      },
+      "rating_date": {
+        "value": "2019-08-31",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Aug 31, 2019 | Yes Bank Ltd"
+      },
+      "instrument": {
+        "value": "Additional Tier-1 Basel III bonds",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Additional Tier-1 Basel III bonds | INE528G08394 | 18 October 2017 | 9.0 | Perpetual | INR54.15 | IND A-/Negative"
+      }
+    }
+  },
+  "rating_history": {
+    "indiaratings": [
+      {
+        "rating": {
+          "value": "IND A+",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Additional Tier-1 Basel III Bonds | Long-term | INR111 | IND A-/Negative | IND A+/Negative | IND AA/Negative | IND AA/Stable"
+        },
+        "rating_date": {
+          "value": "2019-05-08",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rating | 8 May 2019 | 2 November 2018 | 19 February 2018"
+        },
+        "instrument": {
+          "value": "Additional Tier-1 Basel III Bonds",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Additional Tier-1 Basel III Bonds | Long-term | INR111 | IND A-/Negative | IND A+/Negative | IND AA/Negative | IND AA/Stable"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND AA",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Additional Tier-1 Basel III Bonds | Long-term | INR111 | IND A-/Negative | IND A+/Negative | IND AA/Negative | IND AA/Stable"
+        },
+        "rating_date": {
+          "value": "2018-11-02",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rating | 8 May 2019 | 2 November 2018 | 19 February 2018"
+        },
+        "instrument": {
+          "value": "Additional Tier-1 Basel III Bonds",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Additional Tier-1 Basel III Bonds | Long-term | INR111 | IND A-/Negative | IND A+/Negative | IND AA/Negative | IND AA/Stable"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND AA",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Additional Tier-1 Basel III Bonds | Long-term | INR111 | IND A-/Negative | IND A+/Negative | IND AA/Negative | IND AA/Stable"
+        },
+        "rating_date": {
+          "value": "2018-02-19",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rating | 8 May 2019 | 2 November 2018 | 19 February 2018"
+        },
+        "instrument": {
+          "value": "Additional Tier-1 Basel III Bonds",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Additional Tier-1 Basel III Bonds | Long-term | INR111 | IND A-/Negative | IND A+/Negative | IND AA/Negative | IND AA/Stable"
+        }
+      }
+    ]
+  },
+  "financials": {
+    "period_end": "2019-03-31",
+    "period_label": "FY19",
+    "metrics": {
+      "gnpa": {
+        "value": "3.22%",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/38473",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "its gross NPAs increased to 3.22% in FY19 (FY18: 1.28%)"
+      }
+    }
+  },
+  "stated_warnings": [],
+  "news": {
+    "status": "agent_found",
+    "source_url": null,
+    "fetched_at": null,
+    "items": [
+      {
+        "category": "rating_action",
+        "outlet": "Business Standard",
+        "date": "2019-08-28",
+        "source_url": "https://www.business-standard.com/amp/article/markets/yes-bank-dips-10-as-moody-s-downgrades-ratings-outlook-negative-119082800670_1.html",
+        "fetched_at": "2026-12-19",
+        "quote": "YES Bank dips 10% as Moody's downgrades ratings with negative outlook",
+        "signal": "rating_cut_elsewhere"
+      },
+      {
+        "category": "issue_related",
+        "outlet": "Business Standard",
+        "date": "2018-09-21",
+        "source_url": "https://www.business-standard.com/amp/article/reuters/yes-bank-loses-3-1-billion-in-market-value-after-rbi-curtails-ceo-s-term-118092100540_1.html",
+        "fetched_at": "2026-12-19",
+        "quote": "Yes Bank loses $3.1 billion in market value after RBI curtails CEO's term",
+        "signal": "management_or_auditor_exit"
+      }
+    ]
+  }
+}

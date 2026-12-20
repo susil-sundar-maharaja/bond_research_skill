@@ -1,0 +1,88 @@
+{
+  "isin": "INE115A07QA1",
+  "fields": {
+    "issuer_name": {
+      "value": "LIC Housing Finance Limited",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer name is LIC Housing Finance Limited"
+    },
+    "issuer_business": {
+      "value": "hfc",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer business is hfc"
+    },
+    "issuer_ownership": {
+      "value": "private",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer ownership is private"
+    },
+    "coupon": {
+      "value": "7.75% p.a.",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: coupon is 7.75% p.a."
+    },
+    "maturity": {
+      "value": "2029-07-20",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: maturity is 2029-07-20"
+    },
+    "security": {
+      "value": "secured",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: security is secured"
+    },
+    "listing": {
+      "value": "listed",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: listing is listed"
+    },
+    "issue_size": {
+      "value": "Rs 750 crore",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issue size is Rs 750 crore"
+    }
+  },
+  "issue_purpose": {
+    "this_issue": {
+      "status": "agent_found",
+      "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-hfc-kid-2026.pdf",
+      "fetched_at": "2026-12-15",
+      "issue_date": "2026-05-06",
+      "objects": [
+        {
+          "quote": "Onward lending and financing activities of the Company, 90% of the issue",
+          "share": "90%"
+        },
+        {
+          "quote": "General corporate purposes, up to 10% of the issue",
+          "share": "10%"
+        }
+      ],
+      "issue_size": {
+        "value": "Rs 500 Cr",
+        "quote": "Base issue of Rs 500 Cr"
+      }
+    },
+    "earlier_issues": {
+      "status": "not_found",
+      "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-hfc-earlier.html",
+      "fetched_at": "2026-12-15"
+    }
+  }
+}

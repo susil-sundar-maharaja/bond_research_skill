@@ -1,0 +1,3 @@
+# Runtime dependencies, pinned (name==version). Preflight checks them.
+# Each one is added by the ticket that first needs it, after approval.
+pypdf==7.4.0  # reads rating press release PDFs (ticket 08)

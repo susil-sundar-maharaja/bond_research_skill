@@ -1,0 +1,16 @@
+{
+  "id": "s2_hdfc_bank",
+  "isin": "INE040A08393",
+  "issuer": "HDFC Bank Limited",
+  "group": "safe",
+  "default_date": null,
+  "snapshot_date": "2026-12-19",
+  "expected": {
+    "max_band": "Moderate",
+    "note": "India's largest private bank, Crisil AAA/Stable infrastructure bonds (2026-06-23)."
+  },
+  "why_chosen": "Large private bank with an AAA Rating and low GNPA: the skill must not show High concern.",
+  "sources": [
+    "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html"
+  ]
+}

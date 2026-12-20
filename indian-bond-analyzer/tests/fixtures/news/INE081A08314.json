@@ -1,0 +1,67 @@
+{
+  "isin": "INE081A08314",
+  "fields": {
+    "issuer_name": {
+      "value": "Tata Steel Limited",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE081A08314",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer name is Tata Steel Limited"
+    },
+    "issuer_business": {
+      "value": "other",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE081A08314",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer business is other"
+    },
+    "issuer_ownership": {
+      "value": "private",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE081A08314",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer ownership is private"
+    },
+    "coupon": {
+      "value": "8.15% p.a.",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE081A08314",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: coupon is 8.15% p.a."
+    },
+    "maturity": {
+      "value": "2027-10-01",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE081A08314",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: maturity is 2027-10-01"
+    },
+    "security": {
+      "value": "unsecured",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE081A08314",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: security is unsecured"
+    },
+    "listing": {
+      "value": "unlisted",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE081A08314",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: listing is unlisted"
+    },
+    "issue_size": {
+      "value": "Rs 1,000 crore",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE081A08314",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issue size is Rs 1,000 crore"
+    }
+  },
+  "news": {
+    "status": "not_found",
+    "source_url": "https://economictimes.indiatimes.com/synthetic-company/search",
+    "fetched_at": "2026-12-16",
+    "items": []
+  }
+}

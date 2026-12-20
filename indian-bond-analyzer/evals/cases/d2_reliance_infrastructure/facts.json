@@ -1,0 +1,375 @@
+{
+  "isin": "INE036A07104",
+  "fields": {
+    "issuer_name": {
+      "value": "Reliance Infrastructure Limited",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Reliance Infrastructure Limited"
+    },
+    "issuer_business": {
+      "value": "other",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "The company mainly undertakes distribution of electricity in its licence area of suburban Mumbai."
+    },
+    "issuer_ownership": {
+      "value": "private",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "RInfra is one of the main companies of the Reliance Anil Dhirubhai Ambani group"
+    },
+    "coupon": {
+      "value": "10.50%",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE036A07104\tDebentures\t27-Jan-12\t10.50%\t27-Jul-18\t585"
+    },
+    "maturity": {
+      "value": "2018-07-27",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE036A07104\tDebentures\t27-Jan-12\t10.50%\t27-Jul-18\t585"
+    },
+    "security": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "listing": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "issue_size": {
+      "value": "Rs 585 Crore",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Rs.585 Crore Non Convertible Debentures"
+    }
+  },
+  "ratings": {
+    "crisil": {
+      "rating": {
+        "value": "CRISIL BBB+",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "28-06-18 \tCRISIL BBB+/Watch Developing"
+      },
+      "as_published": {
+        "value": "CRISIL BBB+/Watch Developing",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "28-06-18 \tCRISIL BBB+/Watch Developing"
+      },
+      "watch": {
+        "value": "Watch Developing",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "CRISIL BBB+/Watch Developing"
+      },
+      "rating_date": {
+        "value": "2018-06-28",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "28-06-18 \tCRISIL BBB+/Watch Developing"
+      },
+      "instrument": {
+        "value": "Non Convertible Debentures",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Rs.585 Crore Non Convertible Debentures"
+      }
+    }
+  },
+  "financials": {
+    "period_end": "2018-03-31",
+    "period_label": "FY18",
+    "metrics": {
+      "gearing": {
+        "value": "0.61",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Adjusted Debt/Adjusted Networth\tTimes\t0.61\t0.83"
+      },
+      "interest_cover": {
+        "value": "1.87",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Interest Coverage\tTimes\t1.87\t1.85"
+      }
+    }
+  },
+  "rating_history": {
+    "crisil": [
+      {
+        "rating": {
+          "value": "CRISIL BBB+",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "03-04-18 \tCRISIL BBB+/Watch Developing"
+        },
+        "rating_date": {
+          "value": "2018-04-03",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "03-04-18 \tCRISIL BBB+/Watch Developing"
+        },
+        "instrument": {
+          "value": "Non Convertible Debentures",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rs.585 Crore Non Convertible Debentures"
+        }
+      },
+      {
+        "rating": {
+          "value": "CRISIL BBB+",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "02-01-18 \tCRISIL BBB+/Watch Developing"
+        },
+        "rating_date": {
+          "value": "2018-01-02",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "02-01-18 \tCRISIL BBB+/Watch Developing"
+        },
+        "instrument": {
+          "value": "Non Convertible Debentures",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rs.585 Crore Non Convertible Debentures"
+        }
+      },
+      {
+        "rating": {
+          "value": "CRISIL BBB+",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "13-11-17 \tCRISIL BBB+/Watch Negative"
+        },
+        "rating_date": {
+          "value": "2017-11-13",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "13-11-17 \tCRISIL BBB+/Watch Negative"
+        },
+        "instrument": {
+          "value": "Non Convertible Debentures",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rs.585 Crore Non Convertible Debentures"
+        }
+      },
+      {
+        "rating": {
+          "value": "CRISIL BBB+",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "26-07-17 \tCRISIL BBB+/Watch Negative"
+        },
+        "rating_date": {
+          "value": "2017-07-26",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "26-07-17 \tCRISIL BBB+/Watch Negative"
+        },
+        "instrument": {
+          "value": "Non Convertible Debentures",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rs.585 Crore Non Convertible Debentures"
+        }
+      },
+      {
+        "rating": {
+          "value": "CRISIL A-",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "26-04-17 \tCRISIL A-/Watch Negative"
+        },
+        "rating_date": {
+          "value": "2017-04-26",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "26-04-17 \tCRISIL A-/Watch Negative"
+        },
+        "instrument": {
+          "value": "Non Convertible Debentures",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rs.585 Crore Non Convertible Debentures"
+        }
+      },
+      {
+        "rating": {
+          "value": "CRISIL A-",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "30-12-16 \tCRISIL A-/Watch Negative"
+        },
+        "rating_date": {
+          "value": "2016-12-30",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "30-12-16 \tCRISIL A-/Watch Negative"
+        },
+        "instrument": {
+          "value": "Non Convertible Debentures",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rs.585 Crore Non Convertible Debentures"
+        }
+      },
+      {
+        "rating": {
+          "value": "CRISIL A-",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "10-10-16 \tCRISIL A-/Watch Negative"
+        },
+        "rating_date": {
+          "value": "2016-10-10",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "10-10-16 \tCRISIL A-/Watch Negative"
+        },
+        "instrument": {
+          "value": "Non Convertible Debentures",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rs.585 Crore Non Convertible Debentures"
+        }
+      },
+      {
+        "rating": {
+          "value": "CRISIL A-",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "12-02-16 \tCRISIL A-/Watch Negative"
+        },
+        "rating_date": {
+          "value": "2016-02-12",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "12-02-16 \tCRISIL A-/Watch Negative"
+        },
+        "instrument": {
+          "value": "Non Convertible Debentures",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rs.585 Crore Non Convertible Debentures"
+        }
+      },
+      {
+        "rating": {
+          "value": "CRISIL A",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "08-12-15 \tCRISIL A/Watch Negative"
+        },
+        "rating_date": {
+          "value": "2015-12-08",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "08-12-15 \tCRISIL A/Watch Negative"
+        },
+        "instrument": {
+          "value": "Non Convertible Debentures",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rs.585 Crore Non Convertible Debentures"
+        }
+      },
+      {
+        "rating": {
+          "value": "CRISIL A",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "22-05-15 \tCRISIL A/Watch Negative"
+        },
+        "rating_date": {
+          "value": "2015-05-22",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "22-05-15 \tCRISIL A/Watch Negative"
+        },
+        "instrument": {
+          "value": "Non Convertible Debentures",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rs.585 Crore Non Convertible Debentures"
+        }
+      },
+      {
+        "rating": {
+          "value": "CRISIL A",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "20-03-15 \tCRISIL A/Watch Negative"
+        },
+        "rating_date": {
+          "value": "2015-03-20",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "20-03-15 \tCRISIL A/Watch Negative"
+        },
+        "instrument": {
+          "value": "Non Convertible Debentures",
+          "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "Rs.585 Crore Non Convertible Debentures"
+        }
+      }
+    ]
+  }
+}

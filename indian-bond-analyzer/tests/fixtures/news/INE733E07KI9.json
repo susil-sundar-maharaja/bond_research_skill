@@ -1,0 +1,100 @@
+{
+  "isin": "INE733E07KI9",
+  "fields": {
+    "issuer_name": {
+      "value": "NTPC Limited",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer name is NTPC Limited"
+    },
+    "issuer_business": {
+      "value": "other",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer business is other"
+    },
+    "issuer_ownership": {
+      "value": "government",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer ownership is government"
+    },
+    "coupon": {
+      "value": "7.32% p.a.",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: coupon is 7.32% p.a."
+    },
+    "maturity": {
+      "value": "2029-07-17",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: maturity is 2029-07-17"
+    },
+    "security": {
+      "value": "unsecured",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: security is unsecured"
+    },
+    "listing": {
+      "value": "listed",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: listing is listed"
+    },
+    "issue_size": {
+      "value": "Rs 3,000 crore",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issue size is Rs 3,000 crore"
+    }
+  },
+  "news": {
+    "status": "agent_found",
+    "source_url": null,
+    "fetched_at": null,
+    "items": [
+      {
+        "category": "issue_related",
+        "outlet": "Economic Times",
+        "date": "2026-10-14",
+        "source_url": "https://economictimes.indiatimes.com/markets/bonds/synthetic-psu-raises-funds/articleshow/1.cms",
+        "fetched_at": "2026-12-16",
+        "quote": "SYNTHETIC: Synthetic PSU raises funds through bonds"
+      },
+      {
+        "category": "issue_related",
+        "outlet": "Mint",
+        "date": "2026-10-15",
+        "source_url": "https://www.livemint.com/market/synthetic-psu-raises-funds",
+        "fetched_at": "2026-12-16",
+        "quote": "SYNTHETIC: Synthetic PSU raises funds through bonds!"
+      },
+      {
+        "category": "issue_related",
+        "outlet": "Economic Times",
+        "date": "2026-10-14",
+        "source_url": "https://www.economictimes.indiatimes.com/markets/bonds/synthetic-psu-raises-funds/articleshow/1.cms?utm_source=newsletter#top",
+        "fetched_at": "2026-12-16",
+        "quote": "SYNTHETIC: A newsletter copy of the same page"
+      },
+      {
+        "category": "results",
+        "outlet": "Moneycontrol",
+        "date": "2026-11-05",
+        "source_url": "https://www.moneycontrol.com/news/business/synthetic-psu-q2-results-1.html",
+        "fetched_at": "2026-12-16",
+        "quote": "SYNTHETIC: Synthetic PSU net profit for the quarter"
+      }
+    ]
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "isin": "INE121H07CA4",
+  "fields": {
+    "issuer_name": {
+      "value": "IL&FS Financial Services Ltd",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/33836",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "IL&FS Financial Services Ltd"
+    },
+    "issuer_business": {
+      "value": "nbfc",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/33836",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "IFIN is a systemically important non-banking finance company"
+    },
+    "issuer_ownership": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "coupon": {
+      "value": "8.75%",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/33836",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE121H07CA4 28 March 2018 8.75 28 March 2023 INR2,000.00"
+    },
+    "maturity": {
+      "value": "2023-03-28",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/33836",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE121H07CA4 28 March 2018 8.75 28 March 2023 INR2,000.00"
+    },
+    "security": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "listing": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "issue_size": {
+      "value": "INR2,000.00 million",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/33836",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE121H07CA4 28 March 2018 8.75 28 March 2023 INR2,000.00"
+    }
+  },
+  "ratings": {
+    "indiaratings": {
+      "rating": {
+        "value": "IND AA",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/33836",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "IND AA/RWN"
+      },
+      "as_published": {
+        "value": "IND AA/RWN",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/33836",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "IND AA/RWN"
+      },
+      "watch": {
+        "value": "RWN",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/33836",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "IND AA/RWN"
+      },
+      "rating_date": {
+        "value": "2018-08-24",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/33836",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "24 August 2018"
+      },
+      "instrument": {
+        "value": "Non-convertible debentures",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/33836",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Non-convertible debentures* (NCDs)"
+      }
+    }
+  },
+  "financials": {
+    "period_end": "2018-03-31",
+    "period_label": "FY18",
+    "metrics": {
+      "gnpa": {
+        "value": "5.30%",
+        "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/73210",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Gross NPA% 2.80% 3.30% 5.30%"
+      },
+      "capital_adequacy": {
+        "value": "17.25%",
+        "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/73210",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "it declined to 17.25% as of March 31, 2018 owing to the increase in loan-book"
+      }
+    }
+  },
+  "group_entities": [
+    {
+      "name": "Infrastructure Leasing & Financial Services Limited",
+      "relation": "parent",
+      "relation_quote": "IL&FS Financial Services Ltd. (IFIN) is a wholly owned subsidiary of Infrastructure Leasing and Financial Services Limited (IL&FS)",
+      "relation_source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/73210",
+      "fetched_at": "2026-12-20"
+    },
+    {
+      "name": "IL&FS Transportation Networks Limited",
+      "relation": "sister",
+      "via": "Infrastructure Leasing & Financial Services Limited",
+      "relation_quote": "ITNL was incorporated in 2000 as a wholly owned subsidiary of IL&FS Limited (IL&FS, rated [ICRA]AAA (Stable)/[ICRA]A1+) as a vehicle for housing and consolidating the surface transportation business of the IL&FS Group.",
+      "entity_quote": "IL&FS Transportation Networks Limited (ITNL)",
+      "relation_source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/71792",
+      "fetched_at": "2026-12-20",
+      "warnings": [
+        {
+          "category": "payment_delay",
+          "quote": "ICRA notes that on June 22, 2018, IL&FS Transportation Networks Limited (ITNL) has informed Bombay Stock Exchange regarding one day delay in redemption of commercial paper amounting to Rs.100 crore with redemption date of June 21, 2018.",
+          "date": "2018-06-28",
+          "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/71209",
+          "fetched_at": "2026-12-20"
+        },
+        {
+          "category": "rating_cut",
+          "quote": "ICRA has downgraded the long-term rating outstanding on the Rs. 2000.0 crore NCD programme and Rs.490 crore term loans of IL&FS Transportation Networks Limited (ITNL) to [ICRA]BB (pronounced ICRA double B) from [ICRA]A- (pronounced ICRA A minus).",
+          "date": "2018-07-23",
+          "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/71792",
+          "fetched_at": "2026-12-20"
+        },
+        {
+          "category": "refinancing_risk",
+          "quote": "The ratings continue to remain constrained by the high refinancing risk given sizable near-term debt repayment obligations despite efforts being made by the company to elongate its debt maturity profile.",
+          "date": "2018-07-23",
+          "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/71792",
+          "fetched_at": "2026-12-20"
+        }
+      ]
+    }
+  ],
+  "defaults": {
+    "history_status": {
+      "value": null,
+      "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/73210",
+      "fetched_at": "2026-12-20",
+      "status": "not_found"
+    },
+    "payment_status_status": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    }
+  }
+}

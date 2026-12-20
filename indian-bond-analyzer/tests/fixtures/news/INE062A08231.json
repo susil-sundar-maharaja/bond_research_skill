@@ -1,0 +1,92 @@
+{
+  "isin": "INE062A08231",
+  "fields": {
+    "issuer_name": {
+      "value": "State Bank of India",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE062A08231",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer name is State Bank of India"
+    },
+    "issuer_business": {
+      "value": "bank",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE062A08231",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer business is bank"
+    },
+    "issuer_ownership": {
+      "value": "government",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE062A08231",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer ownership is government"
+    },
+    "coupon": {
+      "value": "8.34% p.a.",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE062A08231",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: coupon is 8.34% p.a."
+    },
+    "maturity": {
+      "value": "perpetual",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE062A08231",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: maturity is perpetual"
+    },
+    "security": {
+      "value": "unsecured",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE062A08231",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: security is unsecured"
+    },
+    "listing": {
+      "value": "listed",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE062A08231",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: listing is listed"
+    },
+    "issue_size": {
+      "value": "Rs 1,000 crore",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE062A08231",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issue size is Rs 1,000 crore"
+    }
+  },
+  "news": {
+    "status": "agent_found",
+    "source_url": null,
+    "fetched_at": null,
+    "items": [
+      {
+        "category": "legal_or_default",
+        "outlet": "Reuters",
+        "date": "2026-06-10",
+        "source_url": "https://www.reuters.com/business/finance/synthetic-bank-probe",
+        "fetched_at": "2026-12-16",
+        "quote": "SYNTHETIC: Regulator names alleged fraud in a loan account at Synthetic Bank"
+      },
+      {
+        "category": "rating_action",
+        "outlet": "ICRA",
+        "date": "2026-05-20",
+        "source_url": "https://www.icra.in/Rationale/ShowRationaleReport/?Id=synthetic",
+        "fetched_at": "2026-12-16",
+        "quote": "SYNTHETIC: Rating assigned to Tier 2 bonds"
+      },
+      {
+        "category": "results",
+        "outlet": "Financial Express",
+        "date": "2025-09-30",
+        "source_url": "https://www.financialexpress.com/market/synthetic-bank-q2-fy26/",
+        "fetched_at": "2026-12-16",
+        "quote": "SYNTHETIC: Quarter results more than a year old"
+      }
+    ]
+  }
+}

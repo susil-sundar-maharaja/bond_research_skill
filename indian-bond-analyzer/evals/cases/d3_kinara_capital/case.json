@@ -1,0 +1,20 @@
+{
+  "id": "d3_kinara_capital",
+  "isin": "INE200W07381",
+  "issuer": "Kinara Capital Private Limited",
+  "group": "defaulted",
+  "default_date": "2025-08-01",
+  "snapshot_date": "2025-07-31",
+  "expected": {
+    "min_band": "Elevated",
+    "signals_any": [
+      "sharp_drop",
+      "high_rating_before_default"
+    ],
+    "note": "On 2025-07-31 India Ratings had the NCDs at IND BBB-/Negative after IND BBB+ in 2024; IND C followed on 2025-08-01 and IND D on 2025-08-08 for delays in meeting debt obligations."
+  },
+  "why_chosen": "Full-data re-test 2026-12-19 adds ICRA (2025-06-18, NCD programme; its annexure names another ISIN of the Issuer) and CRAR from the same ICRA rationale. Recent MSME-lender NBFC default (India Ratings 2025-08-08: 'recent delays in meeting debt obligations'). default_date is the IND C action of 2025-08-01, the first sign in the record. Snapshot: User decision 2026-12-19: values dated on/before snapshot_date may be read from a later page (e.g. its rating history table); values dated after snapshot_date are never used. All Ratings come from the rating history table of the 2025-08-08 release. GNPA and capital adequacy are not stated on that page, so Financials are left Not checked.",
+  "sources": [
+    "https://www.indiaratings.co.in/pressrelease/78210"
+  ]
+}

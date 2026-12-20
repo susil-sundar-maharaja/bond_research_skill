@@ -1,0 +1,74 @@
+{
+  "isin": "INE01CY077R3",
+  "fields": {
+    "issuer_name": {
+      "value": "ICL Fincorp Limited",
+      "source_url": "https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Bonds of ICL Fincorp Limited (ICLFL)"
+    },
+    "issuer_business": {
+      "value": "nbfc",
+      "source_url": "https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "started its non-banking financial services operation in 1999 with the approval of Reserve Bank of India"
+    },
+    "issuer_ownership": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "coupon": {
+      "value": "12.00%",
+      "source_url": "https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE01CY077R3 Non-Convertible Debentures (NCD) 19 Apr 2024 12.00 19 Apr 2027 17.72 Simple ACUITE BBB- | Stable | Reaffirmed"
+    },
+    "maturity": {
+      "value": "2027-04-19",
+      "source_url": "https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE01CY077R3 Non-Convertible Debentures (NCD) 19 Apr 2024 12.00 19 Apr 2027 17.72 Simple ACUITE BBB- | Stable | Reaffirmed"
+    },
+    "security": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "listing": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "issue_size": {
+      "value": "Rs 17.72 Cr",
+      "source_url": "https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE01CY077R3 Non-Convertible Debentures (NCD) 19 Apr 2024 12.00 19 Apr 2027 17.72 Simple ACUITE BBB- | Stable | Reaffirmed"
+    }
+  },
+  "rating_pages": {
+    "acuite": "https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26"
+  },
+  "financials": {
+    "period_end": "2025-03-31",
+    "period_label": "FY25",
+    "metrics": {
+      "capital_adequacy": {
+        "value": "19.65%",
+        "source_url": "https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Capital to risk assets ratio(CRAR) stood at 19.65 percent as on March 31st 2025"
+      }
+    }
+  }
+}

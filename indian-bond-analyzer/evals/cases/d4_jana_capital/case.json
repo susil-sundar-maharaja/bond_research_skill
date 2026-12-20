@@ -1,0 +1,20 @@
+{
+  "id": "d4_jana_capital",
+  "isin": "INE028U08057",
+  "issuer": "Jana Capital Limited",
+  "group": "defaulted",
+  "default_date": "2026-06-30",
+  "snapshot_date": "2026-06-29",
+  "expected": {
+    "min_band": "Elevated",
+    "signals_any": [
+      "sharp_drop",
+      "high_rating_before_default"
+    ],
+    "note": "A sub-investment-grade (IND BB/Stable) holding company whose NCD maturity due 2026-06-30 was extended, which India Ratings treated as a Distressed Debt Exchange and a default."
+  },
+  "why_chosen": "Recent default by tenor extension (India Ratings 2026-06-30), rated below investment grade for years: tests whether a junk Rating alone gives Elevated concern. Snapshot: User decision 2026-12-19: values dated on/before snapshot_date may be read from a later page (e.g. its rating history table); values dated after snapshot_date are never used. All Ratings come from the rating history table of the 2026-06-30 release; no GNPA or capital adequacy is stated there.",
+  "sources": [
+    "https://www.indiaratings.co.in/pressrelease/83984"
+  ]
+}

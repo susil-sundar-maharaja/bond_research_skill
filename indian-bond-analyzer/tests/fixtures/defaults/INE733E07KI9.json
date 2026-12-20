@@ -1,0 +1,75 @@
+{
+  "isin": "INE733E07KI9",
+  "fields": {
+    "issuer_name": {
+      "value": "Synthetic Clean Issuer Limited",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer name is Synthetic Clean Issuer Limited"
+    },
+    "issuer_business": {
+      "value": "other",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer business is other"
+    },
+    "issuer_ownership": {
+      "value": "government",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer ownership is government"
+    },
+    "coupon": {
+      "value": "7.32% p.a.",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: coupon is 7.32% p.a."
+    },
+    "maturity": {
+      "value": "2029-07-17",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: maturity is 2029-07-17"
+    },
+    "security": {
+      "value": "unsecured",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: security is unsecured"
+    },
+    "listing": {
+      "value": "listed",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: listing is listed"
+    },
+    "issue_size": {
+      "value": "Rs 3,000 crore",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issue size is Rs 3,000 crore"
+    }
+  },
+  "defaults": {
+    "history_status": {
+      "value": null,
+      "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-four-a.pdf",
+      "fetched_at": "2026-12-15",
+      "status": "not_found"
+    },
+    "payment_status_status": {
+      "value": null,
+      "source_url": "https://nsearchives.nseindia.com/corporate/synthetic-four-b.pdf",
+      "fetched_at": "2026-12-15",
+      "status": "not_found"
+    }
+  }
+}

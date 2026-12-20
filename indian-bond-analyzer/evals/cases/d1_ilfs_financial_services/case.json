@@ -1,0 +1,21 @@
+{
+  "id": "d1_ilfs_financial_services",
+  "isin": "INE121H07CA4",
+  "issuer": "IL&FS Financial Services Ltd",
+  "group": "defaulted",
+  "default_date": "2018-08-28",
+  "snapshot_date": "2018-08-27",
+  "expected": {
+    "min_band": "Elevated",
+    "signals_any": [
+      "sharp_drop",
+      "high_rating_before_default"
+    ],
+    "note": "Expected by the PRD goal: the skill should flag a Bond about to default. A real Reader on 2018-08-27 saw IND AA on Rating Watch Negative; a Low band here is an honest miss."
+  },
+  "why_chosen": "AAA-rated NBFC whose group failure started India's 2018 shadow-bank crisis; ICRA records CP redemption delays from 2018-08-28. Snapshot: User decision 2026-12-19: values dated on/before snapshot_date may come from a later page. The India Ratings Rating of 24 August 2018 is read from the rating history table of the 2018-09-11 release; that release's own IND C is never used. FY18 figures (period end 2018-03-31) are read from ICRA's 2018-09-17 rationale.",
+  "sources": [
+    "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/73210",
+    "https://www.indiaratings.co.in/pressrelease/33933"
+  ]
+}

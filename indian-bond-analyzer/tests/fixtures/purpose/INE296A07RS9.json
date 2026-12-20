@@ -1,0 +1,123 @@
+{
+  "isin": "INE296A07RS9",
+  "fields": {
+    "issuer_name": {
+      "value": "Bajaj Finance Limited",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer name is Bajaj Finance Limited"
+    },
+    "issuer_business": {
+      "value": "nbfc",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer business is nbfc"
+    },
+    "issuer_ownership": {
+      "value": "private",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer ownership is private"
+    },
+    "coupon": {
+      "value": "7.90% p.a.",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: coupon is 7.90% p.a."
+    },
+    "maturity": {
+      "value": "2028-03-15",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: maturity is 2028-03-15"
+    },
+    "security": {
+      "value": "secured",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: security is secured"
+    },
+    "listing": {
+      "value": "listed",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: listing is listed"
+    },
+    "issue_size": {
+      "value": "Rs 500 crore",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issue size is Rs 500 crore"
+    }
+  },
+  "issue_purpose": {
+    "this_issue": {
+      "status": "agent_found",
+      "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-nbfc-kid-2026.pdf",
+      "fetched_at": "2026-12-15",
+      "issue_date": "2026-02-12",
+      "objects": [
+        {
+          "quote": "Onward lending, financing activities and repayment of existing borrowings of the Company, to the extent of 75% of the issue",
+          "share": "75%"
+        },
+        {
+          "quote": "General corporate purposes, up to 25% of the issue",
+          "share": "25%"
+        }
+      ],
+      "issue_size": {
+        "value": "Rs 1,000 Cr",
+        "quote": "Base issue of Rs 1,000 Cr with no green shoe"
+      }
+    },
+    "earlier_issues": {
+      "status": "agent_found",
+      "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-nbfc-earlier.html",
+      "fetched_at": "2026-12-15",
+      "issues": [
+        {
+          "status": "agent_found",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-nbfc-kid-2023.pdf",
+          "fetched_at": "2026-12-15",
+          "issue_date": "2023-03-10",
+          "objects": [
+            {
+              "quote": "Repayment and prepayment of existing borrowings of the Company"
+            }
+          ]
+        },
+        {
+          "status": "agent_found",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-nbfc-kid-2024.pdf",
+          "fetched_at": "2026-12-15",
+          "issue_date": "2024-04-15",
+          "objects": [
+            {
+              "quote": "Repayment and prepayment of existing borrowings of the Company"
+            }
+          ]
+        },
+        {
+          "status": "agent_found",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-nbfc-kid-2025.pdf",
+          "fetched_at": "2026-12-15",
+          "issue_date": "2025-05-20",
+          "objects": [
+            {
+              "quote": "Repayment and prepayment of existing borrowings of the Company, and onward lending"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

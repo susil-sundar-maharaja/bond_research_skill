@@ -1,0 +1,203 @@
+{
+  "isin": "INE296A07RS9",
+  "fields": {
+    "issuer_name": {
+      "value": "Bajaj Finance Limited",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer name is Bajaj Finance Limited"
+    },
+    "issuer_business": {
+      "value": "nbfc",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer business is nbfc"
+    },
+    "issuer_ownership": {
+      "value": "private",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer ownership is private"
+    },
+    "coupon": {
+      "value": "7.90% p.a.",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: coupon is 7.90% p.a."
+    },
+    "maturity": {
+      "value": "2031-03-31",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: maturity is 2031-03-31"
+    },
+    "security": {
+      "value": "secured",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: security is secured"
+    },
+    "listing": {
+      "value": "listed",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: listing is listed"
+    },
+    "issue_size": {
+      "value": "Rs 500 crore",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issue size is Rs 500 crore"
+    }
+  },
+  "ratings": {
+    "crisil": {
+      "rating": {
+        "value": "CRISIL AA-",
+        "source_url": "https://www.crisilratings.com/en/rationale/synthetic-now.html",
+        "fetched_at": "2026-12-15",
+        "status": "agent_found",
+        "quote": "SYNTHETIC: CRISIL AA-"
+      },
+      "rating_date": {
+        "value": "2026-06-01",
+        "source_url": "https://www.crisilratings.com/en/rationale/synthetic-now.html",
+        "fetched_at": "2026-12-15",
+        "status": "agent_found",
+        "quote": "SYNTHETIC: 2026-06-01"
+      },
+      "instrument": {
+        "value": "Non-convertible debentures",
+        "source_url": "https://www.crisilratings.com/en/rationale/synthetic-now.html",
+        "fetched_at": "2026-12-15",
+        "status": "agent_found",
+        "quote": "SYNTHETIC: Non-convertible debentures"
+      }
+    },
+    "icra": {
+      "rating": {
+        "value": "[ICRA]A",
+        "source_url": "https://www.icra.in/Rationale/synthetic-now",
+        "fetched_at": "2026-12-15",
+        "status": "agent_found",
+        "quote": "SYNTHETIC: [ICRA]A"
+      },
+      "rating_date": {
+        "value": "2026-07-01",
+        "source_url": "https://www.icra.in/Rationale/synthetic-now",
+        "fetched_at": "2026-12-15",
+        "status": "agent_found",
+        "quote": "SYNTHETIC: 2026-07-01"
+      },
+      "instrument": {
+        "value": "Non-convertible debentures",
+        "source_url": "https://www.icra.in/Rationale/synthetic-now",
+        "fetched_at": "2026-12-15",
+        "status": "agent_found",
+        "quote": "SYNTHETIC: Non-convertible debentures"
+      }
+    }
+  },
+  "rating_history": {
+    "crisil": [
+      {
+        "rating": {
+          "value": "CRISIL AAA",
+          "source_url": "https://www.crisilratings.com/en/rationale/synthetic-old.html",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: CRISIL AAA"
+        },
+        "rating_date": {
+          "value": "2025-09-01",
+          "source_url": "https://www.crisilratings.com/en/rationale/synthetic-old.html",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: 2025-09-01"
+        },
+        "instrument": {
+          "value": "Non-convertible debentures",
+          "source_url": "https://www.crisilratings.com/en/rationale/synthetic-old.html",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: Non-convertible debentures"
+        },
+        "action": {
+          "value": "assigned",
+          "source_url": "https://www.crisilratings.com/en/rationale/synthetic-old.html",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: assigned"
+        }
+      }
+    ]
+  },
+  "defaults": {
+    "events": [
+      {
+        "event_date": {
+          "value": "2026-08-10",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-a.pdf",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: 2026-08-10"
+        },
+        "kind": {
+          "value": "default",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-a.pdf",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: default"
+        },
+        "description": {
+          "value": "Interest payment not made on the due date",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-a.pdf",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: Interest payment not made on the due date"
+        }
+      }
+    ],
+    "payment_status_status": {
+      "value": null,
+      "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-b.pdf",
+      "fetched_at": "2026-12-15",
+      "status": "not_found"
+    }
+  },
+  "trust_signals": {
+    "unaccepted": [
+      {
+        "rating_date": {
+          "value": "2025-08-12",
+          "source_url": "https://www.crisilratings.com/en/regulatory-disclosures/synthetic-unaccepted.html",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: 2025-08-12"
+        },
+        "agency": {
+          "value": "crisil",
+          "source_url": "https://www.crisilratings.com/en/regulatory-disclosures/synthetic-unaccepted.html",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: crisil"
+        },
+        "description": {
+          "value": "Rating not accepted by the Issuer",
+          "source_url": "https://www.crisilratings.com/en/regulatory-disclosures/synthetic-unaccepted.html",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: Rating not accepted by the Issuer"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "isin": "INE040A08393",
+  "fields": {
+    "issuer_name": {
+      "value": "HDFC Bank Limited",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "HDFC Bank Limited"
+    },
+    "issuer_business": {
+      "value": "bank",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "on the existing debt instruments of HDFC Bank Ltd (HDFC Bank)"
+    },
+    "issuer_ownership": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "coupon": {
+      "value": "8.44%",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE040A08393 | Infrastructure Bonds | 28-Dec-18 | 8.44 | 28-Dec-28 | 6,000.00 | Simple | Crisil AAA/Stable"
+    },
+    "maturity": {
+      "value": "2028-12-28",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE040A08393 | Infrastructure Bonds | 28-Dec-18 | 8.44 | 28-Dec-28 | 6,000.00 | Simple | Crisil AAA/Stable"
+    },
+    "security": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "listing": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "issue_size": {
+      "value": "Rs 6,000.00 Crore",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE040A08393 | Infrastructure Bonds | 28-Dec-18 | 8.44 | 28-Dec-28 | 6,000.00 | Simple | Crisil AAA/Stable"
+    }
+  },
+  "ratings": {
+    "crisil": {
+      "rating": {
+        "value": "Crisil AAA",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE040A08393 | Infrastructure Bonds | 28-Dec-18 | 8.44 | 28-Dec-28 | 6,000.00 | Simple | Crisil AAA/Stable"
+      },
+      "as_published": {
+        "value": "Crisil AAA/Stable",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE040A08393 | Infrastructure Bonds | 28-Dec-18 | 8.44 | 28-Dec-28 | 6,000.00 | Simple | Crisil AAA/Stable"
+      },
+      "outlook": {
+        "value": "Stable",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE040A08393 | Infrastructure Bonds | 28-Dec-18 | 8.44 | 28-Dec-28 | 6,000.00 | Simple | Crisil AAA/Stable"
+      },
+      "rating_date": {
+        "value": "2026-06-23",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "June 23, 2026 | Mumbai"
+      },
+      "instrument": {
+        "value": "Infrastructure Bonds",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE040A08393 | Infrastructure Bonds | 28-Dec-18 | 8.44 | 28-Dec-28 | 6,000.00 | Simple | Crisil AAA/Stable"
+      },
+      "rationale_url": {
+        "value": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Rating Rationale"
+      }
+    }
+  },
+  "financials": {
+    "period_end": "2026-03-31",
+    "period_label": "FY26",
+    "metrics": {
+      "gnpa": {
+        "value": "1.15%",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "gross non-performing assets (GNPAs) of 1.15% (Rs 34,061 crore) as on March 31, 2026"
+      },
+      "crar": {
+        "value": "19.7%",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Tier 1 and capital adequacy ratio (CAR) of 17.7% and 19.7% respectively as on March 31, 2026"
+      },
+      "nim": {
+        "value": "3.1%",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June%2023_%202026_RR_398560.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "The net interest margin remained healthy, albeit moderated to 3.1% in fiscal 2026"
+      }
+    }
+  },
+  "stated_warnings": []
+}

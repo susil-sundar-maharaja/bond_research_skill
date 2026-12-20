@@ -1,0 +1,302 @@
+{
+  "isin": "INE028U08057",
+  "fields": {
+    "issuer_name": {
+      "value": "Jana Capital Limited",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Jana Capital Limited’s (JCL) non-convertible debentures (NCDs)"
+    },
+    "issuer_business": {
+      "value": "nbfc",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "a certificate of registration dated 24 March 2017 from the RBI as a non-banking financial institution – non-deposit taking – systematically important core investment company"
+    },
+    "issuer_ownership": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "coupon": {
+      "value": "1%",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Non-convertible debentures | INE028U08057 | 25 March 2025 | 1 | 25 March 2028 | INR 1,350"
+    },
+    "maturity": {
+      "value": "2028-03-25",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Non-convertible debentures | INE028U08057 | 25 March 2025 | 1 | 25 March 2028 | INR 1,350"
+    },
+    "security": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "listing": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "issue_size": {
+      "value": "INR 1,350 million",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Non-convertible debentures | INE028U08057 | 25 March 2025 | 1 | 25 March 2028 | INR 1,350"
+    }
+  },
+  "ratings": {
+    "indiaratings": {
+      "rating": {
+        "value": "IND BB",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+      },
+      "outlook": {
+        "value": "Stable",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+      },
+      "as_published": {
+        "value": "IND BB/Stable",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+      },
+      "rating_date": {
+        "value": "2025-10-07",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "7 October 2025 | 11 March 2025 | 31 January 2025 | 2 February 2024 | 23 November 2023 | 8 June 2023 | 11 May 2023"
+      },
+      "instrument": {
+        "value": "Non-convertible debentures",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+      }
+    }
+  },
+  "rating_history": {
+    "indiaratings": [
+      {
+        "rating": {
+          "value": "IND BB",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        },
+        "rating_date": {
+          "value": "2025-03-11",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "7 October 2025 | 11 March 2025 | 31 January 2025 | 2 February 2024 | 23 November 2023 | 8 June 2023 | 11 May 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debentures",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND BB",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        },
+        "rating_date": {
+          "value": "2025-01-31",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "7 October 2025 | 11 March 2025 | 31 January 2025 | 2 February 2024 | 23 November 2023 | 8 June 2023 | 11 May 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debentures",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND BB-",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        },
+        "rating_date": {
+          "value": "2024-02-02",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "7 October 2025 | 11 March 2025 | 31 January 2025 | 2 February 2024 | 23 November 2023 | 8 June 2023 | 11 May 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debentures",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND B-",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        },
+        "rating_date": {
+          "value": "2023-11-23",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "7 October 2025 | 11 March 2025 | 31 January 2025 | 2 February 2024 | 23 November 2023 | 8 June 2023 | 11 May 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debentures",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND B-",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        },
+        "rating_date": {
+          "value": "2023-06-08",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "7 October 2025 | 11 March 2025 | 31 January 2025 | 2 February 2024 | 23 November 2023 | 8 June 2023 | 11 May 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debentures",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND B-",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        },
+        "rating_date": {
+          "value": "2023-05-11",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "7 October 2025 | 11 March 2025 | 31 January 2025 | 2 February 2024 | 23 November 2023 | 8 June 2023 | 11 May 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debentures",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BB/Stable | IND BB/Stable | IND BB/Stable | IND BB-/Stable | IND B-/Stable | IND B-/Stable | IND B-/Rating Watch with Negative Implications"
+        }
+      }
+    ]
+  },
+  "group_entities": [
+    {
+      "name": "Jana Small Finance Bank Limited",
+      "relation": "subsidiary",
+      "relation_quote": "The rating remains constrained by elevated refinancing and repayment risks at the holding companies, Jana Capital Limited and Jana Holdings Limited.",
+      "entity_quote": "Jana Small Finance Bank Limited",
+      "relation_source_url": "https://www.careratings.com/upload/CompanyFiles/PR/202602140203_Jana_Small_Finance_Bank_Limited.pdf",
+      "fetched_at": "2026-12-20",
+      "ratings": [
+        {
+          "agency": "care",
+          "rating": "CARE A",
+          "outlook_or_watch": "Stable",
+          "rating_date": "2026-02-17",
+          "instrument": "Lower tier II",
+          "source_url": "https://www.careratings.com/upload/CompanyFiles/PR/202602140203_Jana_Small_Finance_Bank_Limited.pdf",
+          "fetched_at": "2026-12-20",
+          "quote": "Lower tier II 75.00 CARE A; Stable Reaffirmed"
+        }
+      ],
+      "warnings": [
+        {
+          "category": "refinancing_risk",
+          "quote": "The rating remains constrained by elevated refinancing and repayment risks at the holding companies, Jana Capital Limited and Jana Holdings Limited.",
+          "date": "2026-02-17",
+          "source_url": "https://www.careratings.com/upload/CompanyFiles/PR/202602140203_Jana_Small_Finance_Bank_Limited.pdf",
+          "fetched_at": "2026-12-20"
+        }
+      ]
+    }
+  ],
+  "defaults": {
+    "history_status": {
+      "value": null,
+      "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+      "fetched_at": "2026-12-20",
+      "status": "not_found"
+    },
+    "payment_status_status": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    }
+  },
+  "financials": {
+    "period_end": "2026-03-31",
+    "period_label": "FY26",
+    "metrics": {
+      "gnpa": {
+        "value": null,
+        "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+        "fetched_at": "2026-12-20",
+        "status": "not_found"
+      },
+      "capital_adequacy": {
+        "value": null,
+        "source_url": "https://www.indiaratings.co.in/pressrelease/83984",
+        "fetched_at": "2026-12-20",
+        "status": "not_found"
+      }
+    }
+  }
+}

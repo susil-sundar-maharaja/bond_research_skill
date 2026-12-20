@@ -1,0 +1,126 @@
+{
+  "isin": "INE733E08288",
+  "fields": {
+    "issuer_name": {
+      "value": "NTPC Limited",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "NTPC Limited"
+    },
+    "issuer_business": {
+      "value": "other",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "it accounts for nearly a fourth of the power generated in the country"
+    },
+    "issuer_ownership": {
+      "value": "government",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "the government remains the majority shareholder, with 51.1% as on December 31, 2025"
+    },
+    "coupon": {
+      "value": "6.89%",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE733E08288 | Non-convertible debentures | 17-Jun-25 | 6.89 | 18-Jun-35 | 4000 | Simple | Crisil AAA/Stable"
+    },
+    "maturity": {
+      "value": "2035-06-18",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE733E08288 | Non-convertible debentures | 17-Jun-25 | 6.89 | 18-Jun-35 | 4000 | Simple | Crisil AAA/Stable"
+    },
+    "security": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "listing": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "issue_size": {
+      "value": "Rs 4000 Crore",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE733E08288 | Non-convertible debentures | 17-Jun-25 | 6.89 | 18-Jun-35 | 4000 | Simple | Crisil AAA/Stable"
+    }
+  },
+  "ratings": {
+    "crisil": {
+      "rating": {
+        "value": "Crisil AAA",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE733E08288 | Non-convertible debentures | 17-Jun-25 | 6.89 | 18-Jun-35 | 4000 | Simple | Crisil AAA/Stable"
+      },
+      "as_published": {
+        "value": "Crisil AAA/Stable",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE733E08288 | Non-convertible debentures | 17-Jun-25 | 6.89 | 18-Jun-35 | 4000 | Simple | Crisil AAA/Stable"
+      },
+      "outlook": {
+        "value": "Stable",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE733E08288 | Non-convertible debentures | 17-Jun-25 | 6.89 | 18-Jun-35 | 4000 | Simple | Crisil AAA/Stable"
+      },
+      "rating_date": {
+        "value": "2026-05-19",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "May 19, 2026 | Mumbai"
+      },
+      "instrument": {
+        "value": "Non-convertible debentures",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE733E08288 | Non-convertible debentures | 17-Jun-25 | 6.89 | 18-Jun-35 | 4000 | Simple | Crisil AAA/Stable"
+      },
+      "rationale_url": {
+        "value": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Rating Rationale"
+      }
+    }
+  },
+  "financials": {
+    "period_end": "2025-03-31",
+    "period_label": "FY25",
+    "metrics": {
+      "gearing": {
+        "value": "1.31",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Adjusted debt/adjusted networth\tTimes\t1.31\t1.45"
+      },
+      "interest_cover": {
+        "value": "4.57",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Adjusted interest coverage\tTimes\t4.57\t4.62"
+      }
+    }
+  },
+  "stated_warnings": []
+}

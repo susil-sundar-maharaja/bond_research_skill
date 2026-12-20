@@ -1,0 +1,148 @@
+"""The bundle's sections, in the order they are made and checked: one list. Each entry names the
+bundle key(s) the section fills, its step (how a run makes it), its validator (the contract,
+owned by the analyze/ module that makes it) and the keys of earlier sections that validator
+also reads (reads; the rating comparison is checked against the Ratings), and its one reading
+of its parts (parts: what is stated, not found, unread or not applicable, and the sources used;
+analyze/part.py), which the report and Data coverage share. A new section is one entry here.
+
+A step is step(context) -> (data by key, notes, warnings). Warnings are sentences for the Reader
+only; anything a later part acts on (an age, a Name mismatch) goes in the data. The context
+holds what every step may read: the facts file (found), the resolved fields, the ISIN, the run
+day, the fetcher, and the sections made so far (read-only, by key). run.py runs the steps in list order; validate(data)
+is the whole-bundle check: the envelope and fields (bundle.validate_bundle), then every section.
+"""
+
+import collections
+import types
+
+import bundle
+from analyze import (compare, defaults, financials, group, history, issuer_filings, news, purpose,
+                     ratings, resolve, risk, signals, stated_warnings)
+
+# reads: keys of earlier sections the validator also checks against (given after its own keys).
+# parts: the section's one reading of its parts (analyze/part.py), given the section's own keys,
+# or None when the section has no parts of its own (the comparison, Data coverage and risk).
+Section = collections.namedtuple("Section", "keys step validate reads parts",
+                                 defaults=((), None))
+
+
+class Context:
+    """What a step reads. sections holds the data of the steps run so far, by bundle key."""
+
+    def __init__(self, found, fields, isin, run_day, fetcher):
+        self.found, self.fields, self.isin = found, fields, isin
+        self.run_day, self.fetcher = run_day, fetcher
+        self._made = {}
+        self.sections = types.MappingProxyType(self._made)
+
+    def add(self, section, data):
+        """Keep what a section's step made; it must be exactly the section's keys."""
+        if set(data) != set(section.keys):
+            raise ValueError("The step for {} gave {}".format(
+                ", ".join(section.keys), ", ".join(sorted(data))))
+        self._made.update(data)
+
+    def parts(self):
+        """The parts (analyze/part.py) of the Bond facts and of every section made so far."""
+        return parts(dict(self._made, fields=self.fields))
+
+
+def _ratings(context):
+    found_ratings, rating_history, notes, warnings = history.collect(
+        context.isin, context.fields["issuer_name"], context.found, context.fetcher,
+        context.run_day)
+    # rules.md rule 8: each stated Rating's age, counted to the run day, as data (rating_ages)
+    # and as a warning sentence for the Reader.
+    warnings = warnings + ratings.old_rating_warnings(found_ratings, context.run_day)
+    return {"ratings": found_ratings, "rating_history": rating_history,
+            "rating_ages": ratings.ages(found_ratings, context.run_day)}, notes, warnings
+
+
+def _comparison(context):
+    comparison = compare.compare(context.sections["ratings"])
+    return {"rating_comparison": comparison}, [], compare.warnings(comparison)
+
+
+def _defaults(context):
+    section, notes, warnings = defaults.collect(
+        context.found, context.sections["ratings"], context.sections["rating_history"],
+        context.run_day)
+    return {"defaults": section}, notes, warnings
+
+
+def _trust_signals(context):
+    made = context.sections
+    found, notes = signals.collect(made["ratings"], made["rating_history"],
+                                   made["rating_comparison"], made["defaults"], context.fields,
+                                   context.found, context.run_day)
+    return {"trust_signals": found}, notes, []
+
+
+def _financials(context):
+    section, notes, warnings = financials.collect(context.found, context.fields, context.run_day)
+    return {"financials": section}, notes, warnings
+
+
+def _issue_purpose(context):
+    section, notes, warnings = purpose.collect(context.found, context.fields, context.run_day)
+    return {"issue_purpose": section}, notes, warnings
+
+
+SECTIONS = (
+    Section(("ratings", "rating_history", "rating_ages"), _ratings, history.validate,
+            parts=history.parts),
+    Section(("rating_comparison",), _comparison, compare.validate, ("ratings",)),
+    Section(("defaults",), _defaults, defaults.validate, parts=defaults.parts),
+    Section(("trust_signals",), _trust_signals, signals.validate, parts=signals.parts),
+    Section(("stated_warnings",), stated_warnings.step, stated_warnings.validate, ("ratings",),
+            parts=stated_warnings.parts),
+    Section(("issuer_filings",), issuer_filings.step, issuer_filings.validate,
+            parts=issuer_filings.parts),
+    Section(("financials",), _financials, financials.validate, parts=financials.parts),
+    Section(("issue_purpose",), _issue_purpose, purpose.validate, parts=purpose.parts),
+    Section(("news",), news.step, news.validate, ("fields",), parts=news.parts),
+    Section(("group_entities",), group.step, group.validate, ("fields", "ratings", "news"),
+            parts=group.parts),
+    Section(("data_coverage", "risk"), risk.step, risk.validate),
+)
+
+
+# bundle.json keeps the order of its parts as it was before the sections were listed: the
+# envelope's warnings and notes come right after this section's keys.
+_LINES_AFTER = "rating_comparison"
+
+
+def assemble(envelope, made):
+    """The bundle: the envelope (bundle.new_bundle, filled) and every section's data, in the
+    bundle.json order: isin, created_at, fields, then the sections in list order, with warnings
+    and notes after rating_comparison. A section added to the list goes at the end."""
+    data = {key: value for key, value in envelope.items() if key not in ("warnings", "notes")}
+    for section in SECTIONS:
+        for key in section.keys:
+            data[key] = made[key]
+            if key == _LINES_AFTER:
+                data.update(warnings=envelope["warnings"], notes=envelope["notes"])
+    return data
+
+
+def validate(data):
+    """Check a whole bundle: every section is required. Raise bundle.ContractError naming the
+    first fault."""
+    bundle.validate_bundle(data)
+    for section in SECTIONS:
+        for key in section.keys:
+            if key not in data:
+                raise bundle.ContractError("Bundle: {} is missing".format(key))
+        section.validate(*(data[key] for key in section.keys + section.reads))
+
+
+def parts(data):
+    """The parts (analyze/part.py) of a bundle, or of the sections made so far, by the first key
+    of each section that has parts (a section not made yet is left out), the Bond facts first as
+    "fields": {"fields": [Part, ...], "ratings": [...], ...}. The one list of part readings the
+    report and Data coverage (analyze/risk.py, through the step context) share."""
+    found = {"fields": resolve.parts(data["fields"])}
+    for section in SECTIONS:
+        if section.parts is not None and all(key in data for key in section.keys):
+            found[section.keys[0]] = section.parts(*(data[key] for key in section.keys))
+    return found

@@ -1,0 +1,20 @@
+{
+  "id": "d2_reliance_infrastructure",
+  "isin": "INE036A07104",
+  "issuer": "Reliance Infrastructure Limited",
+  "group": "defaulted",
+  "default_date": "2018-07-27",
+  "snapshot_date": "2018-07-26",
+  "expected": {
+    "min_band": "Elevated",
+    "signals_any": [
+      "sharp_drop",
+      "high_rating_before_default"
+    ],
+    "note": "On 2018-07-26 CRISIL had the NCDs at BBB+/Watch Developing after a slide from A+ (2015) through Watch Negative."
+  },
+  "why_chosen": "CRISIL-rated NCD (INE036A07104) not paid on its due date 2018-07-27 (CRISIL rationale 2018-07-31). Snapshot: User decision 2026-12-19: values dated on/before snapshot_date may be read from a later page (e.g. its rating history table); values dated after snapshot_date are never used. The 2018-06-28 Rating and FY2018 figures come from the 2018-07-31 rationale.",
+  "sources": [
+    "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/Reliance_Infrastructure_Limited__July_31_2018_RR.html"
+  ]
+}

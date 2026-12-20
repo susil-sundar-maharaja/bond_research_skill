@@ -1,0 +1,129 @@
+{
+  "isin": "INE296A07RS9",
+  "fields": {
+    "issuer_name": {
+      "value": "Synthetic Defaulter One Limited",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer name is Synthetic Defaulter One Limited"
+    },
+    "issuer_business": {
+      "value": "nbfc",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer business is nbfc"
+    },
+    "issuer_ownership": {
+      "value": "private",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer ownership is private"
+    },
+    "coupon": {
+      "value": "7.90% p.a.",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: coupon is 7.90% p.a."
+    },
+    "maturity": {
+      "value": "2028-03-15",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: maturity is 2028-03-15"
+    },
+    "security": {
+      "value": "secured",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: security is secured"
+    },
+    "listing": {
+      "value": "listed",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: listing is listed"
+    },
+    "issue_size": {
+      "value": "Rs 500 crore",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE296A07RS9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issue size is Rs 500 crore"
+    }
+  },
+  "defaults": {
+    "events": [
+      {
+        "event_date": {
+          "value": "2024-04-01",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-one-a.pdf",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: interest due 2024-04-01 not paid"
+        },
+        "kind": {
+          "value": "default",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-one-a.pdf",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: interest due 2024-04-01 not paid"
+        },
+        "description": {
+          "value": "Interest payment on a debenture not made on the due date",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-one-a.pdf",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: interest due 2024-04-01 not paid"
+        }
+      },
+      {
+        "event_date": {
+          "value": "2024-09-30",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-one-b.pdf",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: principal due 2024-09-30 paid late"
+        },
+        "kind": {
+          "value": "payment_delay",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-one-b.pdf",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: principal due 2024-09-30 paid late"
+        },
+        "description": {
+          "value": "Principal repayment made after the due date",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-one-b.pdf",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: principal due 2024-09-30 paid late"
+        }
+      }
+    ],
+    "payment_status": [
+      {
+        "due_date": {
+          "value": "2024-04-01",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-one-c.pdf",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: Reg 57: interest not paid on due date"
+        },
+        "status": {
+          "value": "not paid",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-one-c.pdf",
+          "fetched_at": "2026-12-15",
+          "status": "agent_found",
+          "quote": "SYNTHETIC: Reg 57: interest not paid on due date"
+        }
+      }
+    ]
+  }
+}

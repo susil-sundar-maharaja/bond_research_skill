@@ -1,0 +1,40 @@
+{
+  "isin": "IN0020230085",
+  "fields": {
+    "issuer_name": {
+      "value": "Government of India",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/IN0020230085",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer name is Government of India"
+    },
+    "coupon": {
+      "value": "7.18% p.a.",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/IN0020230085",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: coupon is 7.18% p.a."
+    },
+    "maturity": {
+      "value": "2033-08-14",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/IN0020230085",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: maturity is 2033-08-14"
+    },
+    "listing": {
+      "value": "listed",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/IN0020230085",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: listing is listed"
+    },
+    "issue_size": {
+      "value": "Rs 30,000 crore",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/IN0020230085",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issue size is Rs 30,000 crore"
+    }
+  }
+}

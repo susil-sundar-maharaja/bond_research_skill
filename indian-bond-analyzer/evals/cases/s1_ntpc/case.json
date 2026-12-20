@@ -1,0 +1,16 @@
+{
+  "id": "s1_ntpc",
+  "isin": "INE733E08288",
+  "issuer": "NTPC Limited",
+  "group": "safe",
+  "default_date": null,
+  "snapshot_date": "2026-12-19",
+  "expected": {
+    "max_band": "Moderate",
+    "note": "Government-owned power producer, Crisil AAA/Stable (2026-05-19)."
+  },
+  "why_chosen": "Large government-owned PSU with an AAA Rating: the skill must not show High concern.",
+  "sources": [
+    "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/NTPCLimited_May%2019_%202026_RR_396260.html"
+  ]
+}

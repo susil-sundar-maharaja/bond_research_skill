@@ -1,0 +1,23 @@
+{
+  "about": "One known public page per script-allowed source for evals/live_check.py. Page addresses come from tests/fixtures/README.md and source.md. check.parser reads the page with the skill's own parser and needs every listed field to be read (status ok); check.contains needs that text on the page.",
+  "pages": [
+    {"name": "acuite", "source": "acuite",
+     "url": "https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26",
+     "check": {"parser": "acuite", "isin": "INE01CY077R3",
+               "page_url": "https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26",
+               "fields": ["rating", "rating_date", "outlook", "instrument"]}},
+    {"name": "infomerics", "source": "infomerics",
+     "url": "https://infomerics.com/admin/uploads/rev-pr-capri-global-capital-28feb2025.pdf",
+     "check": {"parser": "infomerics", "isin": "INE180C07072",
+               "page_url": "https://infomerics.com/admin/uploads/rev-pr-capri-global-capital-28feb2025.pdf",
+               "fields": ["rating", "rating_date", "instrument"]}},
+    {"name": "sebi", "source": "sebi",
+     "url": "https://www.sebi.gov.in/website-policy.html",
+     "check": {"contains": "SEBI"}},
+    {"name": "wayback", "source": "wayback",
+     "url": "https://web.archive.org/web/2026id_/https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26",
+     "check": {"parser": "acuite", "isin": "INE01CY077R3",
+               "page_url": "https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26",
+               "fields": ["rating", "rating_date", "outlook", "instrument"]}}
+  ]
+}

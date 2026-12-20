@@ -1,0 +1,121 @@
+{
+  "isin": "INE733E07KI9",
+  "fields": {
+    "issuer_name": {
+      "value": "NTPC Limited",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer name is NTPC Limited"
+    },
+    "issuer_business": {
+      "value": "other",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer business is other"
+    },
+    "issuer_ownership": {
+      "value": "government",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issuer ownership is government"
+    },
+    "coupon": {
+      "value": "7.32% p.a.",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: coupon is 7.32% p.a."
+    },
+    "maturity": {
+      "value": "2029-07-17",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: maturity is 2029-07-17"
+    },
+    "security": {
+      "value": "unsecured",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: security is unsecured"
+    },
+    "listing": {
+      "value": "listed",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: listing is listed"
+    },
+    "issue_size": {
+      "value": "Rs 3,000 crore",
+      "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE733E07KI9",
+      "fetched_at": "2026-11-30",
+      "status": "agent_found",
+      "quote": "SYNTHETIC: issue size is Rs 3,000 crore"
+    }
+  },
+  "issue_purpose": {
+    "this_issue": {
+      "status": "agent_found",
+      "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/synthetic-psu-shelf-2025.pdf",
+      "fetched_at": "2026-12-15",
+      "issue_date": "2025-09-15",
+      "objects": [
+        {
+          "quote": "Funding of capital expenditure on the Company's new power projects, 85% of the issue",
+          "share": "85%"
+        },
+        {
+          "quote": "General corporate purposes, up to 15% of the issue",
+          "share": "15%"
+        }
+      ],
+      "issue_size": {
+        "value": "Rs 2,000 Cr",
+        "quote": "Shelf issue of Rs 2,000 Cr"
+      }
+    },
+    "figures": {
+      "capex": [
+        {
+          "status": "agent_found",
+          "value": "Rs 20,000 Cr",
+          "source_url": "https://www.nseindia.com/api/corporate-debt-offer/synthetic-psu-results-fy25",
+          "fetched_at": "2026-12-15",
+          "period_end": "2025-03-31",
+          "quote": "Capital expenditure in FY25 was Rs 20,000 Cr"
+        },
+        {
+          "status": "agent_found",
+          "value": "Rs 26,000 Cr",
+          "source_url": "https://www.nseindia.com/api/corporate-debt-offer/synthetic-psu-results-fy26",
+          "fetched_at": "2026-12-15",
+          "period_end": "2026-03-31",
+          "quote": "Capital expenditure in FY26 was Rs 26,000 Cr"
+        }
+      ],
+      "debt": [
+        {
+          "status": "agent_found",
+          "value": "Rs 2,10,000 Cr",
+          "source_url": "https://www.nseindia.com/api/corporate-debt-offer/synthetic-psu-results-fy25",
+          "fetched_at": "2026-12-15",
+          "period_end": "2025-03-31",
+          "quote": "Total borrowings at the end of FY25 were Rs 2,10,000 Cr"
+        },
+        {
+          "status": "agent_found",
+          "value": "Rs 2,25,000 Cr",
+          "source_url": "https://www.nseindia.com/api/corporate-debt-offer/synthetic-psu-results-fy26",
+          "fetched_at": "2026-12-15",
+          "period_end": "2026-03-31",
+          "quote": "Total borrowings at the end of FY26 were Rs 2,25,000 Cr"
+        }
+      ]
+    }
+  }
+}

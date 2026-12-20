@@ -1,0 +1,16 @@
+{
+  "id": "b1_icl_fincorp",
+  "isin": "INE01CY077R3",
+  "issuer": "ICL Fincorp Limited",
+  "group": "borderline",
+  "default_date": null,
+  "snapshot_date": "2026-12-19",
+  "expected": {
+    "min_band": "Moderate",
+    "note": "Small Kerala gold-loan NBFC, ACUITE BBB- | Stable (2026-03-09): borderline investment grade."
+  },
+  "why_chosen": "Borderline BBB- Bond rated by Acuite, read by script from a saved excerpt of the press release (pages/; paragraphs replaced by SYNTHETIC text).",
+  "sources": [
+    "https://connect.acuite.in/fcompany-details/ICL_FINCORP_LIMITED/9th_Mar_26"
+  ]
+}

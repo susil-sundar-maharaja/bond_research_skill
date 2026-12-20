@@ -1,0 +1,124 @@
+{
+  "isin": "INE296A07TW7",
+  "fields": {
+    "issuer_name": {
+      "value": "Bajaj Finance Limited",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Bajaj Finance Limited"
+    },
+    "issuer_business": {
+      "value": "nbfc",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "its position as one of India’s largest retail asset financing non-banking financial companies (NBFCs)"
+    },
+    "issuer_ownership": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "coupon": {
+      "value": "7.77%",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE296A07TW7 | Non Convertible Debentures | 17-Apr-26 | 7.77 | 17-Apr-29 | 2,004.00 | Simple | Crisil AAA/Stable | SEBI"
+    },
+    "maturity": {
+      "value": "2029-04-17",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE296A07TW7 | Non Convertible Debentures | 17-Apr-26 | 7.77 | 17-Apr-29 | 2,004.00 | Simple | Crisil AAA/Stable | SEBI"
+    },
+    "security": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "listing": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "issue_size": {
+      "value": "Rs 2,004.00 Crore",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE296A07TW7 | Non Convertible Debentures | 17-Apr-26 | 7.77 | 17-Apr-29 | 2,004.00 | Simple | Crisil AAA/Stable | SEBI"
+    }
+  },
+  "ratings": {
+    "crisil": {
+      "rating": {
+        "value": "Crisil AAA",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE296A07TW7 | Non Convertible Debentures | 17-Apr-26 | 7.77 | 17-Apr-29 | 2,004.00 | Simple | Crisil AAA/Stable | SEBI"
+      },
+      "as_published": {
+        "value": "Crisil AAA/Stable",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE296A07TW7 | Non Convertible Debentures | 17-Apr-26 | 7.77 | 17-Apr-29 | 2,004.00 | Simple | Crisil AAA/Stable | SEBI"
+      },
+      "outlook": {
+        "value": "Stable",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE296A07TW7 | Non Convertible Debentures | 17-Apr-26 | 7.77 | 17-Apr-29 | 2,004.00 | Simple | Crisil AAA/Stable | SEBI"
+      },
+      "rating_date": {
+        "value": "2026-10-30",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "October 30, 2026 | Mumbai"
+      },
+      "instrument": {
+        "value": "Non Convertible Debentures",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE296A07TW7 | Non Convertible Debentures | 17-Apr-26 | 7.77 | 17-Apr-29 | 2,004.00 | Simple | Crisil AAA/Stable | SEBI"
+      },
+      "rationale_url": {
+        "value": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Rating Rationale"
+      }
+    }
+  },
+  "financials": {
+    "period_end": "2026-09-30",
+    "period_label": "H1 FY27",
+    "metrics": {
+      "gnpa": {
+        "value": "1.33%",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "At a standalone level, GNPA and NNPA were comfortable at 1.33% and 0.53%, respectively, as on September 30, 2026"
+      },
+      "capital_adequacy": {
+        "value": null,
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+        "fetched_at": "2026-12-19",
+        "status": "not_found"
+      }
+    }
+  },
+  "stated_warnings": []
+}

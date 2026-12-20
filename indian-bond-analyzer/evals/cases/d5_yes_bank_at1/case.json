@@ -1,0 +1,20 @@
+{
+  "id": "d5_yes_bank_at1",
+  "isin": "INE528G08394",
+  "issuer": "Yes Bank Ltd",
+  "group": "defaulted",
+  "default_date": "2020-03-14",
+  "snapshot_date": "2019-08-31",
+  "expected": {
+    "min_band": "Elevated",
+    "signals_any": [
+      "sharp_drop",
+      "high_rating_before_default"
+    ],
+    "note": "AT1 bond cut from IND AA (2018) to IND A-/Negative by 2019-08-31; written down in full under the March 2020 reconstruction scheme."
+  },
+  "why_chosen": "First write-down of Basel III AT1 bonds in India (CRISIL 2020-06-05: 'write down of Basel III ATI bonds aggregating Rs 8,415 crore (the first such instance in India)'). default_date is the day the reconstruction scheme took effect; the cited page states the write-down but not that day. Snapshot is the India Ratings release of 2019-08-31 itself (published before the default), about six months earlier.",
+  "sources": [
+    "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/YES_Bank_Limited_June_05_2020_RR.html"
+  ]
+}

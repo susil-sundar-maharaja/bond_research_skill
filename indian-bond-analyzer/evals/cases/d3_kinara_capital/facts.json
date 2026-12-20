@@ -1,0 +1,311 @@
+{
+  "isin": "INE200W07381",
+  "fields": {
+    "issuer_name": {
+      "value": "Kinara Capital Private Limited",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Kinara Capital Private Limited (erstwhile Visage Holdings and Finance Private Limited)"
+    },
+    "issuer_business": {
+      "value": "nbfc",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Non Banking Financial Company (NBFC)"
+    },
+    "issuer_ownership": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "coupon": {
+      "value": "13.00%",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE200W07381 7 March 2024 13.00 6 December 2027"
+    },
+    "maturity": {
+      "value": "2027-12-06",
+      "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE200W07381 7 March 2024 13.00 6 December 2027"
+    },
+    "security": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "listing": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "issue_size": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    }
+  },
+  "ratings": {
+    "indiaratings": {
+      "rating": {
+        "value": "IND BBB-",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+      },
+      "outlook": {
+        "value": "Negative",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+      },
+      "as_published": {
+        "value": "IND BBB-/Negative",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+      },
+      "rating_date": {
+        "value": "2025-06-10",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "10 June 2025 | 24 February 2025 | 7 November 2024 | 27 September 2024 | 29 December 2023 | 24 November 2023 | 22 February 2023"
+      },
+      "instrument": {
+        "value": "Non-convertible debenture",
+        "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+      }
+    },
+    "icra": {
+      "rating": {
+        "value": "[ICRA]BBB-",
+        "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/135750",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "NCD programme 74.37 74.37 [ICRA]BBB-(Negative); downgraded from [ICRA]BBB(Negative)"
+      },
+      "outlook": {
+        "value": "Negative",
+        "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/135750",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "NCD programme 74.37 74.37 [ICRA]BBB-(Negative); downgraded from [ICRA]BBB(Negative)"
+      },
+      "as_published": {
+        "value": "[ICRA]BBB-(Negative)",
+        "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/135750",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "NCD programme 74.37 74.37 [ICRA]BBB-(Negative); downgraded from [ICRA]BBB(Negative)"
+      },
+      "rating_date": {
+        "value": "2025-06-18",
+        "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/135750",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "June 18, 2025"
+      },
+      "instrument": {
+        "value": "NCD programme",
+        "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/135750",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "NCD programme 74.37 74.37 [ICRA]BBB-(Negative); downgraded from [ICRA]BBB(Negative)"
+      }
+    }
+  },
+  "financials": {
+    "period_end": "2025-03-31",
+    "period_label": "FY25",
+    "metrics": {
+      "capital_adequacy": {
+        "value": "22.3%",
+        "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/135750",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "capital-to-risk weighted assets ratio (CRAR; 22.3% as of March 2025)"
+      }
+    }
+  },
+  "stated_warnings": [
+    {
+      "agency": "icra",
+      "category": "covenant_breach",
+      "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/135750",
+      "fetched_at": "2026-12-19",
+      "quote": "ICRA notes that the company was in breach of financial covenants for ~91% of its total debt and has received temporary relaxation for only ~4% of the total debt as of March 2025."
+    },
+    {
+      "agency": "icra",
+      "category": "asset_quality_stress",
+      "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/135750",
+      "fetched_at": "2026-12-19",
+      "quote": "Weak asset quality and earnings performance"
+    },
+    {
+      "agency": "icra",
+      "category": "capital_weakness",
+      "source_url": "https://www.icra.in/Rating/ShowRationalReportFilePdfViewer/135750",
+      "fetched_at": "2026-12-19",
+      "quote": "Deterioration in capitalisation profile"
+    }
+  ],
+  "rating_history": {
+    "indiaratings": [
+      {
+        "rating": {
+          "value": "IND BBB",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        },
+        "rating_date": {
+          "value": "2025-02-24",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "10 June 2025 | 24 February 2025 | 7 November 2024 | 27 September 2024 | 29 December 2023 | 24 November 2023 | 22 February 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debenture",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND BBB+",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        },
+        "rating_date": {
+          "value": "2024-11-07",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "10 June 2025 | 24 February 2025 | 7 November 2024 | 27 September 2024 | 29 December 2023 | 24 November 2023 | 22 February 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debenture",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND BBB+",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        },
+        "rating_date": {
+          "value": "2024-09-27",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "10 June 2025 | 24 February 2025 | 7 November 2024 | 27 September 2024 | 29 December 2023 | 24 November 2023 | 22 February 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debenture",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND BBB+",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        },
+        "rating_date": {
+          "value": "2023-12-29",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "10 June 2025 | 24 February 2025 | 7 November 2024 | 27 September 2024 | 29 December 2023 | 24 November 2023 | 22 February 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debenture",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND BBB+",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        },
+        "rating_date": {
+          "value": "2023-11-24",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "10 June 2025 | 24 February 2025 | 7 November 2024 | 27 September 2024 | 29 December 2023 | 24 November 2023 | 22 February 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debenture",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        }
+      },
+      {
+        "rating": {
+          "value": "IND BBB+",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        },
+        "rating_date": {
+          "value": "2023-02-22",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "10 June 2025 | 24 February 2025 | 7 November 2024 | 27 September 2024 | 29 December 2023 | 24 November 2023 | 22 February 2023"
+        },
+        "instrument": {
+          "value": "Non-convertible debenture",
+          "source_url": "https://www.indiaratings.co.in/pressrelease/78210",
+          "fetched_at": "2026-12-19",
+          "status": "agent_found",
+          "quote": "IND BBB-/Negative | IND BBB/Stable | IND BBB+/Negative | IND BBB+/Negative | IND BBB+/Stable | IND BBB+/Stable | IND BBB+/Stable"
+        }
+      }
+    ]
+  }
+}

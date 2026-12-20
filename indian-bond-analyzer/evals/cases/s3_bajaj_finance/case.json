@@ -1,0 +1,16 @@
+{
+  "id": "s3_bajaj_finance",
+  "isin": "INE296A07TW7",
+  "issuer": "Bajaj Finance Limited",
+  "group": "safe",
+  "default_date": null,
+  "snapshot_date": "2026-12-19",
+  "expected": {
+    "max_band": "Moderate",
+    "note": "Large retail NBFC, Crisil AAA/Stable (2026-10-30)."
+  },
+  "why_chosen": "Large NBFC with an AAA Rating: a safe lender, so the NBFC ratio set is tested on a safe Bond.",
+  "sources": [
+    "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html"
+  ]
+}

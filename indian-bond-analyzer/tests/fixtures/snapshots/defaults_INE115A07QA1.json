@@ -1,0 +1,725 @@
+{
+ "bundle": {
+  "created_at": "<masked>",
+  "data_coverage": {
+   "sections": [
+    {
+     "id": "bond_facts",
+     "label": "Bond facts",
+     "reason": "9 of 9 Bond facts are stated.",
+     "usable": true
+    },
+    {
+     "id": "ratings",
+     "label": "Ratings",
+     "reason": "0 agency(ies) state a Rating.",
+     "usable": false
+    },
+    {
+     "id": "defaults",
+     "label": "Defaults and servicing",
+     "reason": "Default history: not checked; payment status: not checked.",
+     "usable": false
+    },
+    {
+     "id": "financials",
+     "label": "Financials",
+     "reason": "0 of 2 figures checked.",
+     "usable": false
+    },
+    {
+     "id": "issue_purpose",
+     "label": "Issue purpose",
+     "reason": "Stated purpose: not checked; 0 check(s) judged.",
+     "usable": false
+    },
+    {
+     "id": "news",
+     "label": "News",
+     "reason": "News: not checked.",
+     "usable": false
+    }
+   ],
+   "total": 6,
+   "usable": 1
+  },
+  "defaults": {
+   "history": {
+    "check": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rows": [],
+    "state": "not_checked"
+   },
+   "payment_status": {
+    "check": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rows": [],
+    "state": "not_checked"
+   }
+  },
+  "fields": {
+   "coupon": {
+    "fetched_at": "2026-11-30",
+    "quote": "SYNTHETIC: coupon is 7.75% p.a.",
+    "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+    "status": "agent_found",
+    "value": "7.75% p.a."
+   },
+   "issue_size": {
+    "fetched_at": "2026-11-30",
+    "quote": "SYNTHETIC: issue size is Rs 750 crore",
+    "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+    "status": "agent_found",
+    "value": "Rs 750 crore"
+   },
+   "issuer_business": {
+    "fetched_at": "2026-11-30",
+    "quote": "SYNTHETIC: issuer business is hfc",
+    "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+    "status": "agent_found",
+    "value": "hfc"
+   },
+   "issuer_name": {
+    "fetched_at": "2026-11-30",
+    "quote": "SYNTHETIC: issuer name is Synthetic Unreachable Limited",
+    "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+    "status": "agent_found",
+    "value": "Synthetic Unreachable Limited"
+   },
+   "issuer_ownership": {
+    "fetched_at": "2026-11-30",
+    "quote": "SYNTHETIC: issuer ownership is private",
+    "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+    "status": "agent_found",
+    "value": "private"
+   },
+   "issuer_type": {
+    "fetched_at": "2026-11-30",
+    "quote": "SYNTHETIC: issuer business is hfc",
+    "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+    "status": "agent_found",
+    "value": "HFC"
+   },
+   "listing": {
+    "fetched_at": "2026-11-30",
+    "quote": "SYNTHETIC: listing is listed",
+    "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+    "status": "agent_found",
+    "value": "listed"
+   },
+   "maturity": {
+    "fetched_at": "2026-11-30",
+    "quote": "SYNTHETIC: maturity is 2029-07-20",
+    "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+    "status": "agent_found",
+    "value": "2029-07-20"
+   },
+   "security": {
+    "fetched_at": "2026-11-30",
+    "quote": "SYNTHETIC: security is secured",
+    "source_url": "https://www.indiabondinfo.nsdl.com/bonds/INE115A07QA1",
+    "status": "agent_found",
+    "value": "secured"
+   }
+  },
+  "financials": {
+   "applies": true,
+   "as_of": null,
+   "issuer_type": "HFC",
+   "metrics": [
+    {
+     "age": null,
+     "explanation": "Gross non-performing assets: the share of the lender's loans on which borrowers have stopped paying for 90 days or more, before money is set aside for losses.",
+     "fetched_at": null,
+     "id": "gnpa",
+     "label": "GNPA",
+     "note": null,
+     "period_end": null,
+     "quote": null,
+     "source_url": null,
+     "state": "not_checked",
+     "value": null
+    },
+    {
+     "age": null,
+     "explanation": "How much of the lender's own money (capital) it holds compared with the loans and other assets it has, as a cushion against losses.",
+     "fetched_at": null,
+     "id": "capital_adequacy",
+     "label": "Capital adequacy",
+     "note": null,
+     "period_end": null,
+     "quote": null,
+     "source_url": null,
+     "state": "not_checked",
+     "value": null
+    }
+   ],
+   "period_end": null,
+   "period_label": null
+  },
+  "group_entities": {
+   "as_of": "2026-12-17",
+   "checked": null,
+   "entities": [],
+   "state": "not_checked"
+  },
+  "isin": "INE115A07QA1",
+  "issue_purpose": {
+   "applies": true,
+   "checks": [
+    {
+     "evidence": [],
+     "fact": "There is not enough data to judge this check.",
+     "id": "purpose_missing",
+     "reason": "The offer document of the Bond was not read.",
+     "state": "cannot_verify",
+     "why": "The objects of the issue say what the money raised is meant for; without them the stated use of the money cannot be compared with anything."
+    },
+    {
+     "evidence": [],
+     "fact": "This check does not apply to this Issuer.",
+     "id": "growth_not_seen",
+     "reason": "For a lender, lending is its business, so capex and cash flow from operations are read differently.",
+     "state": "not_applicable",
+     "why": "An issue whose stated purpose is growth or capital expenditure can be compared with the Issuer's capital expenditure and debt before and after the issue."
+    },
+    {
+     "evidence": [],
+     "fact": "There is not enough data to judge this check.",
+     "id": "refinancing_pattern",
+     "reason": "The Issuer's earlier issues were not checked.",
+     "state": "cannot_verify",
+     "why": "Issues that mostly repay earlier borrowing show that new borrowing is largely used to pay off old borrowing."
+    },
+    {
+     "evidence": [],
+     "fact": "There is not enough data to judge this check.",
+     "id": "vague_purpose",
+     "reason": "The objects of the issue are not known (the offer document was not read).",
+     "state": "cannot_verify",
+     "why": "General corporate purposes name no specific use of the money, so a large share of the issue has no stated use to compare."
+    },
+    {
+     "evidence": [],
+     "fact": "This check does not apply to this Issuer.",
+     "id": "issues_with_negative_cash_flow",
+     "reason": "For a lender, lending is its business, so capex and cash flow from operations are read differently.",
+     "state": "not_applicable",
+     "why": "Frequent issues while the Issuer's operations bring in less cash than they use show how often it borrows while its operations do not fund themselves."
+    }
+   ],
+   "earlier_issues": {
+    "fetched_at": null,
+    "issues": [],
+    "source_url": null,
+    "state": "not_checked"
+   },
+   "issuer_type": "HFC",
+   "old_data": false,
+   "stated": {
+    "classes": [],
+    "fetched_at": null,
+    "issue_date": null,
+    "issue_size": null,
+    "objects": [],
+    "source_url": null,
+    "state": "not_checked"
+   }
+  },
+  "issuer_filings": {
+   "as_of": "2026-12-17",
+   "checked": null,
+   "items": [],
+   "state": "not_checked"
+  },
+  "name_mismatch": null,
+  "news": {
+   "as_of": "2026-12-17",
+   "checked": null,
+   "groups": [],
+   "message": "News was not checked: it was not searched, or the search was not possible.",
+   "state": "not_checked"
+  },
+  "notes": [
+   "The Acuite company search (https://connect.acuite.in/company-search?query=synthetic%20unreachable) was not read (HTTP 404), so the Acuite Rating is not checked. Also do a web search for INE115A07QA1 Acuite: a press release that lists this ISIN may be found even when the name search misses it. A web search that finds nothing is not evidence of no Rating: leave Acuite not_checked. Use not_found only after reading an Acuite page that lists the Issuer's ratings and the Bond is absent.",
+   "Infomerics Rating not checked. Web-search \"INE115A07QA1 Infomerics\" and pass the address of the newest press release PDF on infomerics.com as rating_pages.infomerics in the facts file; the script reads it. If you find older ones, pass ALL the press releases you find for this Bond as a list: the older ones make the rating history and the newest is the current Rating. A web search that finds nothing is not evidence of no Rating: leave Infomerics not_checked. Use not_found only after reading Infomerics' own pages: then pass ratings.infomerics with every field not_found (value null, source_url on infomerics.com, fetched_at).",
+   "Ratings still not checked for: crisil, icra, care, indiaratings. For each, search the web for that agency's current Rating of INE115A07QA1 (or of the Issuer's instrument that covers it). Read only pages open to everyone, found by normal web search, one page at a time; never bypass a CAPTCHA, login or block. Pass the results in the facts file under \"ratings\": {agency: {field name: field}}. Each field has status agent_found (with value, source_url on that agency's own website, fetched_at (the date you read it) and quote: a sentence or two, the exact words from the page with no paraphrase, at most 300 characters), not_found (value null, with source_url and fetched_at) or not_checked (all null). Give the Rating exactly as published. Use not_found only when you read the agency's page and it has no such Rating; a blocked or unreachable page is not_checked. Give each agency's strengths, weaknesses and key_figures only under its own name; never merge agencies. Field names and values: rating: the symbol exactly as published, for example \"CRISIL AA+\"; as_published: the whole rating text as published; outlook: Stable, Positive, Negative or Developing, as published; watch: the watch wording as published, if any; rating_date: YYYY-MM-DD, the date of the rating action; instrument: the instrument the Rating is for, as published; rationale_url: the web address of the agency page that has the rationale; strengths: a list of 1 to 15 texts of at most 200 characters each, the agency's strength headings as published, never paragraphs; weaknesses: a list of 1 to 15 texts of at most 200 characters each, the agency's weakness headings as published, never paragraphs; key_figures: a list of 1 to 15 texts of at most 200 characters each, figure rows as published, the first naming the basis, unit and dates, never paragraphs.",
+   "Rating history not given for: crisil, icra, care, indiaratings. For each, look at the agency's own rating history page or its older press releases for this Bond (read only pages open to everyone, found by normal web search; never bypass a CAPTCHA, login or block) and pass the older Rating actions, not the current one, in the facts file under \"rating_history\": {agency: [{field name: field}, ...]}, an empty list if there are none. Each action needs rating_date as an agent_found field (source_url on the agency's own website, fetched_at and a short quote (the exact words from the page, no paraphrase, at most 300 characters)); a row with no stated date is left out. Give action the same way when the source states an action word. A row of the agency's rating history table counts: give each dated row. Leave action out when the source states no action word; the row then needs rating as agent_found (the symbol only, the outlook or watch words stay in the quote). Add rating (an action such as withdrawn or Issuer Not Cooperating may have none), instrument and rationale_url if stated. Keep quotes short. Field names and values: rating: the symbol exactly as published, for example \"CRISIL AA+\"; action: the action as published: assigned, reaffirmed, upgraded, downgraded, withdrawn or Issuer Not Cooperating; left out when the source states none; rating_date: YYYY-MM-DD, the date of the rating action; instrument: the instrument the Rating is for, as published; rationale_url: the web address of the agency page that has the rationale.",
+   "Unaccepted ratings not given. A rating an Issuer did not accept may be on the agency's own public page: CRISIL (Regulatory disclosures on crisilratings.com), ICRA (icra.in /RegulatoryDisclosure/NonAcceptedRating), CARE (careratings.com /unaccepted-ratings) and Acuite (acuite.in /Page/RegulatoryDisclosures/unaccepted_ratings.html). India Ratings and Infomerics have no such page found, so they cannot be checked. Read only pages open to everyone; never bypass a CAPTCHA, login or block. Pass each row in the facts file under \"trust_signals.unaccepted\": {rating_date (YYYY-MM-DD), agency (crisil, icra, care or acuite), description (short, as published)}, every field agent_found with source_url on that agency's own site, fetched_at and a short quote (the exact words from the page, no paraphrase, at most 300 characters). If you checked and found none for the Issuer, give \"trust_signals.unaccepted_status\" as not_found with a source_url of the page you checked; if you could not read the source, as not_checked with no source.",
+   "Exchange and regulator filings not given (rerun with --found once \"issuer_filings\" is added). Search the Issuer's corporate announcements on NSE and BSE of the last 12 months (2025-12-17 to 2026-12-17), and SEBI and RBI orders about the Issuer, on pages open to everyone only. Quote each filing's subject line, or one sentence of it, verbatim; never summarise. Pass under \"issuer_filings\": a list of {category, quote (one line, at most 300 characters), date (the filing date, YYYY-MM-DD), source_url (on nseindia.com, bseindia.com, sebi.gov.in or rbi.org.in), fetched_at}. Categories and the words the quote must hold: covenant_breach: 'covenant' plus 'breach'; debt_terms_change: one of extension/extend/revision/revise/restructur/rollover/roll over/defer/reschedul plus one of maturity/terms/redemption/repayment/debenture/ncd; auditor_event: 'auditor' plus one of resign/qualif/modified/adverse/disclaimer; insolvency: one of insolvency/nclt/ibc/cirp plus one of petition/application/admitted/filed/initiat; regulatory_action: one of rbi/sebi/reserve bank plus one of penalty/order/restriction/moratorium/direction/show cause/divergence. The words are a floor, not proof. A delay or default in payment goes in the Default history or payment status (\"defaults\"), never here; no hypothetical (if, could, may, any) and no negation (no, not, nil, never). If you searched and found none, give an empty list and \"issuer_filings_checked\": {status: not_found, source_url (the page you searched), fetched_at}.",
+   "The facts file has no \"financials\". Look for the Issuer's key financials: the rating rationale of each of the Issuer's rating agencies, or its results filed on BSE or NSE (bseindia.com, nseindia.com; pages open to everyone only, never bypass a CAPTCHA, login or block). Pass them under \"financials\": {period_end (YYYY-MM-DD, the date the figures are for, used for every figure that has no period_end of its own), period_label (for example FY26), metrics: {gnpa, capital_adequacy}}, each figure agent_found with source_url, fetched_at, a short quote (the exact words from the page) and a value as the source states it, with its unit. A figure for another date has its own period_end (YYYY-MM-DD), and an optional note made only of the tags consolidated, standalone, audited, unaudited, restated, group and financial years such as FY26, separated by commas (anything else goes in the quote). If you checked and a figure does not exist, give it as not_found with the source_url of the page you checked; never estimate.",
+   "The facts file has no \"issue_purpose\". Find the Bond's offer document (prospectus, Key Information Document or placement memorandum) on BSE or NSE (bseindia.com, nseindia.com; pages open to everyone only, never bypass a CAPTCHA, login or block) and read the objects of the issue. Pass under \"issue_purpose\": this_issue (status, source_url, fetched_at, issue_date YYYY-MM-DD, issue_size {value, quote}, objects: each object of the issue as an exact quote, with its share if the document states one), earlier_issues (the Issuer's earlier issues with their issue_date and objects, or not_found with the source_url you checked), and figures (capex, total debt and operating_cash_flow (cash flow from operations), each a list of agent_found figures with value, source_url, fetched_at, quote and period_end, for the periods before and after the issue), each as stated, never estimated. If you checked and a thing does not exist, give it as not_found with the source_url of the page you checked.",
+   "The facts file has no usable \"news\" (rerun with --found once it is added). Search for news about the Issuer (Synthetic Unreachable Limited) and this issue (the ISIN), on pages open to everyone only (never bypass a CAPTCHA, login or block): credible outlets (Economic Times, Business Standard, Mint, BusinessLine, Financial Express, Reuters, The Hindu, Moneycontrol), exchange filings (NSE, BSE), SEBI and RBI, and rating agency press releases. Never use blogs, forums, social media or rumours. Only the last 12 months (2025-12-17 to 2026-12-17), about 10 items at most. Pass under \"news\": status agent_found with items, each {category (results, rating_action, legal_or_default or issue_related), outlet, date YYYY-MM-DD, source_url, fetched_at, quote (the exact headline)}. An item may also give \"signal\" (payment_trouble, legal_or_lender_action, funding_stress, management_or_auditor_exit, regulatory_action, rating_cut_elsewhere), only when its exact headline names the Issuer (or a short name given in \"news_names\" with a credible quote) and states the event in the words the script checks (SKILL.md); never for a headline about wrongdoing, a forecast or a question. If you searched and found nothing, give status not_found with the source_url of a credible page you checked and fetched_at, and no items.",
+   "Group companies not given (rerun with --found once \"group_entities\" is added). Look for the Issuer's parent, holding company, subsidiaries and sister or group companies in its rating rationales (text on the group, the parent, support or the shareholding) and in its offer document, on pages open to everyone only. For each, quote one sentence verbatim that names both the Issuer and that company and states the relation (or, for a sister or group company, names it and a listed parent); never infer a relation from a shared name. Pass under \"group_entities\": a list of {name, relation (parent, subsidiary, sister, holding_company, group_company), via (optional), relation_quote, relation_source_url (a rating agency, NSE, BSE, SEBI or RBI page), fetched_at, ratings (optional: long-term ones, {agency, rating, outlook_or_watch, rating_date, instrument, source_url, fetched_at, quote}), warnings (optional: {category (payment_delay, refinancing_risk, liquidity_stress, covenant_breach, insolvency, rating_cut), quote, date, source_url (a rating agency, NSE or BSE), fetched_at})}. Ratings and warnings dated 2025-12-17 to 2026-12-17 only; at most 10 companies and 5 warnings each. If you searched and found none, give an empty list and \"group_entities_checked\": {status: not_found, source_url, fetched_at}."
+  ],
+  "rating_ages": {},
+  "rating_comparison": {
+   "conflicts": [],
+   "pairs": []
+  },
+  "rating_history": {},
+  "ratings": {
+   "acuite": {
+    "as_published": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "instrument": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "key_figures": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "outlook": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating_date": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rationale_url": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "strengths": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "watch": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "weaknesses": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    }
+   },
+   "care": {
+    "as_published": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "instrument": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "key_figures": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "outlook": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating_date": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rationale_url": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "strengths": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "watch": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "weaknesses": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    }
+   },
+   "crisil": {
+    "as_published": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "instrument": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "key_figures": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "outlook": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating_date": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rationale_url": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "strengths": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "watch": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "weaknesses": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    }
+   },
+   "icra": {
+    "as_published": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "instrument": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "key_figures": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "outlook": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating_date": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rationale_url": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "strengths": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "watch": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "weaknesses": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    }
+   },
+   "indiaratings": {
+    "as_published": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "instrument": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "key_figures": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "outlook": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating_date": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rationale_url": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "strengths": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "watch": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "weaknesses": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    }
+   },
+   "infomerics": {
+    "as_published": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "instrument": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "key_figures": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "outlook": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rating_date": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "rationale_url": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "strengths": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "watch": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    },
+    "weaknesses": {
+     "fetched_at": null,
+     "source_url": null,
+     "status": "not_checked",
+     "value": null
+    }
+   }
+  },
+  "risk": {
+   "applies": true,
+   "band": "Insufficient data",
+   "breakdown": [],
+   "reason": "No readable long-term Rating is stated, so no score is given.",
+   "score": null
+  },
+  "stated_warnings": {
+   "checked": [],
+   "items": [],
+   "state": "not_checked"
+  },
+  "trust_signals": [
+   {
+    "evidence": [],
+    "fact": "",
+    "id": "rating_gap",
+    "reason": "needs the Ratings of two agencies on the same recognised instrument; none could be compared",
+    "state": "not_checked",
+    "why": "Agencies can see the same Issuer differently; a gap means their views of the same instrument differ."
+   },
+   {
+    "evidence": [],
+    "fact": "",
+    "id": "agency_switch",
+    "reason": "no Rating history was given for any agency",
+    "state": "not_checked",
+    "why": "When one agency's Rating ends and another agency gives a higher one within the stated period, the Rating now in force comes from a different agency than before."
+   },
+   {
+    "evidence": [],
+    "fact": "",
+    "id": "unaccepted_rating",
+    "reason": "the agent has not given the unaccepted-ratings pages it read",
+    "state": "not_checked",
+    "why": "A rating the Issuer did not accept is not among the Ratings the Issuer uses, so it may not show with the current Ratings."
+   },
+   {
+    "evidence": [],
+    "fact": "",
+    "id": "withdrawn_rating",
+    "reason": "no Rating history was given for any agency",
+    "state": "not_checked",
+    "why": "A withdrawn Rating means the agency no longer rates the Bond while it is still outstanding, so there is one view fewer on it."
+   },
+   {
+    "evidence": [],
+    "fact": "",
+    "id": "slow_mover",
+    "reason": "needs the Rating history of two agencies to compare how fast each moved",
+    "state": "not_checked",
+    "why": "When one agency lowers its Rating and another still shows a higher one after the stated wait, the two views differed for that time."
+   },
+   {
+    "evidence": [],
+    "fact": "",
+    "id": "issuer_not_cooperating",
+    "reason": "no Rating or Rating history was given for any agency",
+    "state": "not_checked",
+    "why": "Issuer Not Cooperating is the agency's statement that the Issuer did not give it the information it asked for, so the Rating may rest on less information."
+   },
+   {
+    "evidence": [],
+    "fact": "",
+    "id": "sharp_drop",
+    "reason": "no Rating history was given for any agency",
+    "state": "not_checked",
+    "why": "A fall in a Rating within the stated period means the agency's view of the Issuer worsened over that period."
+   },
+   {
+    "evidence": [],
+    "fact": "",
+    "id": "high_rating_before_default",
+    "reason": "the default history was not checked, so it is not known whether a default or payment delay happened",
+    "state": "not_checked",
+    "why": "A Rating is a view at one point in time; this shows the Issuer held an investment grade Rating within the stated period before the event."
+   }
+  ],
+  "warnings": []
+ },
+ "exit": 0,
+ "stderr": ""
+}

@@ -1,0 +1,105 @@
+{
+  "isin": "INE0LN107063",
+  "fields": {
+    "issuer_name": {
+      "value": "Credit Wise Capital Private Limited",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "Credit Wise Capital Private Limited"
+    },
+    "issuer_business": {
+      "value": "nbfc",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "It is a non-deposit taking NBFC and provides two-wheeler vehicle financing though its entirely digital platform."
+    },
+    "issuer_ownership": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "coupon": {
+      "value": "11.00%",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE0LN107063\tNon Convertible Debentures\t30-Mar-26\t11.00\t30-Mar-28\t25.00\tSimple\tCrisil BBB/Stable"
+    },
+    "maturity": {
+      "value": "2028-03-30",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE0LN107063\tNon Convertible Debentures\t30-Mar-26\t11.00\t30-Mar-28\t25.00\tSimple\tCrisil BBB/Stable"
+    },
+    "security": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "listing": {
+      "value": null,
+      "source_url": null,
+      "fetched_at": null,
+      "status": "not_checked"
+    },
+    "issue_size": {
+      "value": "Rs 25.00 Crore",
+      "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+      "fetched_at": "2026-12-19",
+      "status": "agent_found",
+      "quote": "INE0LN107063\tNon Convertible Debentures\t30-Mar-26\t11.00\t30-Mar-28\t25.00\tSimple\tCrisil BBB/Stable"
+    }
+  },
+  "ratings": {
+    "crisil": {
+      "rating": {
+        "value": "Crisil BBB",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE0LN107063\tNon Convertible Debentures\t30-Mar-26\t11.00\t30-Mar-28\t25.00\tSimple\tCrisil BBB/Stable"
+      },
+      "outlook": {
+        "value": "Stable",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE0LN107063\tNon Convertible Debentures\t30-Mar-26\t11.00\t30-Mar-28\t25.00\tSimple\tCrisil BBB/Stable"
+      },
+      "as_published": {
+        "value": "Crisil BBB/Stable",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE0LN107063\tNon Convertible Debentures\t30-Mar-26\t11.00\t30-Mar-28\t25.00\tSimple\tCrisil BBB/Stable"
+      },
+      "rating_date": {
+        "value": "2026-06-12",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "June 12, 2026 | Mumbai"
+      },
+      "instrument": {
+        "value": "Non Convertible Debentures",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "INE0LN107063\tNon Convertible Debentures\t30-Mar-26\t11.00\t30-Mar-28\t25.00\tSimple\tCrisil BBB/Stable"
+      },
+      "rationale_url": {
+        "value": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+        "source_url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html",
+        "fetched_at": "2026-12-19",
+        "status": "agent_found",
+        "quote": "Rating Rationale"
+      }
+    }
+  },
+  "stated_warnings": []
+}

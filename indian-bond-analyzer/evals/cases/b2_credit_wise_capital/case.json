@@ -1,0 +1,16 @@
+{
+  "id": "b2_credit_wise_capital",
+  "isin": "INE0LN107063",
+  "issuer": "Credit Wise Capital Private Limited",
+  "group": "borderline",
+  "default_date": null,
+  "snapshot_date": "2026-12-19",
+  "expected": {
+    "min_band": "Moderate",
+    "note": "Small two-wheeler-loan NBFC, Crisil BBB/Stable (2026-06-12)."
+  },
+  "why_chosen": "Borderline BBB Bond rated by an agent-read agency (CRISIL). Its capital adequacy is stated only in the Key Financial Indicators table (unit in a header column), which the facts check refuses, and no GNPA is stated (only 90+ dpd), so Financials are left Not checked.",
+  "sources": [
+    "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/CreditWiseCapitalPrivateLimited_June%2012_%202026_RR_398180.html"
+  ]
+}
