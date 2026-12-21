@@ -9,7 +9,9 @@ bundle is invalid or unreadable, or the report cannot be made or saved, 2 usage 
 
 The rules it keeps (rules.md): only a value with status ok or agent_found is stated, with its
 source link and fetch date; an Agent-found value is labelled and shows its exact quote; a
-missing value reads "Not found" (checked, nothing exists) or "Not checked (source unavailable)";
+missing value reads "Not found" (checked, nothing exists) or "Not checked" with its reason, read
+from the search record (analyze/searches.py): no search recorded, searched with no usable fact, or
+source unavailable;
 a Rating is shown as published and the Notch gap as a gap, never a scale number; there is no
 buy, sell or hold advice (the output is checked with analyze/screen.py before it is returned).
 Text from the bundle is repeated as it is, but made safe first (_clean): all white space is
@@ -55,12 +57,13 @@ if HERE not in sys.path:
 
 import bundle  # noqa: E402
 import sections  # noqa: E402
-from analyze import (agencies, defaults, group, issuer_filings, news, part,  # noqa: E402
-                     purpose, purpose_classes, resolve, risk, screen, signals, stated_warnings)
+from analyze import (agencies, defaults, exchange_ratings, facts, group,  # noqa: E402
+                     issuer_filings, news, part, purpose, purpose_classes, resolve, risk, screen, searches, sites,
+                     signals, stated_warnings)
 
 DISCLAIMER = os.path.join(os.path.dirname(HERE), "DISCLAIMER.md")
-NOT_CHECKED = "Not checked (source unavailable)"
 NOT_STATED = "Not stated"
+MIXED_REASONS = "Not checked (the reason for each is given in its section)"
 # A Rating action whose source states no action word (an agency's rating history table, say): the
 # published action word and the computed change are kept apart, so no word is shown for it.
 NO_ACTION_WORD = ("Published action: Not stated. No action word is shown for this action; none "
@@ -72,11 +75,20 @@ RECHECK = ("Ratings, financials and news change over time. Run this check again 
 # Change 2 (2026-12-19): the one fixed line over the warnings the agencies state (ADR 0003).
 STATED_WARNINGS_NOTE = ("These are a rating agency's own words, quoted exactly from the "
                         "rationale of its current Rating. They are shown as stated, not judged.")
+# User request 2026-12-21: the one fixed line over the Ratings an exchange shows.
+EXCHANGE_RATINGS_NOTE = ("This is the Rating shown on NSE, BSE or NSDL for this ISIN: on "
+                         "that website's page, or in a filing the Issuer made on an exchange. It is not read from the "
+                         "agency's own page, so it is shown apart and is not counted in the Risk "
+                         "score. Check it, and its date, on the agency's website.")
+EXCHANGE_RATINGS_DIFFER = ("These pages do not state the Rating in the same words. The report does not "
+                           "say which one is right: only the agency's own page can settle it.")
 # Change 3 (2026-12-19): the one fixed line over the Issuer's exchange and regulator filings
 # (ADR 0004).
 ISSUER_FILINGS_NOTE = ("These are the Issuer's filings on NSE or BSE, and orders of SEBI or RBI "
                        "about it, from the last twelve months, quoted exactly. They are shown as "
                        "filed, not judged.")
+# For a group company that is shown, with nothing given on its Ratings or warnings.
+NONE_GIVEN = "Not checked (none given)"
 # Change 4 (2026-12-19): the one fixed line over the group companies (ADR 0007).
 GROUP_NOTE = ("These are other companies of the Issuer's group, each shown with a quote that "
               "states how it is related to the Issuer. Their Ratings and warnings are about "
@@ -192,7 +204,13 @@ def _checked(sources):
                                    for url, fetched in sources)
 
 
-def _cited(label, field, shown=None, indent="", missing=NOT_CHECKED):
+def _why(data, *topics):
+    """"Not checked" with its reason for a gap of these topics (analyze/searches.py)."""
+    reasons = list(dict.fromkeys(searches.reason(data["searches"], one) for one in topics))
+    return reasons[0] if len(reasons) == 1 else MIXED_REASONS
+
+
+def _cited(label, field, shown=None, indent="", missing=NOT_STATED):
     """One line for one field, worded by its status."""
     status = field["status"]
     start = "{}- {}: ".format(indent, label)
@@ -217,34 +235,77 @@ def _is_government(data):
     return resolve.is_government(data["fields"])
 
 
+def _issuer_name(data):
+    name = data["fields"].get("issuer_name")
+    return name["value"] if _stated(name) else None
+
+
+def _cited_for_bond(data):
+    """The addresses cited for this Bond and its Issuer. The group companies' pages are left out:
+    they are about other companies, so they are no try of a website for this Bond."""
+    return tuple(url for key, parts in sections.parts(data).items() if key != "group_entities"
+                 for one in parts for url, _ in one.sources)
+
+
+def _websites(data):
+    """[(website, how it went)] for every website this Bond needs (analyze/sites.py)."""
+    return sites.status(data["searches"], _cited_for_bond(data), data["isin"],
+                        _issuer_name(data), _is_government(data))
+
+
+def websites_ask(data):
+    """What the agent still has to do about the websites, or None when every one was tried."""
+    return sites.the_ask(_websites(data), data["isin"], _issuer_name(data),
+                         data["searches"])
+
+
+def websites_line(data):
+    """The one line that counts the websites tried (the eval graders know it by this)."""
+    websites = _websites(data)
+    return "Websites checked: {} of {} tried".format(
+        len(websites) - len(sites.named(websites, *sites.LEFT)), len(websites))
+
+
 # --- header -------------------------------------------------------------------------------------
 
 def _header(data):
     fields, coverage = data["fields"], data["data_coverage"]
-    name = fields.get("issuer_name")
+    name, why = fields.get("issuer_name"), _why(data, "bond_facts")
     # The title is plain; the cited Issuer line right below it carries the Agent-found label, the
     # exact quote, the source and the fetch date for the name (rules.md rule 4).
     title = "# Bond safety report: "
     title += "{} ({})".format(name["value"], data["isin"]) if _stated(name) else data["isin"]
     out = [title, "", "- ISIN: {}".format(data["isin"])]
-    out.append(_cited("Issuer", name) if name else "- Issuer: {}.".format(NOT_CHECKED))
+    out.append(_cited("Issuer", name, missing=why) if name else "- Issuer: {}.".format(why))
     kind = fields.get("issuer_type")
-    out.append(_cited("Issuer type", kind) if kind else "- Issuer type: {}.".format(NOT_CHECKED))
+    out.append(_cited("Issuer type", kind, missing=why) if kind else
+               "- Issuer type: {}.".format(why))
     out.append(_data_as_of(data))
     out.append("- Data coverage: {} of {} sections usable".format(coverage["usable"],
                                                                   coverage["total"]))
+    websites = _websites(data)
+    out.append("- " + websites_line(data))
     for one in coverage["sections"]:
         out.append("  - {}: {}. {}".format(one["label"], "usable" if one["usable"] else "not usable",
                                            one["reason"]))
     for warning in data["warnings"]:
         out.append("- Warning: {}".format(warning))
+    unsearched = searches.missing(data["searches"], sections.parts(data), _is_government(data))
+    if unsearched:
+        out.append("- Warning: No search is recorded for: {}. This report is not complete.".format(
+            ", ".join(searches.label(topic) for topic in unsearched)))
+    left = sites.named(websites, *sites.LEFT)
+    if left:
+        out.append("- Warning: These websites were not tried, or not searched for this Bond: {}. "
+                   "This report is not complete.".format(", ".join(left)))
     out += ["", "> This report is not advice. It shows how safe the Bond looks, with evidence. "
             "It does not tell you to buy, sell or hold.", "",
             "How to read this report:",
             "- Agent-found means the agent read the value on a public page. Each one shows its "
             "source link, the date it was fetched and the exact words quoted.",
             "- Not found means the source was read and holds nothing on it.",
-            "- Not checked means the source could not be read. Nothing is guessed.", ""]
+            "- Not checked means no value can be shown, with the reason: no search is recorded, it was "
+            "searched with no usable fact found, or the source could not be read. Nothing is guessed.", ""]
     return out
 
 
@@ -315,6 +376,9 @@ def _rating_grade(data):
     lowest = risk.lowest_long_term(data["ratings"])
     if lowest is None:
         fact = "No readable long-term Rating was found, so the grade is not stated."
+        if data["exchange_ratings"]:
+            fact = ("No readable long-term Rating was found on an agency's own page, so the grade "
+                    "is not stated. An exchange or depository shows a Rating: see Ratings below.")
     else:
         fact = "This Bond's lowest long-term Rating is {} by {}: {}. {}".format(
             _value(lowest["text"]), _name(lowest["agency"]), _GRADE_WORDS[lowest["grade"]],
@@ -360,13 +424,31 @@ def _ratings(data):
                 out.append(_cited(label, fields[key]))
         out.append("")
     if not data["ratings"]:
-        out += ["- Ratings: {}.".format(NOT_CHECKED), ""]
+        out += ["- Ratings: {}.".format(_why(data, *agencies.all_keys())), ""]
     for agency, rating in nothing:
         if rating is not None and rating["status"] == "not_found":
-            out.append("- {}: Not found. {}; no Rating exists for this Bond there.".format(
+            out.append("- {}: Not found. {}; no Rating of this Bond is stated there. That "
+                       "does not show that the Bond has no Rating.".format(
                 _name(agency), _checked(part.field_sources(rating))))
         else:
-            out.append("- {}: {}.".format(_name(agency), NOT_CHECKED))
+            out.append("- {}: {}.".format(_name(agency), _why(data, agency)))
+    return out + [""] + _exchange_ratings(data)
+
+
+def _exchange_ratings(data):
+    rows = data["exchange_ratings"]
+    if not rows:
+        return []
+    out = ["#### " + exchange_ratings.TITLE, "", EXCHANGE_RATINGS_NOTE, ""]
+    if len({(row["agency"], row["rating"]) for row in rows}) > 1:
+        out += [EXCHANGE_RATINGS_DIFFER, ""]
+    for row in rows:
+        out.append("- {}: {}, as {} {}. Agent-found. Quote: {}. The page is for this Bond: "
+                   "{}. {}".format(
+                       _name(row["agency"]), row["rating"],
+                       "stated in a filing on" if exchange_ratings.is_filing(row["source_url"])
+                       else "shown by", exchange_ratings.site_name(row["source_url"]), _quote(row["quote"]),
+                       _quote(row["isin_quote"]), _source(row["source_url"], row["fetched_at"])))
     return out + [""]
 
 
@@ -463,11 +545,19 @@ def _comparison(data):
     return out + [""] + _stated_warnings(data)
 
 
+def _warnings_why(data):
+    """The warnings are read from the rationale of a current Rating: with none stated, there was
+    nothing to read."""
+    if any(_stated(one.get("rating")) for one in data["ratings"].values()):
+        return _why(data, "stated_warnings")
+    return "Not checked (no current agency Rating is stated, so there is no rationale to read)"
+
+
 def _stated_warnings(data):
     out = ["#### " + stated_warnings.TITLE, "", STATED_WARNINGS_NOTE, ""]
     section = data["stated_warnings"]
     if section["state"] == "not_checked":
-        return out + ["- {}.".format(NOT_CHECKED), ""]
+        return out + ["- {}.".format(_warnings_why(data)), ""]
     if section["state"] == "not_found":
         one = _parts(data, "stated_warnings")["stated_warnings"]
         return out + ["- {}: Not found. {}; none of these warnings is stated there.".format(
@@ -481,16 +571,24 @@ def _stated_warnings(data):
     return out + [""]
 
 
+def figure_text(metric):
+    """A figure as its source states it, with its table's heading when only that states the unit."""
+    if metric["unit_quote"] is None:
+        return str(metric["value"])
+    return "{} (unit, from the heading of its table: {})".format(metric["value"],
+                                                                 _quote(metric["unit_quote"]))
+
+
 def _financials(data):
     out = ["### 4. Financials", ""]
-    section = data["financials"]
+    section, why = data["financials"], _why(data, "financials")
     if _is_government(data):
         return out + [GOVERNMENT_NOTE, ""]
     if not section["applies"]:
         kind = section["issuer_type"]
         return out + ["No ratio set is chosen for this Issuer type ({}). {}.".format(
-            kind, NOT_CHECKED) if kind else "The Issuer type is not known, so no ratio set can "
-            "be chosen. {}.".format(NOT_CHECKED), ""]
+            kind, why) if kind else "The Issuer type is not known, so no ratio set can "
+            "be chosen. {}.".format(why), ""]
     out += ["Issuer type: {}. These are the figures that matter for this type of Issuer. Each is "
             "shown as its source states it; the report does not judge the level.".format(
                 section["issuer_type"]), ""]
@@ -501,7 +599,7 @@ def _financials(data):
     for metric in section["metrics"]:
         label = "**{}:** ".format(metric["label"])
         if metric["state"] == "found":
-            line = "- {}{}. Agent-found. Period end: {}.".format(label, metric["value"],
+            line = "- {}{}. Agent-found. Period end: {}.".format(label, figure_text(metric),
                                                                  metric["period_end"])
             if metric["note"]:
                 line += " Basis: {}.".format(metric["note"])
@@ -512,12 +610,12 @@ def _financials(data):
             out.append("- {}Not found. {}; nothing is there.".format(
                 label, _checked(figures[metric["id"]].sources)))
         else:
-            out.append("- {}{}.".format(label, NOT_CHECKED))
+            out.append("- {}{}.".format(label, why))
         out.append("  - What it means: {}".format(metric["explanation"]))
     return out + [""]
 
 
-def _group_lines(group, one, label, labels, none_text, shown=None):
+def _group_lines(group, one, label, labels, none_text, why, shown=None):
     out = ["#### " + label]
     if group["state"] == "found":
         for row in group["rows"]:
@@ -529,7 +627,7 @@ def _group_lines(group, one, label, labels, none_text, shown=None):
     elif group["state"] == "not_found":
         out.append("- {}: Not found. {} {}.".format(label, none_text, _checked(one.sources)))
     else:
-        out.append("- {}: {}.".format(label, NOT_CHECKED))
+        out.append("- {}: {}.".format(label, why))
     return out + [""]
 
 
@@ -542,7 +640,7 @@ def _defaults(data):
             "first, as published. It says nothing about cause or blame.", ""]
     out += _group_lines(section["history"], groups["history"], "Default history",
                         (("event_date", "Date"), ("kind", "Kind"), ("description", "Description")),
-                        "No default or payment delay was recorded.",
+                        "No default or payment delay was recorded.", _why(data, "default_history"),
                         lambda key, field: (part.reader_name(defaults.KIND_NAMES, field["value"])
                                             if key == "kind" else None))
     out += ["A Payment-status disclosure is a filing the Issuer makes on BSE or NSE saying whether "
@@ -550,7 +648,7 @@ def _defaults(data):
     out += _group_lines(section["payment_status"], groups["payment_status"],
                         "Payment-status disclosures",
                         (("due_date", "Due date"), ("status", "Status as filed")),
-                        "No filing exists.")
+                        "No filing exists.", _why(data, "payment_status"))
     return out + _issuer_filings(data) + _group_companies(data)
 
 
@@ -566,7 +664,7 @@ def _group_companies(data):
     out = ["#### " + title, "", GROUP_NOTE, ""]
     section = data["group_entities"]
     if section["state"] == "not_checked":
-        return out + ["- {}: {}.".format(title, NOT_CHECKED), ""]
+        return out + ["- {}: {}.".format(title, _why(data, "group_entities")), ""]
     if section["state"] == "not_found":
         one = _parts(data, "group_entities")["group_entities"]
         return out + ["- {}: Not found. {}; no group company is named there.".format(
@@ -594,7 +692,7 @@ def _group_companies(data):
                            _source(row["source_url"], row["fetched_at"]),
                            _counted(found, "rating", at)))
         if not entity["ratings"]:
-            out.append("  - Ratings of this company: {}.".format(NOT_CHECKED))
+            out.append("  - Ratings of this company: {}.".format(NONE_GIVEN))
         for at, row in enumerate(group.warnings_of(entity)):
             category = row["category"]
             out.append("  - {} ({}), stated {}: {}. Agent-found.{} {}{}".format(
@@ -604,7 +702,7 @@ def _group_companies(data):
                 " {}.".format(group.ABOUT_ISSUER) if row["about_issuer"] else "",
                 _source(row["source_url"], row["fetched_at"]), _counted(found, "warning", at)))
         if not group.warnings_of(entity):
-            out.append("  - Warnings about this company: {}.".format(NOT_CHECKED))
+            out.append("  - Warnings about this company: {}.".format(NONE_GIVEN))
     return out + [""]
 
 
@@ -613,7 +711,7 @@ def _issuer_filings(data):
     out = ["#### " + title, "", ISSUER_FILINGS_NOTE, ""]
     section = data["issuer_filings"]
     if section["state"] == "not_checked":
-        return out + ["- {}: {}.".format(title, NOT_CHECKED), ""]
+        return out + ["- {}: {}.".format(title, _why(data, "issuer_filings")), ""]
     if section["state"] == "not_found":
         one = _parts(data, "issuer_filings")["issuer_filings"]
         return out + ["- {}: Not found. {}; none of these filings is there.".format(
@@ -633,7 +731,7 @@ def _news(data):
            "used.", ""]
     found = data["news"]
     if found["state"] == "not_checked":
-        return out + ["- {}. {}".format(NOT_CHECKED, found["message"]), ""]
+        return out + ["- News: {}.".format(_why(data, "news")), ""]
     if found["state"] == "not_found":
         line = "- {}.".format(found["message"])
         one = _parts(data, "news")["news"]
@@ -666,12 +764,12 @@ def _news(data):
 
 def _snapshot(data):
     out = ["### 7. Bond snapshot", ""]
-    fields = data["fields"]
+    fields, why = data["fields"], _why(data, "bond_facts")
     for one in _parts(data, "fields").values():
         if one.state == "not_applicable":  # a company-only fact of a Government bond
             continue
         key, label, meaning = one.name, one.label, resolve.FACT_MEANINGS.get(one.name)
-        out.append(_cited("**{}**".format(label), fields[key]).replace(
+        out.append(_cited("**{}**".format(label), fields[key], missing=why).replace(
             "- **{}**:".format(label), "- **{}:**".format(label), 1))
         if meaning:
             out.append("  - What it means: {}".format(meaning))
@@ -690,6 +788,12 @@ def _objects(objects, source):
     return out
 
 
+def purpose_source(url):
+    """What the Stated purpose was read in: the offer document or a depository's record."""
+    name = facts.registry_name(url)
+    return "Offer document" if name is None else "{}'s record of the issue".format(name)
+
+
 def _purpose(data):
     out = ["### 8. Issue purpose check", ""]
     section = data["issue_purpose"]
@@ -697,8 +801,8 @@ def _purpose(data):
         return out + [GOVERNMENT_NOTE, ""]
     if not section["applies"]:
         return out + ["The issue-purpose checks do not apply to this Issuer.", ""]
-    out += ["The Stated purpose is what the offer document says the money is for, in its own "
-            "words. A Purpose check compares it with the Issuer's financials and earlier "
+    out += ["The Stated purpose is what the offer document, or NSDL's record of "
+            "the Bond, says the money is for, in its own words. A Purpose check compares it with the Issuer's financials and earlier "
             "issues. It shows a match or a mismatch with evidence and says nothing more; the "
             "Reader decides what it means.", ""]
     stated, earlier = section["stated"], section["earlier_issues"]
@@ -706,7 +810,8 @@ def _purpose(data):
     out.append("#### Stated purpose")
     if stated["state"] == "found":
         source = _source(stated["source_url"], stated["fetched_at"])
-        out.append("- Offer document dated {}. {}".format(stated["issue_date"], source))
+        out.append("- {} dated {}. {}".format(purpose_source(stated["source_url"]),
+                                              stated["issue_date"], source))
         if stated["issue_size"]:
             out.append("- Issue size: {}. Agent-found. Quote: {}. {}".format(
                 stated["issue_size"]["value"], _quote(stated["issue_size"]["quote"]), source))
@@ -715,7 +820,7 @@ def _purpose(data):
         out.append("- Stated purpose: Not found. {}; the offer document states no objects of the "
                    "issue, so the Stated purpose is missing.".format(_checked(found["stated"].sources)))
     else:
-        out.append("- Stated purpose: {}.".format(NOT_CHECKED))
+        out.append("- Stated purpose: {}.".format(_why(data, "issue_purpose")))
     out += ["", "#### Earlier issues"]
     if earlier["state"] == "found":
         for one in earlier["issues"]:
@@ -726,7 +831,7 @@ def _purpose(data):
     elif earlier["state"] == "not_found":
         out.append("- Earlier issues: Not found. {}.".format(_checked(found["earlier_issues"].sources)))
     else:
-        out.append("- Earlier issues: {}.".format(NOT_CHECKED))
+        out.append("- Earlier issues: {}.".format(_why(data, "issue_purpose")))
     out += ["", "#### Purpose checks"]
     for check in section["checks"]:
         word = part.reader_name(purpose.CHECK_STATE_NAMES, check["state"])
@@ -786,20 +891,24 @@ def _checklist(data):
     if data["name_mismatch"] is not None:
         add("Check the Issuer name: the name you gave differs from the name found for this "
             "ISIN (see the Name mismatch warning at the top of the report).")
-    for kind, words in (("unread", "that could not be read"), ("not_found", "that were not found")):
+    for kind, words in (("unread", "that were not checked"), ("not_found", "that were not found")):
         some = labels("fields", kind)
         if some:
             add("Check the Bond facts {} ({}): {}.".format(
-                words, ", ".join(some), NOT_CHECKED if kind == "unread" else
+                words, ", ".join(some), _why(data, "bond_facts") if kind == "unread" else
                 "the source was read and holds nothing on them"), 7)
     if not government:
-        unread = labels("ratings", "unread")
+        unread = [one for one in found["ratings"] if one.state == "unread"]
+        why = _why(data, *([one.name for one in unread] or agencies.all_keys()))
+        if data["exchange_ratings"]:
+            add("Check the Rating an exchange or depository shows, and its date, on the rating agency's own "
+                "website.", 1)
         if not labels("ratings", "stated"):
-            add("Check the Ratings on each rating agency's own website: no Rating could be "
-                "shown. {}.".format(NOT_CHECKED), 1)
+            add("Check the Ratings on each rating agency's own website: no agency's own Rating "
+                "could be shown.{}".format(" {}.".format(why) if unread else ""), 1)
         elif unread:
-            add("Check the Ratings of {}: they could not be read. {}.".format(
-                ", ".join(unread), NOT_CHECKED), 1)
+            add("Check the Ratings of {}: they were not checked here. {}.".format(
+                ", ".join(one.label for one in unread), why), 1)
         for pair in data["rating_comparison"]["pairs"]:
             if not pair["compared"]:
                 add("Check why two Ratings were not compared ({} and {}): {}.".format(
@@ -838,13 +947,14 @@ def _checklist(data):
             add("Check what could not be checked among the Trust signals: {}.".format(
                 ", ".join(unchecked)), 3)
         if labels("financials", "not_applicable"):
-            add("Check the Financials: none are shown. {}.".format(NOT_CHECKED), 4)
+            add("Check the Financials: none are shown. {}.".format(_why(data, "financials")), 4)
         elif labels("financials", "unread"):
-            add("Check the Financials: {} could not be read. {}.".format(
-                ", ".join(labels("financials", "unread")), NOT_CHECKED), 4)
+            add("Check the Financials: {} were not checked. {}.".format(
+                ", ".join(labels("financials", "unread")), _why(data, "financials")), 4)
         for one in found["defaults"]:
             if one.state == "unread":
-                add("Check the {} on BSE and NSE: {}.".format(one.label, NOT_CHECKED), 5)
+                add("Check the {} on BSE and NSE: {}.".format(one.label, _why(
+                    data, "default_history" if one.name == "history" else one.name)), 5)
             elif one.state == "stated":
                 add("Check the {} records at their sources.".format(one.label), 5)
         filed = data["issuer_filings"]["items"]
@@ -861,7 +971,8 @@ def _checklist(data):
                     " ({})".format(", ".join(kinds)) if kinds else ""), 5)
         issue = data["issue_purpose"]
         if labels("issue_purpose", "unread"):
-            add("Check the Stated purpose in the offer document: {}.".format(NOT_CHECKED), 8)
+            add("Check the Stated purpose in the offer document: {}.".format(
+                _why(data, "issue_purpose")), 8)
         elif labels("issue_purpose", "not_found"):
             add("Check the offer document: no objects of the issue were found, so the Stated "
                 "purpose is missing.", 8)
@@ -883,7 +994,7 @@ def _checklist(data):
                       if one in signalled)), 6)
     (news_part,) = found["news"]
     if news_part.state == "unread":
-        add("Check recent News about the Issuer yourself: {}.".format(NOT_CHECKED), 6)
+        add("Check recent News about the Issuer yourself: {}.".format(_why(data, "news")), 6)
     elif news_part.state == "not_found" and not news_part.sources:  # items given, none usable
         add("Check recent News about the Issuer yourself: the items found were not from a "
             "Credible outlet or were older than a year.", 6)
@@ -894,6 +1005,10 @@ def _checklist(data):
     if _stated(listing) and listing["value"] == "unlisted":
         add("Check where the Bond is traded: it is stated as unlisted, so it is not traded on an "
             "exchange.", 7)
+    closed = sites.named(_websites(data), "unavailable")
+    if closed:
+        add("Check these websites yourself, which could not be opened: {}.".format(
+            ", ".join(closed)))
     if data["risk"]["band"] == "Insufficient data":
         add("Check the sources yourself: there is not enough data for a Risk score.")
     return items or ["Check each source link in this report; no gaps were found in the data."]
@@ -938,21 +1053,42 @@ def _fetched_days(data):
     return seen
 
 
-# The sections whose unread parts are listed as sources that could not be read, in this order,
-# with how each part is named there. A Government bond lists only its Bond facts and News
-# (credit analysis does not apply to the rest).
+# The sections whose unread parts are listed as not checked, in this order, with how each part is
+# named there. A Government bond lists only its Bond facts and News (credit analysis does not
+# apply to the rest).
 _UNREAD = (("fields", "{}"), ("ratings", "Rating from {}"), ("stated_warnings", "{}"),
            ("financials", "{}"), ("defaults", "{}"), ("issuer_filings", "{}"),
            ("group_entities", "{}"), ("issue_purpose", "{}"), ("news", "{}"))
-_GOVERNMENT_UNREAD = ("fields", "news")
+_TOPIC_OF = {"fields": "bond_facts", "history": "default_history"}
 
 
-def _could_not_read(data):
-    """What could not be read, as plain names: every unread fact part (analyze/part.py)."""
-    found = sections.parts(data)
-    return [words.format(one.label) for key, words in _UNREAD
-            if key in _GOVERNMENT_UNREAD or not _is_government(data)
-            for one in found[key] if one.role == "fact" and one.state == "unread"]
+def _not_checked(data):
+    """(plain name, "Not checked" with its reason) of every unread fact part (analyze/part.py)."""
+    found, government, out = sections.parts(data), _is_government(data), []
+    for key, words in _UNREAD:
+        for one in found[key]:
+            if one.role != "fact" or one.state != "unread":
+                continue
+            by_part = key in ("ratings", "defaults")  # these sections have a topic for each part
+            topic = _TOPIC_OF.get(one.name if by_part else key, one.name if by_part else key)
+            if government and topic not in searches.GOVERNMENT_TOPICS:
+                continue
+            out.append((words.format(one.label), _warnings_why(data) if key == "stated_warnings"
+                        else _why(data, topic)))
+    return out
+
+
+def _searched(data):
+    """One line for each search recorded: the agent's own record, for the Reader to check."""
+    lines = []
+    for one in data["searches"]:
+        where = one["looked_at"]
+        where = "<{}>".format(where) if bundle.valid_url(where) else _quote(where)
+        lines.append("- Searched for {}: {} on {}. Result: {}.".format(
+            searches.label(one["topic"]), where, one["searched_at"],
+            searches.RESULTS[one["result"]]) + (
+                " It showed: {}.".format(_quote(one["saw"])) if one.get("saw") else ""))
+    return lines or ["- No search is recorded."]
 
 
 def _sources(data):
@@ -961,11 +1097,16 @@ def _sources(data):
     out += ["- <{}> (fetched {})".format(url, ", ".join(sorted(seen[url]))) for url in sorted(seen)]
     if not seen:
         out.append("- No source could be read.")
-    out += ["", "### Sources that could not be read", ""]
-    unread = _could_not_read(data)
-    out += ["- {}: {}.".format(name, NOT_CHECKED) for name in unread]
+    out += ["", "### Websites checked", "", "Every report must try each of these websites. This is "
+            "the agent's own record of how each one went.", "", "| Website | How it went |",
+            "|---|---|"]
+    out += ["| {} | {} |".format(site.name, sites.HOW[how]) for site, how in _websites(data)]
+    out += ["", "### What was not checked", ""]
+    unread = _not_checked(data)
+    out += ["- {}: {}.".format(name, why) for name, why in unread]
     if not unread:
         out.append("- None.")
+    out += ["", "### What was searched", ""] + _searched(data)
     out += ["", "### Disclaimer", ""]
     with open(DISCLAIMER, encoding="utf-8") as f:
         text = f.read().strip().splitlines()
@@ -1014,9 +1155,9 @@ def summary(data):
     sections.validate(data)
     data = _clean(data)
     fields, risk, coverage = data["fields"], data["risk"], data["data_coverage"]
-    name = fields["issuer_name"]["value"] if _stated(fields.get("issuer_name")) else None
+    name = _issuer_name(data)
     kind = fields["issuer_type"]["value"] if _stated(fields.get("issuer_type")) else None
-    lines = ["Issuer: {}{}".format(name or NOT_CHECKED, " ({})".format(kind) if kind else ""),
+    lines = ["Issuer: {}{}".format(name or _why(data, "bond_facts"), " ({})".format(kind) if kind else ""),
              "ISIN: {}".format(data["isin"])]
     if risk["score"] is not None:
         lines.append("Risk band: {} (Risk score {} out of 100)".format(risk["band"], risk["score"]))
@@ -1025,8 +1166,12 @@ def summary(data):
                      "bond)")
     else:
         lines.append("Risk band: Insufficient data (no Risk score)")
-    lines.append("Data coverage: {} of {} sections usable".format(coverage["usable"],
-                                                                   coverage["total"]))
+    if data["exchange_ratings"]:  # on the band's line: the summary keeps its 5 to 10 lines
+        lines[-1] += ". Rating shown by an exchange or depository (not scored): {}".format("; ".join(
+            "{} {}".format(_name(row["agency"]), row["rating"])
+            for row in data["exchange_ratings"]))
+    lines.append("Data coverage: {} of {} sections usable. {}".format(
+        coverage["usable"], coverage["total"], websites_line(data)))
     if not _is_government(data):
         fired = sum(1 for s in data["trust_signals"] if s["state"] == "fired")
         flagged = sum(1 for c in data["issue_purpose"]["checks"] if c["state"] == "flagged")

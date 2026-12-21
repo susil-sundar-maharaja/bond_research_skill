@@ -51,6 +51,8 @@ def empty_sections():
             "usable": 0, "total": len(risk.COVERAGE)},
         "risk": {"applies": True, "band": "Insufficient data", "score": None, "breakdown": [],
                  "reason": risk.NO_RATING_REASON},
+        "exchange_ratings": [],
+        "searches": [],
     }
 
 

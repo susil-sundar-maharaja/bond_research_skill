@@ -405,7 +405,8 @@ def figure(state):
             "value": "2.1%" if state == "found" else None,
             "source_url": URL if source else None,
             "fetched_at": "2026-12-16" if source else None,
-            "quote": "SYNTHETIC" if state == "found" else None, "period_end": None,
+            "quote": "SYNTHETIC" if state == "found" else None, "unit_quote": None,
+            "period_end": None,
             "age": "undated" if state == "found" else None, "note": None,
             "explanation": "A plain line."}
 
@@ -609,19 +610,20 @@ class ValidateTest(unittest.TestCase):
 
 
 class StepTest(unittest.TestCase):
-    def test_the_last_section_makes_both_keys_from_the_earlier_ones(self):
+    def test_the_risk_section_makes_both_keys_from_the_earlier_ones(self):
         import datetime
         import sections
-        self.assertEqual(sections.SECTIONS[-1].keys, ("data_coverage", "risk"))
+        at = [one.keys for one in sections.SECTIONS].index(("data_coverage", "risk"))
+        risk_section = sections.SECTIONS[at]
         made = make_sections()
         context = sections.Context(None, make_fields(), "INE000000000",
                                    datetime.date(2026, 12, 17), None)
-        for section in sections.SECTIONS[:-1]:
+        for section in sections.SECTIONS[:at]:
             context.add(section, {key: made[key] for key in section.keys})
-        data, notes, warnings = sections.SECTIONS[-1].step(context)
+        data, notes, warnings = risk_section.step(context)
         self.assertEqual((sorted(data), notes, warnings), (["data_coverage", "risk"], [], []))
         self.assertEqual(data["risk"]["band"], "Low")
-        sections.SECTIONS[-1].validate(data["data_coverage"], data["risk"])
+        risk_section.validate(data["data_coverage"], data["risk"])
 
 
 class NoAdviceTest(unittest.TestCase):

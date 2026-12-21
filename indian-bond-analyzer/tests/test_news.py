@@ -39,8 +39,10 @@ class NotCheckedTest(unittest.TestCase):
 
     def test_news_comes_before_the_group_and_the_risk_and_is_checked_by_its_own_validator(self):
         # the group section reads News's short names of the Issuer (review of change 4)
-        last = sections.SECTIONS[-3]
-        self.assertEqual(last.keys, ("news",))
+        order = [one.keys for one in sections.SECTIONS]
+        at = order.index(("news",))
+        self.assertEqual(order[at + 1:at + 3], [("group_entities",), ("data_coverage", "risk")])
+        last = sections.SECTIONS[at]
         self.assertIs(last.step, news.step)
         self.assertIs(last.validate, news.validate)
         news.validate(NOT_CHECKED)

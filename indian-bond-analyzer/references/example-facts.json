@@ -326,5 +326,147 @@
         "quote": "EXAMPLE: Disclosure of an order received from a court"
       }
     ]
-  }
+  },
+  "searches": [
+    {
+      "topic": "acuite",
+      "looked_at": "site:acuite.in Bajaj Finance Limited",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No results found for: site:acuite.in Bajaj Finance Limited (page 1)"
+    },
+    {
+      "topic": "acuite",
+      "looked_at": "Bajaj Finance Limited on acuite.in",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No results found for: Bajaj Finance Limited on acuite.in (page 1)"
+    },
+    {
+      "topic": "infomerics",
+      "looked_at": "site:infomerics.com Bajaj Finance Limited",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No results found for: site:infomerics.com Bajaj Finance Limited (page 1)"
+    },
+    {
+      "topic": "infomerics",
+      "looked_at": "Bajaj Finance Limited on infomerics.com",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No results found for: Bajaj Finance Limited on infomerics.com (page 1)"
+    },
+    {
+      "topic": "care",
+      "looked_at": "site:careratings.com Bajaj Finance Limited",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No results found for: site:careratings.com Bajaj Finance Limited (page 1)"
+    },
+    {
+      "topic": "care",
+      "looked_at": "Bajaj Finance Limited on careratings.com",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No results found for: Bajaj Finance Limited on careratings.com (page 1)"
+    },
+    {
+      "topic": "indiaratings",
+      "looked_at": "site:indiaratings.co.in Bajaj Finance Limited",
+      "searched_at": "2026-12-16",
+      "result": "unavailable",
+      "saw": "This site can't be reached"
+    },
+    {
+      "topic": "indiaratings",
+      "looked_at": "Bajaj Finance Limited on indiaratings.co.in",
+      "searched_at": "2026-12-16",
+      "result": "unavailable",
+      "saw": "This site can't be reached"
+    },
+    {
+      "topic": "stated_warnings",
+      "looked_at": "https://www.crisilratings.com/en/home/our-analysis/example-nbfc-rationale.html",
+      "searched_at": "2026-12-16",
+      "result": "read",
+      "saw": "Bajaj Finance Limited: rating rationale"
+    },
+    {
+      "topic": "group_entities",
+      "looked_at": "Synthetic NBFC parent holding company subsidiaries",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "Bajaj Finance Limited: rating rationale"
+    },
+    {
+      "topic": "bond_facts",
+      "looked_at": "INE296A07RS9 on indiabondinfo.nsdl.com",
+      "searched_at": "2026-12-16",
+      "result": "read",
+      "saw": "Bajaj Finance Limited, INE296A07RS9 (indiabondinfo.nsdl.com)"
+    },
+    {
+      "topic": "bond_facts",
+      "looked_at": "INE296A07RS9 on nseindia.com",
+      "searched_at": "2026-12-16",
+      "result": "read",
+      "saw": "Bajaj Finance Limited, INE296A07RS9 (nseindia.com)"
+    },
+    {
+      "topic": "bond_facts",
+      "looked_at": "INE296A07RS9 on bseindia.com",
+      "searched_at": "2026-12-16",
+      "result": "unavailable",
+      "saw": "This site can't be reached"
+    },
+    {
+      "topic": "bond_facts",
+      "looked_at": "site:bseindia.com INE296A07RS9",
+      "searched_at": "2026-12-16",
+      "result": "unavailable",
+      "saw": "This site can't be reached"
+    },
+    {
+      "topic": "news",
+      "looked_at": "site:moneycontrol.com Bajaj Finance Limited",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No results found for: site:moneycontrol.com Bajaj Finance Limited (page 1)"
+    },
+    {
+      "topic": "news",
+      "looked_at": "Bajaj Finance Limited on moneycontrol.com",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No results found for: Bajaj Finance Limited on moneycontrol.com (page 1)"
+    },
+    {
+      "topic": "news",
+      "looked_at": "site:economictimes.indiatimes.com Bajaj Finance Limited",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No results found for: site:economictimes.indiatimes.com Bajaj Finance Limited (page 1)"
+    },
+    {
+      "topic": "news",
+      "looked_at": "Bajaj Finance Limited on economictimes.indiatimes.com",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No results found for: Bajaj Finance Limited on economictimes.indiatimes.com (page 1)"
+    },
+    {
+      "topic": "issuer_filings",
+      "looked_at": "Bajaj Finance Limited on nseindia.com",
+      "searched_at": "2026-12-16",
+      "result": "unavailable",
+      "saw": "This site can't be reached"
+    },
+    {
+      "topic": "issuer_filings",
+      "looked_at": "Bajaj Finance Limited on bseindia.com",
+      "searched_at": "2026-12-16",
+      "result": "unavailable",
+      "saw": "This site can't be reached"
+    }
+  ]
 }

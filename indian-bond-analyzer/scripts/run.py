@@ -13,7 +13,9 @@ release addresses, one or a list, which the script reads), "ratings" (what the a
 other agencies' pages) and "rating_history" (their older Rating actions). Scripts never look up
 an ISIN themselves (docs/adr/0001). The Trust signals (analyze/signals.py) are worked out from the
 Ratings, the rating history and the default history, with optional "trust_signals" (unaccepted
-ratings the agent read) in the facts file. A source that cannot be read is "not_checked"; it never
+ratings the agent read) in the facts file. "exchange_ratings" is the Rating NSE, BSE or NSDL shows
+(analyze/exchange_ratings.py); "searches" records what the agent looked for: a facts file that
+leaves a gap with no search recorded makes no report (exit 1, analyze/searches.py). A source that cannot be read is "not_checked"; it never
 stops the run.
 
 Exit codes: 0 ok, 1 --out/--found/--report-dir/contract/write error (also a report that cannot be
@@ -88,11 +90,14 @@ def _write_atomically(path, data):
         raise
 
 
-def main(argv, version_info=None, requirements_path=None, fetcher=None, today=None, as_of=None):
+def main(argv, version_info=None, requirements_path=None, fetcher=None, today=None, as_of=None,
+         require_searches=False):
     """Run the skill on argv. today pins the run day (tests). as_of (a date, for the eval
     harness only; no flag) is the evidence day of a run checked today about an earlier day
     (clock.evidence_day): every age and window counts to it, every fetch date to the run day. It
-    may not be after the run day."""
+    may not be after the run day. require_searches (always on from the command line; off for tests
+    and saved eval cases) refuses a facts file that leaves a gap with no search recorded
+    (analyze/searches.py) or a website untried (analyze/sites.py), so a run cannot be ended half-way."""
     out_hint = _out_from_argv(argv)
     if out_hint:
         problem = _clear_stale_bundle(out_hint)
@@ -132,7 +137,7 @@ def main(argv, version_info=None, requirements_path=None, fetcher=None, today=No
     import datetime
     import report
     import sections
-    from analyze import resolve
+    from analyze import resolve, searches
 
     # One run clock: the UTC date, like created_at, so every date check in one run agrees on
     # the day (rules.md rule 8 counts a Rating's age to it); today lets tests pin it.
@@ -167,6 +172,17 @@ def main(argv, version_info=None, requirements_path=None, fetcher=None, today=No
     envelope = bundle.new_bundle(isin)
     envelope.update(fields=fields, name_mismatch=name_mismatch, warnings=warnings, notes=notes)
     data = sections.assemble(envelope, context.sections)
+    if require_searches and found is not None:
+        topics = searches.missing(data["searches"], sections.parts(data),
+                                  resolve.is_government(fields))
+        if topics:
+            sys.stderr.write("Not finished, so no report was made. {}\n".format(
+                searches.the_ask(topics)))
+        ask = report.websites_ask(data)
+        if ask:
+            sys.stderr.write("Not finished, so no report was made. {}\n".format(ask))
+        if topics or ask:
+            return EXIT_ERROR
     try:
         sections.validate(data)
         text, shown, name = report.render(data), report.summary(data), report.report_name(data)
@@ -190,12 +206,14 @@ def main(argv, version_info=None, requirements_path=None, fetcher=None, today=No
         sys.stderr.write("Could not write the report: {}\n".format(error))
         return EXIT_ERROR
     sys.stdout.write("Report saved: {}\n\n{}\n".format(path, shown))
-    if data["notes"]:
+    # The first pass says at once which websites to try; later runs are refused until all were.
+    told = data["notes"] + ([report.websites_ask(data)] if found is None else [])
+    if told:
         sys.stdout.write("\nNotes for the agent (do not show these to the Reader):\n")
-        for note in data["notes"]:
+        for note in told:
             sys.stdout.write("- {}\n".format(note))
     return EXIT_OK
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main(sys.argv[1:], require_searches=True))

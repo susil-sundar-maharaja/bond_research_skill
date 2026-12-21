@@ -1,6 +1,6 @@
 # Facts file
 
-The facts file is the JSON file the agent writes and passes to `python3 scripts/run.py <ISIN> --found facts.json`. It holds what the agent found. The scripts only check it and never look up an ISIN themselves (ADR 0001). Every example below is synthetic: the quotes start with `EXAMPLE:`, and the web addresses are made up on the right hosts. Never copy an example value into a real file.
+The facts file is the JSON file the agent writes and passes to `python3 <skill folder>/scripts/run.py <ISIN> --found facts.json`. It holds what the agent found. The scripts only check it and never look up an ISIN themselves (ADR 0001). Every example below is synthetic: the quotes start with `EXAMPLE:`, and the web addresses are made up on the right hosts. Never copy an example value into a real file.
 
 A complete file is in `references/example-facts.json`. Each JSON block below is a part of the file, to be put at the top level beside `isin` and `fields`.
 
@@ -13,14 +13,14 @@ A complete file is in `references/example-facts.json`. Each JSON block below is 
 - `status` is `agent_found`, `not_found` or `not_checked`. Nothing else.
 - `agent_found`: needs `value`, `source_url` (a page on a host the section allows), `fetched_at` (the day you read the page, YYYY-MM-DD, never a later day: a `fetched_at` after today is refused for every fact, `not_found` ones too) and `quote` (the exact words from the page, no paraphrase, at most 300 characters). Quote only the words that matter, never a whole paragraph.
 - `not_found`: `value` is `null`, with `source_url` and `fetched_at`. Use it only after you read the right page and it holds nothing on the thing. A page that has the thing is `agent_found`.
-- `not_checked`: `value`, `source_url` and `fetched_at` are all `null`, and there is no `quote`. Use it for a page you could not read: blocked, a CAPTCHA, a login, unreachable, or a search that found nothing. Never write `not_found` for those.
+- `not_checked`: `value`, `source_url` and `fetched_at` are all `null`, and there is no `quote`. Use it for a page you could not read: blocked, a CAPTCHA, a login, unreachable, or a search that found nothing. Never write `not_found` for those. Record the search under `searches`: it gives the reason the report shows.
 - Give a value as published. Never estimate, round, convert or merge.
 - Never write buy, sell or hold advice or an accusation in a `value`. A credible source's own words go in the `quote`, attributed by its `source_url`.
 - Public pages only. Never bypass a CAPTCHA, login, block or certificate warning (ADR 0001, rules.md rule 5).
 
 ## fields: the Bond facts
 
-`"fields": {name: field}`. The names are `issuer_name` (text), `issuer_business` (`bank`, `hfc`, `nbfc` or `other`), `issuer_ownership` (`government` or `private`), `coupon` (text, for example `7.90% p.a.`), `maturity` (`YYYY-MM-DD` or `perpetual`), `security` (`secured` or `unsecured`), `listing` (`listed` or `unlisted`) and `issue_size` (text). Read them on NSDL India Bond Info or a CDSL website; if neither can be read, on an NSE, BSE or rating agency page about this ISIN. `not_found` only after reading NSDL or CDSL and finding nothing there. `issue_size` is the total of all tranches of the ISIN (a Bond is often issued again under the same ISIN): give it only when one sentence or row of a page states that total, or the page shows the ISIN was issued once; never add tranches up yourself. Otherwise leave it `not_checked`. A news headline that itself holds "..." cannot be quoted: leave that item out, never edit it. A quote is one unbroken piece of the page, copied character for character: never shorten a quote with "..." and never retype a figure in it. For a Government ISIN (a G-sec or State Development Loan) the business and ownership are not needed. The script works out the Issuer type from these facts; the agent never gives it.
+`"fields": {name: field}`. The names are `issuer_name` (text), `issuer_business` (`bank`, `hfc`, `nbfc` or `other`), `issuer_ownership` (`government` or `private`), `coupon` (text, for example `7.90% p.a.`), `maturity` (`YYYY-MM-DD` or `perpetual`), `security` (`secured` or `unsecured`), `listing` (`listed` or `unlisted`) and `issue_size` (text). Read them on NSDL India Bond Info; if it cannot be read, on an NSE, BSE or rating agency page about this ISIN. `not_found` only after reading NSDL or CDSL and finding nothing there. `issue_size` is the total of all tranches of the ISIN (a Bond is often issued again under the same ISIN): give it only when one sentence or row of a page states that total, or the page shows the ISIN was issued once; never add tranches up yourself. Otherwise leave it `not_checked`. A news headline that itself holds "..." cannot be quoted: leave that item out, never edit it. A quote is one unbroken piece of the page, copied character for character: never shorten a quote with "..." and never retype a figure in it. For a Government ISIN (a G-sec or State Development Loan) the business and ownership are not needed. The script works out the Issuer type from these facts; the agent never gives it.
 
 ```json
 {
@@ -321,7 +321,7 @@ A quote holding a condition or a rating sensitivity as a whole word (if, could, 
 
 ## defaults: default history and Payment-status disclosures
 
-`events` rows: `event_date` (`YYYY-MM-DD`), `kind` (`default` or `payment_delay`) and `description` (short, as published). Sources: BSE or NSE announcements, rating agency pages, NSDL's bond pages (`indiabondinfo.nsdl.com`), CDSL, SEBI, and every named news outlet of the Credible outlet list in `references/sources.md` (the same outlets News may cite; RBI is not a source for this). A blog, forum or community page of an outlet is refused. A Rating of D is added by the script from the Rating itself; never write it as an event. `payment_status` rows: `due_date` and `status` (short text as filed, for example paid on time), from the Issuer's SEBI LODR Regulation 57 filings on `bseindia.com` or `nseindia.com`. Every row field is `agent_found` with its own source and quote.
+`events` rows: `event_date` (`YYYY-MM-DD`), `kind` (`default` or `payment_delay`) and `description` (short, as published). Sources: BSE or NSE announcements, rating agency pages, NSDL's bond pages (`indiabondinfo.nsdl.com`), SEBI, and every named news outlet of the Credible outlet list in `references/sources.md` (the same outlets News may cite; RBI is not a source for this). A blog, forum or community page of an outlet is refused. A Rating of D is added by the script from the Rating itself; never write it as an event. `payment_status` rows: `due_date` and `status` (short text as filed, for example paid on time), from the Issuer's SEBI LODR Regulation 57 filings on `bseindia.com` or `nseindia.com`. Every row field is `agent_found` with its own source and quote.
 
 ```json
 {
@@ -541,6 +541,8 @@ If you searched and found no group company with a quoted relation, give an empty
 
 Give each value as the source states it, with its unit. A figure for another date has its own `period_end` (and an optional `note` of the tags consolidated, standalone, audited, unaudited, restated, group or a financial year such as FY26, separated by commas). A figure that does not exist is `not_found` with the page you checked; never estimate.
 
+A results table often states its unit only in its heading. For `revenue`, `profit`, `debt` and `liquidity`, give the number as it stands in the table and the heading's exact words, from the same page and the same table, as `unit_quote`: `"value": "8,08,699.22", "unit_quote": "INR in Lakhs"`. It must name one unit in rupees (thousand, lakh, million, crore or billion), nothing else. Leave it out when the number has its own unit. Never convert the number. Quote the table's row, and take the number from the column of the `period_end` you give (a quarter's column and a full year's column stand side by side).
+
 ```json
 {
   "financials": {
@@ -592,7 +594,7 @@ Give each value as the source states it, with its unit. A figure for another dat
 
 ## issue_purpose: the objects of the issue
 
-Find the offer document (prospectus, Key Information Document or placement memorandum) on `bseindia.com` or `nseindia.com`. `this_issue`: `status`, `source_url`, `fetched_at`, `issue_date` (`YYYY-MM-DD`), `issue_size` (`{value, quote}`) and `objects`: each object of the issue as an exact quote with its `share` if the document states one. Quote only items that say what the money is for, never the restriction clauses, and give every object in the document's own words. `earlier_issues`: the Issuer's earlier issues, each with `issue_date` and `objects` (or `not_found` with the page you checked). `figures`: `capex`, `debt` and `operating_cash_flow`, each a list of figures (`value`, `source_url`, `fetched_at`, `quote`, `period_end`) for the periods before and after the issue. For a lender (NBFC, HFC, bank) the capex and cash flow checks do not apply. If the offer document states no objects, give `this_issue` as `not_found` with its address.
+Find the offer document (prospectus, Key Information Document or placement memorandum) on `bseindia.com` or `nseindia.com`. `this_issue`: `status`, `source_url`, `fetched_at`, `issue_date` (`YYYY-MM-DD`), `issue_size` (`{value, quote}`) and `objects`: each object of the issue as an exact quote with its `share` if the document states one. Quote only items that say what the money is for, never the restriction clauses, and give every object in the document's own words. `earlier_issues`: the Issuer's earlier issues, each with `issue_date` and `objects` (or `not_found` with the page you checked). `figures`: `capex`, `debt` and `operating_cash_flow`, each a list of figures (`value`, `source_url`, `fetched_at`, `quote`, `period_end`) for the periods before and after the issue. For a lender (NBFC, HFC, bank) the capex and cash flow checks do not apply. If you cannot read the offer document, `this_issue` may quote the "Object of the issue" on NSDL India Bond Info (`https://www.indiabondinfo.nsdl.com/`), with the allotment date as `issue_date` and no `issue_size` or `share`; the report names it as NSDL's record. If the offer document states no objects, give `this_issue` as `not_found` with its address (never NSDL's: a blank there is `not_checked`).
 
 ```json
 {
@@ -770,3 +772,56 @@ In this example `fields` shows only the Issuer name the headlines are read again
 }
 ```
 
+
+## exchange_ratings: the Rating an exchange or depository shows
+
+The Rating the NSE or BSE page of this ISIN shows, or its Credit Rating Details on NSDL India Bond Info. Give it whenever the page shows one, also beside the agency's own Rating. A list of rows, each with exactly these keys: `agency` (`acuite`, `infomerics`, `crisil`, `icra`, `care` or `indiaratings`), `rating` (the long-term Rating as the page shows it, for example `A/Stable`, at most 60 characters; a short-term one, A1 to A4, is refused), `source_url` (a page on `nseindia.com`, `bseindia.com` or `indiabondinfo.nsdl.com`, not a blog or forum page), `fetched_at`, `quote` (one unbroken piece of the page that holds this agency's name close to the whole Rating, and names no other agency) and `isin_quote` (words of the same page that show this ISIN). One row for each agency and page. The report shows it under "Rating shown by an exchange or depository"; it is not scored, not compared and does not change Data coverage, because it is not read from the agency's own page. A PDF on the exchange's site is a filing the Issuer made, and the report says so. When two pages show different Ratings, give both: the report says that they differ and that only the agency's page can settle it. Still look for the agency's own page.
+
+```json
+{
+  "exchange_ratings": [
+    {
+      "agency": "acuite",
+      "rating": "A/Stable",
+      "source_url": "https://www.nseindia.com/get-quotes/bonds?symbol=EXAMPLE&series=N0",
+      "fetched_at": "2026-12-16",
+      "quote": "EXAMPLE: Credit Rating Acuite Rating A/Stable",
+      "isin_quote": "EXAMPLE: Example NBFC Limited (INE296A07RS9)"
+    }
+  ]
+}
+```
+
+## searches: what was looked for
+
+The Search record. A list of items, each with these keys (`saw` is needed for every record that is to count): `topic`, `looked_at` (the exact search words, or the address of the page opened; at most 300 characters), `searched_at` (YYYY-MM-DD) and `result`:
+
+- `read`: you read a page on the topic.
+- `nothing_found`: the search gave no page you could use.
+- `unavailable`: the page could not be read (blocked, a CAPTCHA, a login, unreachable).
+
+`saw` is the exact words that came back (3 to 300 characters, for a page read with the Issuer's name or the ISIN): the first result's title, the website's own "no results" line, or the error. Without it neither a website nor a topic counts as looked for. A website that finds nothing or fails one way (`site:` web search, or ` on ` its own search) must be tried the other way too, unless its own search found nothing. Do not give the same words for two websites: add the search words or the page title shown beside them. `payment_status`, `issuer_filings` and `issue_purpose` need a page read on NSE or BSE, or a look on both.
+
+The topics are `bond_facts`, `acuite`, `infomerics`, `crisil`, `icra`, `care`, `indiaratings`, `stated_warnings`, `default_history`, `payment_status`, `issuer_filings`, `group_entities`, `financials`, `issue_purpose` and `news`. A topic may have several items; the gap then reads "source unavailable" only when every one with its `saw` was `unavailable`. An address under `rating_pages` is recorded by the script: `read` when the page was read, also when no Rating of this Bond came out of it.
+
+A topic with a gap (a fact that is `not_checked` or left out) must have at least one item, or `run.py` makes no report (exit 1) and names the topic. `stated_warnings` needs none while no current agency Rating is given. A Government bond needs only `bond_facts` and `news`. Every website on the list in SKILL.md ("Websites every run must try") needs a try as well, or no report is made: `<ISIN> on <website>` for a lookup in the website's own search, `site:<website> <Issuer name>` for a web search held to it, with any topic that fits. A website a fact is cited from needs none (NSE and BSE do, unless the address holds the ISIN). A general search counts for its topic but for no website. Record only searches you really made: the report lists all of them, and each gap shows its reason from them ("no search recorded", "a search is noted, but not what it showed", "source unavailable" or "searched, no usable fact found").
+
+```json
+{
+  "searches": [
+    {
+      "topic": "care",
+      "looked_at": "site:careratings.com Example NBFC Limited",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No results found for this search"
+    },
+    {
+      "topic": "issue_purpose",
+      "looked_at": "https://www.nseindia.com/example-information-document",
+      "searched_at": "2026-12-16",
+      "result": "unavailable"
+    }
+  ]
+}
+```

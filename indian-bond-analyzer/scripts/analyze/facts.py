@@ -55,9 +55,12 @@ NEWS_OUTLETS = tuple(_OUTLETS)      # the named news outlets on the project's li
 EXCHANGES = tuple(_EXCHANGES)       # NSE, BSE
 REGULATORS = tuple(_REGULATORS)     # SEBI, RBI
 SEBI = REGULATORS[:1]
-DEPOSITORIES = ("nsdl.com", "nsdl.co.in", "cdslindia.com")
-# The depositories' bond pages a recorded default may be read on (NSDL's bond site only).
-REGISTRIES = ("indiabondinfo.nsdl.com", "cdslindia.com")
+# CDSL is no source: its bond search is behind a CAPTCHA (user decision, 2026-12-21).
+DEPOSITORIES = ("nsdl.com", "nsdl.co.in")
+# NSDL's bond site: a recorded default, the Rating shown for the ISIN and the object of the issue
+# may be read there.
+_REGISTRIES = {"indiabondinfo.nsdl.com": "NSDL"}
+REGISTRIES = tuple(_REGISTRIES)
 # Where a figure or an offer document may be read: the agencies, the exchanges and SEBI.
 DOCUMENTS = AGENCIES + EXCHANGES + SEBI
 # The one Credible outlet list (GLOSSARY.md), as (domain, names), in News' order of preference.
@@ -70,8 +73,18 @@ CREDIBLE = (tuple(_OUTLETS.items()) + tuple(_EXCHANGES.items()) + tuple(_REGULAT
 SAYS = "{where}: source_url must be a page of one of {hosts}, got {url!r}."
 
 
+# NSE sends visitors of nseindia.com on to nseindia.in (seen 2026-12-21): the same website.
+_ALSO = {"nseindia.com": "nseindia.in"}
+
+
+def registry_name(url):
+    """NSDL for a page of its bond site, else None."""
+    return next((name for host, name in _REGISTRIES.items() if on_sites(url, (host,))), None)
+
+
 def on_sites(url, hosts, exact=False):
     """True when url is an http(s) page on one of hosts or, unless exact, a subdomain of one."""
+    hosts = tuple(hosts) + tuple(_ALSO[host] for host in hosts if host in _ALSO)
     return agencies.on_domains(url, hosts) and (
         not exact or urllib.parse.urlsplit(url).hostname in hosts)
 
@@ -118,9 +131,7 @@ def credible(url):
         return None
     for at, (domain, names) in enumerate(CREDIBLE):
         if on_sites(url, (domain,)):
-            host = parts.hostname
-            labels = host[:-len(domain)].rstrip(".").split(".")
-            if any(label in _NOT_NEWS_LABELS for label in labels):
+            if any(label in _NOT_NEWS_LABELS for label in parts.hostname.split(".")):
                 return None
             return at, names
     return None

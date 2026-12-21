@@ -65,6 +65,7 @@
     "state": "not_checked"
    }
   },
+  "exchange_ratings": [],
   "fields": {
    "coupon": {
     "fetched_at": "2026-11-30",
@@ -146,6 +147,7 @@
      "quote": null,
      "source_url": null,
      "state": "not_checked",
+     "unit_quote": null,
      "value": null
     },
     {
@@ -159,6 +161,7 @@
      "quote": null,
      "source_url": null,
      "state": "not_checked",
+     "unit_quote": null,
      "value": null
     },
     {
@@ -172,6 +175,7 @@
      "quote": null,
      "source_url": null,
      "state": "not_checked",
+     "unit_quote": null,
      "value": null
     },
     {
@@ -185,6 +189,7 @@
      "quote": null,
      "source_url": null,
      "state": "not_checked",
+     "unit_quote": null,
      "value": null
     },
     {
@@ -198,6 +203,7 @@
      "quote": null,
      "source_url": null,
      "state": "not_checked",
+     "unit_quote": null,
      "value": null
     },
     {
@@ -211,6 +217,7 @@
      "quote": null,
      "source_url": null,
      "state": "not_checked",
+     "unit_quote": null,
      "value": null
     },
     {
@@ -224,6 +231,7 @@
      "quote": null,
      "source_url": null,
      "state": "not_checked",
+     "unit_quote": null,
      "value": null
     }
    ],
@@ -504,9 +512,11 @@
    "Payment-status disclosures not given. Look for the Issuer's SEBI LODR Regulation 57 certificates on BSE or NSE (bseindia.com, nseindia.com). Pass each under \"defaults.payment_status\": {due_date (YYYY-MM-DD), status (short text as filed, for example paid on time, delayed, not paid)}, every field agent_found with source_url, fetched_at and a short quote (the exact words from the page, no paraphrase, at most 300 characters). If you checked and found none, give \"defaults.payment_status_status\" as not_found with a source_url of the page you checked; if you could not read the source, as not_checked with no source.",
    "Unaccepted ratings not given. A rating an Issuer did not accept may be on the agency's own public page: CRISIL (Regulatory disclosures on crisilratings.com), ICRA (icra.in /RegulatoryDisclosure/NonAcceptedRating), CARE (careratings.com /unaccepted-ratings) and Acuite (acuite.in /Page/RegulatoryDisclosures/unaccepted_ratings.html). India Ratings and Infomerics have no such page found, so they cannot be checked. Read only pages open to everyone; never bypass a CAPTCHA, login or block. Pass each row in the facts file under \"trust_signals.unaccepted\": {rating_date (YYYY-MM-DD), agency (crisil, icra, care or acuite), description (short, as published)}, every field agent_found with source_url on that agency's own site, fetched_at and a short quote (the exact words from the page, no paraphrase, at most 300 characters). If you checked and found none for the Issuer, give \"trust_signals.unaccepted_status\" as not_found with a source_url of the page you checked; if you could not read the source, as not_checked with no source.",
    "Exchange and regulator filings not given (rerun with --found once \"issuer_filings\" is added). Search the Issuer's corporate announcements on NSE and BSE of the last 12 months (2025-12-17 to 2026-12-17), and SEBI and RBI orders about the Issuer, on pages open to everyone only. Quote each filing's subject line, or one sentence of it, verbatim; never summarise. Pass under \"issuer_filings\": a list of {category, quote (one line, at most 300 characters), date (the filing date, YYYY-MM-DD), source_url (on nseindia.com, bseindia.com, sebi.gov.in or rbi.org.in), fetched_at}. Categories and the words the quote must hold: covenant_breach: 'covenant' plus 'breach'; debt_terms_change: one of extension/extend/revision/revise/restructur/rollover/roll over/defer/reschedul plus one of maturity/terms/redemption/repayment/debenture/ncd; auditor_event: 'auditor' plus one of resign/qualif/modified/adverse/disclaimer; insolvency: one of insolvency/nclt/ibc/cirp plus one of petition/application/admitted/filed/initiat; regulatory_action: one of rbi/sebi/reserve bank plus one of penalty/order/restriction/moratorium/direction/show cause/divergence. The words are a floor, not proof. A delay or default in payment goes in the Default history or payment status (\"defaults\"), never here; no hypothetical (if, could, may, any) and no negation (no, not, nil, never). If you searched and found none, give an empty list and \"issuer_filings_checked\": {status: not_found, source_url (the page you searched), fetched_at}.",
-   "The facts file has no \"financials\". Look for the Issuer's key financials: the rating rationale of each of the Issuer's rating agencies, or its results filed on BSE or NSE (bseindia.com, nseindia.com; pages open to everyone only, never bypass a CAPTCHA, login or block). Pass them under \"financials\": {period_end (YYYY-MM-DD, the date the figures are for, used for every figure that has no period_end of its own), period_label (for example FY26), metrics: {revenue, profit, debt, gearing, debt_to_equity, interest_cover, liquidity}}, each figure agent_found with source_url, fetched_at, a short quote (the exact words from the page) and a value as the source states it, with its unit. A figure for another date has its own period_end (YYYY-MM-DD), and an optional note made only of the tags consolidated, standalone, audited, unaudited, restated, group and financial years such as FY26, separated by commas (anything else goes in the quote). If you checked and a figure does not exist, give it as not_found with the source_url of the page you checked; never estimate.",
+   "The facts file has no \"financials\". Look for the Issuer's key financials: the rating rationale of each of the Issuer's rating agencies, or its results filed on BSE or NSE (bseindia.com, nseindia.com; pages open to everyone only, never bypass a CAPTCHA, login or block). Pass them under \"financials\": {period_end (YYYY-MM-DD, the date the figures are for, used for every figure that has no period_end of its own), period_label (for example FY26), metrics: {revenue, profit, debt, gearing, debt_to_equity, interest_cover, liquidity}}, each figure agent_found with source_url, fetched_at, a short quote (the exact words from the page) and a value as the source states it, with its unit; when only the heading of a results table states the unit, give the number as it stands in the table and the heading's exact words as unit_quote (for example \"INR in Lakhs\"), never a converted figure. A figure for another date has its own period_end (YYYY-MM-DD), and an optional note made only of the tags consolidated, standalone, audited, unaudited, restated, group and financial years such as FY26, separated by commas (anything else goes in the quote). If you checked and a figure does not exist, give it as not_found with the source_url of the page you checked; never estimate.",
    "The facts file has no usable \"news\" (rerun with --found once it is added). Search for news about the Issuer (Tata Steel Limited) and this issue (the ISIN), on pages open to everyone only (never bypass a CAPTCHA, login or block): credible outlets (Economic Times, Business Standard, Mint, BusinessLine, Financial Express, Reuters, The Hindu, Moneycontrol), exchange filings (NSE, BSE), SEBI and RBI, and rating agency press releases. Never use blogs, forums, social media or rumours. Only the last 12 months (2025-12-17 to 2026-12-17), about 10 items at most. Pass under \"news\": status agent_found with items, each {category (results, rating_action, legal_or_default or issue_related), outlet, date YYYY-MM-DD, source_url, fetched_at, quote (the exact headline)}. An item may also give \"signal\" (payment_trouble, legal_or_lender_action, funding_stress, management_or_auditor_exit, regulatory_action, rating_cut_elsewhere), only when its exact headline names the Issuer (or a short name given in \"news_names\" with a credible quote) and states the event in the words the script checks (SKILL.md); never for a headline about wrongdoing, a forecast or a question. If you searched and found nothing, give status not_found with the source_url of a credible page you checked and fetched_at, and no items.",
-   "Group companies not given (rerun with --found once \"group_entities\" is added). Look for the Issuer's parent, holding company, subsidiaries and sister or group companies in its rating rationales (text on the group, the parent, support or the shareholding) and in its offer document, on pages open to everyone only. For each, quote one sentence verbatim that names both the Issuer and that company and states the relation (or, for a sister or group company, names it and a listed parent); never infer a relation from a shared name. Pass under \"group_entities\": a list of {name, relation (parent, subsidiary, sister, holding_company, group_company), via (optional), relation_quote, relation_source_url (a rating agency, NSE, BSE, SEBI or RBI page), fetched_at, ratings (optional: long-term ones, {agency, rating, outlook_or_watch, rating_date, instrument, source_url, fetched_at, quote}), warnings (optional: {category (payment_delay, refinancing_risk, liquidity_stress, covenant_breach, insolvency, rating_cut), quote, date, source_url (a rating agency, NSE or BSE), fetched_at})}. Ratings and warnings dated 2025-12-17 to 2026-12-17 only; at most 10 companies and 5 warnings each. If you searched and found none, give an empty list and \"group_entities_checked\": {status: not_found, source_url, fetched_at}."
+   "Group companies not given (rerun with --found once \"group_entities\" is added). Look for the Issuer's parent, holding company, subsidiaries and sister or group companies in its rating rationales (text on the group, the parent, support or the shareholding) and in its offer document, on pages open to everyone only. For each, quote one sentence verbatim that names both the Issuer and that company and states the relation (or, for a sister or group company, names it and a listed parent); never infer a relation from a shared name. Pass under \"group_entities\": a list of {name, relation (parent, subsidiary, sister, holding_company, group_company), via (optional), relation_quote, relation_source_url (a rating agency, NSE, BSE, SEBI or RBI page), fetched_at, ratings (optional: long-term ones, {agency, rating, outlook_or_watch, rating_date, instrument, source_url, fetched_at, quote}), warnings (optional: {category (payment_delay, refinancing_risk, liquidity_stress, covenant_breach, insolvency, rating_cut), quote, date, source_url (a rating agency, NSE or BSE), fetched_at})}. Ratings and warnings dated 2025-12-17 to 2026-12-17 only; at most 10 companies and 5 warnings each. If you searched and found none, give an empty list and \"group_entities_checked\": {status: not_found, source_url, fetched_at}.",
+   "No agency Rating is stated. Open the NSE or BSE page of INE081A08314 itself, and its Credit Rating Details on NSDL India Bond Info (search by ISIN): they often show the credit rating and the agency. If it does, pass it under \"exchange_ratings\": a list of {agency (acuite, infomerics, crisil, icra, care, indiaratings), rating (as shown, for example A/Stable), source_url (on nseindia.com, bseindia.com or indiabondinfo.nsdl.com), fetched_at, quote (the words that hold this agency's name, no other agency's, and the whole rating), isin_quote (words of the same page that hold the ISIN)}. It is shown as that site's, not scored; still look for the agency's own page.",
+   "No search with its proof is recorded for: acuite, infomerics, crisil, icra, care, indiaratings, default_history, payment_status, issuer_filings, group_entities, financials, news. Look for each one at least once, then give the facts found, or record the search in the facts file under \"searches\": a list of {topic, looked_at (the exact search words or the page address), searched_at (YYYY-MM-DD), result (read, nothing_found, unavailable), saw (the exact words that came back)}. A look that failed needs a second, different one. There is no time limit: do not skip a look to save time. Record only searches you really made. A report is not made from a facts file that leaves one out."
   ],
   "rating_ages": {},
   "rating_comparison": {
@@ -895,6 +905,7 @@
    "reason": "No readable long-term Rating is stated, so no score is given.",
    "score": null
   },
+  "searches": [],
   "stated_warnings": {
    "checked": [],
    "items": [],

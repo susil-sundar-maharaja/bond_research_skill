@@ -245,6 +245,16 @@ class HostSetTest(unittest.TestCase):
                     self.assertEqual(bond_fact("https://www.{}/x".format(domain))[
                         "issuer_name"]["status"], "agent_found")
 
+    def test_nse_pages_open_at_nseindia_in_too(self):
+        for url in ("https://www.nseindia.in/x", "https://nsearchives.nseindia.in/x.pdf"):
+            with self.subTest(url=url):
+                self.assertEqual(bond_fact(url)["issuer_name"]["status"], "agent_found")
+                self.assertTrue(facts.on_sites(url, facts.EXCHANGES[:1]))
+                self.assertEqual(facts.credible(url), facts.credible("https://www.nseindia.com/x"))
+                self.assertFalse(facts.on_sites(url, facts.EXCHANGES[1:]))
+        self.assertFalse(facts.on_sites("https://nseindia.in.evil.example/x", facts.EXCHANGES))
+        self.assertIsNone(facts.credible("https://forum.nseindia.in/x"))
+
     def test_exchanges_bse_and_nse_back_a_bond_fact_a_figure_and_an_offer_document(self):
         for url in (BSE, "https://www.nseindia.com/x"):
             with self.subTest(url=url):
@@ -252,12 +262,12 @@ class HostSetTest(unittest.TestCase):
                 self.assertEqual(figure_of(url)["metrics"][0]["state"], "found")
                 self.assertEqual(offer_document(url)["stated"]["state"], "found")
 
-    def test_depositories_only_nsdl_and_cdsl_may_say_a_bond_fact_does_not_exist(self):
-        for url in (NSDL, "https://nsdl.co.in/x", "https://www.cdslindia.com/x"):
+    def test_only_nsdl_may_say_a_bond_fact_does_not_exist(self):
+        for url in (NSDL, "https://nsdl.co.in/x"):
             fields = resolve.resolve(ISIN, None, {"isin": ISIN, "fields": {
                 "coupon": checked(url)}}, RUN_DAY)[1]
             self.assertEqual(fields["coupon"]["status"], "not_found")
-        with self.assertRaisesRegex(facts.FactsError, "not_found needs a page of NSDL or CDSL"):
+        with self.assertRaisesRegex(facts.FactsError, "not_found needs a page of NSDL"):
             resolve.resolve(ISIN, None, {"isin": ISIN, "fields": {"coupon": checked(BSE)}},
                             RUN_DAY)
 

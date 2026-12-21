@@ -35,7 +35,7 @@ One run goes like this:
 - **The bond itself:** interest rate, maturity date, security, listing, issue size and what the money was raised for.
 - **A risk summary:** a score, a band and a "check these yourself" list.
 
-Each fact is one of three things: **stated** (with its source), **Not found** (the source was read and holds nothing) or **Not checked** (the source could not be read). Gaps are never filled by guessing.
+Each fact is one of three things: **stated** (with its source), **Not found** (the source was read and holds nothing) or **Not checked** (no value can be shown, with the reason: not searched, source unavailable, or searched with no usable fact found). Gaps are never filled by guessing.
 
 ## The risk score
 
@@ -120,7 +120,7 @@ Antigravity needs its own copy in its folder above; restart it after copying.
 
 ### Updating
 
-Running `cp -r` again over an old copy leaves removed files behind. First move the `reports/` folder out of the installed skill if you want to keep your reports, delete the installed `indian-bond-analyzer` folder, then copy the new one.
+Running `cp -r` again over an old copy leaves removed files behind. If you used version 1.0.0, first move its `reports/` folder out of the installed skill to keep your reports (later versions save them in your project folder). Then delete the installed `indian-bond-analyzer` folder and copy the new one.
 
 ## Usage
 
@@ -128,7 +128,7 @@ Ask your agent about a bond by its ISIN, for example:
 
 > Use the indian-bond-analyzer skill: how safe does INE296A07RS9 look?
 
-The report is written to the `reports/` folder inside the skill folder, and the agent gives you a short summary.
+The report is written to a `reports/` folder in the project folder you opened your agent in, and the agent gives you a short summary.
 
 ## Layout
 

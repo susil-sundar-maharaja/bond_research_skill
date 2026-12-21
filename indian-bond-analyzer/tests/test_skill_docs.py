@@ -91,7 +91,7 @@ class SkillMdTest(unittest.TestCase):
         self.assertIn("never edit", lower)
 
     def test_it_names_the_command_and_every_exit_code(self):
-        self.assertIn("python3 scripts/run.py", self.text)
+        self.assertIn("python3 <skill folder>/scripts/run.py", self.text)
         for code in range(0, 6):
             self.assertRegex(self.text, r"(?m)^\|? ?{} ?\|".format(code))
 
@@ -102,16 +102,31 @@ class SkillMdTest(unittest.TestCase):
         self.assertIn("notes for the agent", lower)
         self.assertNotIn('prints "still to check"', lower)
 
-    def test_commands_keep_files_in_the_reports_folder_and_say_where_to_run_from(self):
+    def test_commands_keep_files_in_the_reports_folder_of_the_readers_project(self):
         self.assertIn("--report-dir reports", self.text)
         self.assertIn("--out reports/bundle.json", self.text)
         self.assertIn("--found reports/facts.json", self.text)
-        self.assertRegex(self.text.lower(), r"run (it )?from the skill folder")
+        lower = self.text.lower()
+        self.assertRegex(lower, r"run (it )?from the reader's project root")
+        self.assertRegex(lower, r"never[^\n.]*(save|write)[^\n.]*skill folder")
+        self.assertNotRegex(lower, r"run (it )?from the skill folder")
+
+    def test_every_run_command_names_the_script_by_the_skill_folder(self):
+        commands = re.findall(r"`(python3 [^`]*run\.py[^`]*)`", self.text)
+        self.assertGreaterEqual(len(commands), 2)
+        for command in commands:
+            with self.subTest(command):
+                self.assertTrue(command.startswith('python3 <skill folder>/scripts/run.py '))
+
+    def test_no_document_for_the_agent_runs_a_script_by_a_bare_relative_path(self):
+        for path in text_files():
+            with self.subTest(os.path.basename(path)), open(path, encoding="utf-8") as f:
+                self.assertNotIn("python3 scripts/", f.read())
 
     def test_the_agent_never_accepts_terms_or_solves_a_captcha_for_the_reader(self):
         lower = self.text.lower()
         self.assertRegex(lower, r"never accept[^\n]*(terms|cookie)")
-        self.assertIn("recaptcha", lower)
+        self.assertIn("do not use cdsl", lower)
         self.assertNotIn("accepting that site's terms, and go on", lower)
 
     def test_translation_adds_nothing_and_keeps_the_english_report(self):
@@ -145,7 +160,7 @@ class SkillMdTest(unittest.TestCase):
 
     def test_it_forbids_the_agents_own_scraping_and_limits_the_effort(self):
         for words in ("Never write your own scraper", "`curl`", "User-Agent", "hidden API",
-                      "Try each page at most twice", "30 minutes"):
+                      "Try each page at most twice", "no time limit"):
             with self.subTest(words=words):
                 self.assertIn(words, self.text)
 
@@ -195,7 +210,7 @@ class FactsFileFormatTest(unittest.TestCase):
         self.dir = tmp.name
         self.example = json.loads(read("references", "example-facts.json"))
 
-    def run_with(self, found):
+    def run_with(self, found, require_searches=False):
         path = os.path.join(self.dir, "found.json")
         with open(path, "w") as f:
             json.dump(found, f)
@@ -208,12 +223,23 @@ class FactsFileFormatTest(unittest.TestCase):
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
             code = run.main([found["isin"], "--found", path, "--out", out, "--report-dir",
                              os.path.join(self.dir, "reports")], requirements_path=req,
-                            fetcher=fetcher, today=TODAY)
+                            fetcher=fetcher, today=TODAY,
+                            require_searches=require_searches)
         self.assertEqual(code, 0, err.getvalue())
         with open(out) as f:
             data = json.load(f)
         sections.validate(data)
         return data
+
+    def test_the_example_file_passes_the_search_check_of_the_command_line(self):
+        self.run_with(self.example, require_searches=True)
+
+    def test_the_skill_tells_the_agent_to_search_everything_and_record_it(self):
+        text = read("SKILL.md")
+        for words in ("never stop while a topic has no search",
+                      "Record only what you really did", "go and look", "every page of the list",
+                      "never tell the Reader that a Bond is unrated when an exchange shows"):
+            self.assertIn(words, text)
 
     def test_the_example_file_loads_and_gives_a_full_report(self):
         resolve.load_found(os.path.join(REFERENCES, "example-facts.json"))
@@ -257,13 +283,15 @@ class FactsFileFormatTest(unittest.TestCase):
                                "issuer_filings_checked": "issuer_filings",
                                "group_entities": "group_entities",
                                "group_entities_checked": "group_entities",
-                               "news_names": "news"}[key]
+                               "news_names": "news", "searches": "searches",
+                               "exchange_ratings": "exchange_ratings"}[key]
                     self.assertNotEqual(data[section], baseline[section], key)
         self.assertEqual(seen, {"fields", "rating_pages", "ratings", "rating_history",
                                 "trust_signals", "stated_warnings", "issuer_filings",
                                 "issuer_filings_checked", "group_entities",
                                 "group_entities_checked", "defaults", "financials",
-                                "issue_purpose", "news", "news_names"})
+                                "issue_purpose", "news", "news_names",
+                                "exchange_ratings", "searches"})
 
     def test_the_doc_names_every_top_level_key_the_code_reads(self):
         text = read("references", "facts-file.md")
@@ -284,7 +312,7 @@ class BondFactsNoteTest(unittest.TestCase):
         self.assertNotIn("accepting that site's terms", lower)
         self.assertNotIn("without waiting for a reply", lower)
         self.assertIn("never accept terms, cookie banners or sign-ins", lower)
-        self.assertIn("recaptcha", lower)
+        self.assertIn("do not use cdsl", lower)
         self.assertIn("not_checked", lower)
 
 

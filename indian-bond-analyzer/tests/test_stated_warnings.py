@@ -19,7 +19,7 @@ import bundle  # noqa: E402
 import report  # noqa: E402
 import run  # noqa: E402
 import sections  # noqa: E402
-from analyze import facts, risk, screen, stated_warnings as sw  # noqa: E402
+from analyze import facts, risk, screen, searches, stated_warnings as sw  # noqa: E402
 from tests import reportcases  # noqa: E402
 from tests.bundles import empty_sections, full_bundle  # noqa: E402
 from tests.fakeweb import make_fetcher  # noqa: E402
@@ -420,7 +420,7 @@ class ReportTest(unittest.TestCase):
 
     def test_absent_reads_not_checked(self):
         part = subsection(report.render(build(company())))
-        self.assertIn("- {}.".format(report.NOT_CHECKED), part)
+        self.assertIn("- {}.".format(searches.NO_SEARCH), part)
 
     def test_the_fixed_text_holds_no_advice_or_accusation(self):
         texts = [report.STATED_WARNINGS_NOTE] + list(sw.CATEGORY_NAMES.values()) + list(

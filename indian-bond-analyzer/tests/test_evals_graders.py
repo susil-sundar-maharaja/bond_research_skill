@@ -85,7 +85,7 @@ class NotFoundTest(unittest.TestCase):
 
     def test_a_gap_shown_as_a_value_fails(self):
         data, text = Rendered.get("company")
-        text = text.replace("- Acuité: Not checked (source unavailable).",
+        text = text.replace("- Acuité: Not checked (no search recorded).",
                             "- Acuité: ACUITE AA. Source: <https://x.example/a> (fetched 2026-01-01).")
         result = graders.not_found_shown(data, text)
         self.assertFalse(result.ok)
@@ -93,7 +93,7 @@ class NotFoundTest(unittest.TestCase):
 
     def test_a_missing_gap_line_fails(self):
         data, text = Rendered.get("nothing_checked")
-        text = text.replace("Not checked (source unavailable)", "okay")
+        text = text.replace("Not checked (no search recorded)", "okay")
         self.assertFalse(graders.not_found_shown(data, text).ok)
 
 

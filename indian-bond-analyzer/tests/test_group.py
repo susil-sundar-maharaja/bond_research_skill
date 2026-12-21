@@ -15,7 +15,7 @@ import bundle  # noqa: E402  (sys.path is set by test_stated_warnings)
 import clock  # noqa: E402
 import report  # noqa: E402
 import sections  # noqa: E402
-from analyze import facts, group, risk, screen  # noqa: E402
+from analyze import facts, group, risk, screen, searches  # noqa: E402
 from tests.bundles import empty_sections  # noqa: E402
 
 RUN_DAY = sws.RUN_DAY  # 2026-12-17
@@ -773,6 +773,13 @@ def subsection(text):
 
 
 class ReportTest(unittest.TestCase):
+    def test_a_company_with_no_rating_or_warning_given_is_not_called_unsearched(self):
+        text = report.render(sws.build(company([tata_entity(ratings=[], warnings=[])])))
+        part = subsection(text)
+        self.assertIn("Ratings of this company: Not checked (none given).", part)
+        self.assertIn("Warnings about this company: Not checked (none given).", part)
+        self.assertNotIn("no search recorded", part)
+
     def test_an_entity_is_shown_with_its_relation_quote_ratings_and_warnings(self):
         data = sws.build(company([tata_entity()]))
         text = report.render(data)
@@ -829,9 +836,9 @@ class ReportTest(unittest.TestCase):
 
     def test_absent_reads_not_checked_and_is_listed_in_section_10(self):
         text = report.render(sws.build(company()))
-        self.assertIn("- Group companies: {}.".format(report.NOT_CHECKED), subsection(text))
-        unread = text[text.index("### Sources that could not be read"):]
-        self.assertIn("- Group companies: {}.".format(report.NOT_CHECKED), unread)
+        self.assertIn("- Group companies: {}.".format(searches.NO_SEARCH), subsection(text))
+        unread = text[text.index("### What was not checked"):]
+        self.assertIn("- Group companies: {}.".format(searches.NO_SEARCH), unread)
         self.assertNotIn("- Check the group", text)
 
     def test_the_summary_stays_within_ten_lines(self):

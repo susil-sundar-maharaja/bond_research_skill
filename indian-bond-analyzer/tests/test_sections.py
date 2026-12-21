@@ -24,7 +24,7 @@ def field(**overrides):
 # Every section key of a bundle, in the order the sections are checked.
 SECTION_KEYS = ["ratings", "rating_history", "rating_ages", "rating_comparison", "defaults", "trust_signals",
                 "stated_warnings", "issuer_filings", "financials", "issue_purpose", "news",
-                "group_entities", "data_coverage", "risk"]
+                "group_entities", "data_coverage", "risk", "exchange_ratings", "searches"]
 
 
 class EverySectionIsRequiredTest(unittest.TestCase):
@@ -636,7 +636,7 @@ class SectionListTest(unittest.TestCase):
                          (set(risk.COVERAGE_PARTS.values()) | set(risk.NOT_COUNTED)) - {"fields"})
 
     def test_a_validator_reads_only_keys_of_earlier_sections(self):
-        made = ["fields"]  # the Bond facts come first, before every section (News reads them)
+        made = ["isin", "fields"]  # the envelope and the Bond facts come before every section
         for section in sections.SECTIONS:
             for key in section.reads:
                 with self.subTest(section=section.keys, key=key):

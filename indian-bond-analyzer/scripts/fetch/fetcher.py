@@ -101,18 +101,26 @@ class Fetcher:
         self._last = {}  # host -> time of the last request
         self._delays = {}  # host -> seconds required between requests
         self._hold = {}  # host -> earliest next request (backoff, Retry-After)
+        self._read = set()  # the addresses read, as they were asked for (was_read)
         self._robots = {}  # (scheme, host) -> Rules, or the reason it cannot be used
 
     def get(self, source_name, url):
         source = SOURCES[source_name]  # an unknown name is a programmer error
+        asked = url
         try:
             url = _clean(url)
-            return self._fetch(source_name, source, url)
+            result = self._fetch(source_name, source, url)
+            self._read.add(asked)
+            return result
         except _NotChecked as refusal:
             return Result("not_checked", None, url, None, str(refusal))
         except Exception as error:  # nothing a site, network or disk does may stop the run
             return Result("not_checked", None, url, None,
                           "fetch failed: {}".format(type(error).__name__))
+
+    def was_read(self, url):
+        """True when get read this address in this run (from the web or the cache)."""
+        return url in self._read
 
     def _fetch(self, source_name, source, url):
         if not source.script:

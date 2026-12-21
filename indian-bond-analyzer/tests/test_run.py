@@ -57,7 +57,7 @@ class RunTest(unittest.TestCase):
                                 "rating_ages", "rating_comparison", "warnings", "notes", "defaults",
                                 "trust_signals", "stated_warnings", "issuer_filings", "financials",
                                 "issue_purpose", "news", "group_entities",
-                                "data_coverage", "risk"])
+                                "data_coverage", "risk", "exchange_ratings", "searches"])
 
     def test_old_python_stops_with_message_and_no_bundle(self):
         code, err = self.call(

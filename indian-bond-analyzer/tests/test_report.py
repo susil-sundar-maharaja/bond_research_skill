@@ -163,7 +163,7 @@ class ValueRulesTest(unittest.TestCase):
                 self.assertIn(fields["rating"]["value"], rated)
         self.assertIn("CRISIL", rated)
         self.assertIn("ICRA", rated)
-        self.assertTrue(lines_with(rated, "Acuité", "Not checked (source unavailable)"))
+        self.assertTrue(lines_with(rated, "Acuité", "Not checked (no search recorded)"))
 
     def test_not_found_and_not_checked_are_worded_apart(self):
         found = section(text_of("nbfc_everything"), 5)
@@ -173,7 +173,7 @@ class ValueRulesTest(unittest.TestCase):
         nothing = text_of("nothing_checked")
         for number in (1, 4, 5, 6, 8):
             with self.subTest(section=number):
-                self.assertIn("Not checked (source unavailable)", section(nothing, number))
+                self.assertIn("Not checked (no search recorded)", section(nothing, number))
                 self.assertNotIn("Not found", section(nothing, number))
 
     def test_no_news_found_says_so(self):
@@ -616,10 +616,10 @@ class SourcesTest(unittest.TestCase):
             line = next(l for l in text.splitlines() if url in l)
             self.assertIn(day[:10], line)
 
-    def test_sources_that_could_not_be_read_are_listed_apart(self):
+    def test_what_was_not_checked_is_listed_apart(self):
         text = section(text_of("nothing_checked"), 10)
-        self.assertIn("could not be read", text.lower())
-        self.assertIn("Not checked (source unavailable)", text)
+        self.assertIn("### What was not checked", text)
+        self.assertIn("Not checked (no search recorded)", text)
 
     def test_the_disclaimer_is_the_one_in_the_skill_folder(self):
         import os
@@ -673,15 +673,18 @@ class EveryNumberHasASourceTest(unittest.TestCase):
     """Rule 3: every number and claim has a source URL and a fetch date. What is checked: every
     line of the whole report that holds a digit has a link and "fetched YYYY-MM-DD", except these
     fixed kinds of line, which state no sourced value:
-    - the header lines for the ISIN, Data as of, Data coverage (counts and reasons) and warnings;
+    - the header lines for the ISIN, Data as of, Data coverage (counts and reasons), Websites checked
+      (counts) and warnings;
     - the fixed explanations ("What it means:", "Why it matters:");
     - Section 9: the Risk score line, a plain paragraph, a table row whose evidence is none (a
       row with evidence links must carry the fetch date), and a check item that points back to a
       numbered section ("See section N");
+    - Section 10's list of searches ("- Searched for"): the agent's record, no value of the Bond;
     - the title line."""
 
     FETCHED = re.compile(r"fetched \d{4}-\d{2}-\d{2}")
-    HEADER_KINDS = ("- ISIN:", "- Data as of:", "- Data coverage:", "  - ", "- Warning:")
+    HEADER_KINDS = ("- ISIN:", "- Data as of:", "- Data coverage:", "- Websites checked:", "  - ",
+                    "- Warning:")
 
     # The digits a scorer-written reason may hold when its row has no evidence: a count of
     # checks or signals, and the cap of 100. The points are in their own cell.
@@ -707,7 +710,7 @@ class EveryNumberHasASourceTest(unittest.TestCase):
                 in_nine = False
             stripped = line.strip().lstrip("- ")
             if not line.strip() or line.startswith("#") or stripped.startswith(
-                    ("What it means:", "Why it matters:")):
+                    ("What it means:", "Why it matters:", "Searched for ")):
                 continue
             if in_nine:
                 if line.startswith("Risk score:") or not line.startswith(("|", "- ")):
@@ -1125,9 +1128,9 @@ class MissingKindsTest(unittest.TestCase):
                                           "fetched_at": None, "status": "error"}
         text = report.render(self.changed("nbfc_everything", edit))
         nine, ten = section(text, 9), section(text, 10)
-        self.assertRegex(nine, r"Check the Ratings of [^\n]*CRISIL[^\n]*could not be read")
-        self.assertRegex(nine, r"Check the Bond facts that could not be read \([^)]*Maturity")
-        unread = ten.split("### Sources that could not be read")[1].split("### Disclaimer")[0]
+        self.assertRegex(nine, r"Check the Ratings of [^\n]*CRISIL[^\n]*not checked")
+        self.assertRegex(nine, r"Check the Bond facts that were not checked \([^)]*Maturity")
+        unread = ten.split("### What was not checked")[1].split("### What was searched")[0]
         self.assertIn("Rating from CRISIL", unread)
         self.assertIn("Maturity date", unread)
 
@@ -1139,8 +1142,8 @@ class MissingKindsTest(unittest.TestCase):
         text = report.render(self.changed("nbfc_everything", edit))
         nine, ten = section(text, 9), section(text, 10)
         self.assertRegex(nine, r"Check the Bond facts that were not found \(Coupon\)")
-        self.assertNotRegex(nine, r"could not be read \([^)]*Coupon")
-        self.assertNotIn("Coupon", ten.split("### Sources that could not be read")[1])
+        self.assertNotRegex(nine, r"not checked \([^)]*Coupon")
+        self.assertNotIn("Coupon", ten.split("### What was not checked")[1])
         self.assertIn("**Coupon:** Not found", section(text, 7))
 
     def test_a_government_bond_does_not_list_company_facts_as_unread(self):

@@ -16,8 +16,9 @@ import collections
 import types
 
 import bundle
-from analyze import (compare, defaults, financials, group, history, issuer_filings, news, purpose,
-                     ratings, resolve, risk, signals, stated_warnings)
+from analyze import (compare, defaults, exchange_ratings, financials, group, history,
+                     issuer_filings, news, purpose, ratings, resolve, risk, searches, signals,
+                     stated_warnings)
 
 # reads: keys of earlier sections the validator also checks against (given after its own keys).
 # parts: the section's one reading of its parts (analyze/part.py), given the section's own keys,
@@ -104,6 +105,9 @@ SECTIONS = (
     Section(("group_entities",), group.step, group.validate, ("fields", "ratings", "news"),
             parts=group.parts),
     Section(("data_coverage", "risk"), risk.step, risk.validate),
+    Section(("exchange_ratings",), exchange_ratings.step, exchange_ratings.validate, ("isin",),
+            parts=exchange_ratings.parts),
+    Section(("searches",), searches.step, searches.validate),  # last: it reads every part's gaps
 )
 
 

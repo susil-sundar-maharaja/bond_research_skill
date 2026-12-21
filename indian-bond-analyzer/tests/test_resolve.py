@@ -212,12 +212,12 @@ class OfficialSourceTest(FactsCase):
         urls = ("https://www.indiabonds.com/x", "https://example.com/x",
                 "https://nsdl.com.evil.example/x", "https://fakensdl.com/x",
                 "https://evil.example/?u=https://nsdl.com", "https://:443/x", "https://nsdl.com@evil.example/x",
-                "https://evil.example\\@nsdl.com/x")
+                "https://evil.example\\@nsdl.com/x", "https://www.cdslindia.com/x")
         for url in urls:
             for field in (fact("7%", source_url=url), fact(None, "not_found", source_url=url)):
                 with self.subTest(url=url, status=field["status"]):
                     code, err = self.run_facts({"coupon": field})
-                    self.assertRefused(code, 1, err, "'coupon'", "NSDL", "CDSL")
+                    self.assertRefused(code, 1, err, "'coupon'", "NSDL")
 
     def test_exchange_and_rating_agency_pages_are_accepted_as_a_fallback(self):
         for url in ("https://www.nseindia.com/x", "https://nsearchives.nseindia.com/x.pdf",
@@ -245,34 +245,34 @@ class OfficialSourceTest(FactsCase):
         code, err = self.run_facts({"coupon": field})
         self.assertRefused(code, 1, err, "'coupon'", "not_checked", "null")
 
-    def test_the_note_says_only_nsdl_or_cdsl_can_give_not_found(self):
+    def test_the_note_says_only_nsdl_can_give_not_found(self):
         note = " ".join(self.bundle_for({})["notes"])
-        self.assertIn("Use not_found only after reading NSDL or CDSL", note)
+        self.assertIn("Use not_found only after reading NSDL and", note)
         self.assertIn("an NSE, BSE or agency page without it is not_checked", note)
 
-    def test_the_note_keeps_not_checked_for_when_nsdl_and_cdsl_could_not_be_read(self):
+    def test_the_note_keeps_not_checked_for_when_nsdl_could_not_be_read(self):
         note = " ".join(self.bundle_for({})["notes"])
-        self.assertIn("If two sources disagree, or NSDL and CDSL could not be read and no "
+        self.assertIn("If two sources disagree, or NSDL could not be read and no "
                       "fallback has the fact", note)
         self.assertNotIn("or none has the fact", note)
 
-    def test_only_nsdl_or_cdsl_can_show_that_something_is_not_found(self):
+    def test_only_nsdl_can_show_that_something_is_not_found(self):
         for url in ("https://www.bseindia.com/x", "https://www.icra.in/x"):
             with self.subTest(url):
                 field = fact(None, "not_found", source_url=url)
                 code, err = self.run_facts({"issuer_name": field})
-                self.assertRefused(code, 1, err, "'issuer_name'", "not_found", "NSDL", "CDSL")
+                self.assertRefused(code, 1, err, "'issuer_name'", "not_found", "NSDL")
 
-    def test_nsdl_and_cdsl_pages_are_accepted(self):
+    def test_nsdl_pages_are_accepted(self):
         for url in ("https://www.indiabondinfo.nsdl.com/CBDServices/#/couponDetails",
-                    "https://nsdl.co.in/x", "https://WWW.CDSLINDIA.COM:443/x"):
+                    "https://nsdl.co.in/x", "https://WWW.NSDL.COM:443/x"):
             with self.subTest(url):
                 data = self.bundle_for({"coupon": fact("7%", source_url=url)})
                 self.assertEqual(data["fields"]["coupon"]["source_url"], url)
 
-    def test_the_note_sends_the_agent_to_read_nsdl_or_cdsl_itself_without_asking(self):
+    def test_the_note_sends_the_agent_to_read_nsdl_itself_without_asking(self):
         note = " ".join(self.bundle_for({})["notes"])
-        for word in ("indiabondinfo.nsdl.com", "CDSL", "your own browser",
+        for word in ("indiabondinfo.nsdl.com", "Do not use CDSL", "your own browser",
                      "Never accept terms, cookie banners or sign-ins for the Reader",
                      "NSE", "BSE", "rating agency", "Never use a bond-selling",
                      "If two sources disagree",

@@ -110,14 +110,15 @@ def note_ok(text):
     return isinstance(text, str) and note_normal(text) == text
 
 
-_FIGURE_KEYS = ("period_end", "note")  # given beside a figure, not part of its field
+_FIGURE_KEYS = ("period_end", "note", "unit_quote")  # given beside a figure, not part of its field
 _KEYS = {"period_end", "period_label", "metrics"}
 
 
 def _not_checked_metric(name):
     return {"id": name, "label": LABELS[name], "state": "not_checked", "value": None,
-            "source_url": None, "fetched_at": None, "quote": None, "period_end": None,
-            "age": None, "note": None, "explanation": EXPLANATIONS[name]}
+            "source_url": None, "fetched_at": None, "quote": None, "unit_quote": None,
+            "period_end": None, "age": None, "note": None,
+            "explanation": EXPLANATIONS[name]}
 
 
 def _section(applies, kind, metrics=(), period_end=None, period_label=None):
@@ -132,7 +133,8 @@ NEEDS_PERCENT = ("gnpa", "capital_adequacy", "crar", "nim")
 
 
 def _check_metric(name, given, run_day):
-    """Check one figure. Return (field, its own period_end or None, its note or None)."""
+    """Check one figure. Return (field, its own period_end or None, its note or None,
+    the words of its table's heading that state its unit or None)."""
     where = "The facts file financials.metrics.{}".format(name)
     if not isinstance(given, dict):
         raise facts.FactsError("{} must be an object: a field.".format(where))
@@ -148,13 +150,16 @@ def _check_metric(name, given, run_day):
                 "FY26 or FY2025-26 (at most {} characters). Put anything else in the "
                 "quote.".format(where, ", ".join(NOTE_TAGS), MAX_NOTE))
     figures.check_figure(name, field, where, run_day, name in NEEDS_UNIT,
-                         name in NEEDS_PERCENT)
-    return field, day, note_normal(note) if "note" in given else None
+                         name in NEEDS_PERCENT,
+                         given.get("unit_quote", figures.NO_HEADING))
+    return field, day, note_normal(note) if "note" in given else None, given.get(
+        "unit_quote")
 
 
 def check_financials(given, ids, run_day):
     """Check the facts file's "financials" for the figures ids, on the run day. Return (metrics, period_end, period_label) with
-    metrics as {name: (field, own period_end, note)} (a figure the agent left out is absent), or
+    metrics as {name: (field, own period_end, note, unit_quote)} (a figure the agent left out is
+    absent), or
     None when the key is missing."""
     if "financials" not in (given or {}):
         return None
@@ -196,7 +201,10 @@ _ASK = (
     "for, used for every figure that has no period_end of its own), period_label (for example "
     "FY26), metrics: {{{names}}}}}, each figure agent_found with "
     "source_url, fetched_at, a short quote (the exact words from the page) and a value as "
-    "the source states it, with its unit. A figure for another date has its own period_end "
+    "the source states it, with its unit; when only the heading of a results table states the "
+    "unit, give the number as it stands in the table and the heading's exact words as unit_quote "
+    '(for example "INR in Lakhs"), never a converted figure. A figure for another date has its '
+    "own period_end "
     "(YYYY-MM-DD), and an optional note made only of the tags consolidated, standalone, "
     "audited, unaudited, restated, group and financial years such as FY26, separated by commas "
     "(anything else goes in the quote). If you checked and a figure does not exist, give it "
@@ -271,10 +279,11 @@ def collect(given, fields, today):
     for name in ids:
         entry = _not_checked_metric(name)
         if name in given_metrics and given_metrics[name][0]["status"] != "not_checked":
-            field, own_day, note = given_metrics[name]
+            field, own_day, note, heading = given_metrics[name]
             entry.update(state="found" if field["status"] == "agent_found" else "not_found",
                          value=field["value"], source_url=field["source_url"],
-                         fetched_at=field["fetched_at"], quote=field.get("quote"), note=note)
+                         fetched_at=field["fetched_at"], quote=field.get("quote"), note=note,
+                         unit_quote=heading)
             if field["status"] == "agent_found":
                 entry["period_end"] = own_day or period_end
                 entry["age"] = clock.age(entry["period_end"], today)
@@ -299,7 +308,7 @@ def collect(given, fields, today):
 
 SECTION_KEYS = {"applies", "issuer_type", "period_end", "period_label", "as_of", "metrics"}
 METRIC_KEYS = {"id", "label", "state", "value", "source_url", "fetched_at", "quote",
-               "period_end", "age", "note", "explanation"}
+               "unit_quote", "period_end", "age", "note", "explanation"}
 _METRIC_STATUS = {"found": "agent_found", "not_found": "not_found", "not_checked": "not_checked"}
 
 
@@ -366,6 +375,13 @@ def validate(section):
         elif metric["quote"] is not None:
             fail(where + ".quote", "is only for a found figure")
         bundle.validate_field("financials.{}".format(name), field)
+        heading = metric["unit_quote"]
+        money = metric["state"] == "found" and name in NEEDS_UNIT
+        if heading is not None and not (money and figures.heading_ok(heading)
+                                        and figures.heading_fits(metric["value"],
+                                                                 metric["quote"])):
+            fail(where + ".unit_quote", "must be the words of a table's heading that state the "
+                 "unit of a found money figure that has none of its own, or null")
         day = metric["period_end"]
         if day is not None and not clock.is_date(day):
             fail(where + ".period_end", "must be a date YYYY-MM-DD or null")

@@ -44,7 +44,8 @@ _ASK = (
     'The facts file has no "issue_purpose". Find the Bond\'s offer document (prospectus, Key '
     "Information Document or placement memorandum) on BSE or NSE (bseindia.com, nseindia.com; "
     "pages open to everyone only, never bypass a CAPTCHA, login or block) and read the objects "
-    "of the issue. Pass under "
+    "of the issue. If you cannot read it, use the Object of the issue in the Instrument details "
+    "of NSDL India Bond Info (search by ISIN). Pass under "
     '"issue_purpose": this_issue (status, source_url, fetched_at, issue_date YYYY-MM-DD, '
     "issue_size {value, quote}, objects: each object of the issue as an exact quote, with its "
     "share if the document states one), earlier_issues (the Issuer's earlier issues with their "
@@ -222,12 +223,23 @@ def _date(raw, key, where, run_day):
     return day
 
 
+# Where the objects of an issue may be read. A depository's page only repeats them, so a blank
+# there never shows that the offer document states none (not_found needs facts.DOCUMENTS).
+ISSUE_HOSTS = facts.DOCUMENTS + facts.REGISTRIES
+
+
+def _document(url):
+    """How a sentence names what states the objects: the offer document or a depository's record."""
+    name = facts.registry_name(url)
+    return "The offer document" if name is None else "{}'s record of the Bond".format(name)
+
+
 def _source(raw, where, status, run_day):
     """Check the page an offer document or a search was read on (it has no value or quote of
-    its own): on the agencies, the exchanges or SEBI."""
-    rule = facts.site(where, facts.DOCUMENTS)
+    its own): on the agencies, the exchanges, SEBI or, for what was found, a depository."""
     facts.check_source("source", where, status, raw.get("source_url"), raw.get("fetched_at"),
-                       {"agent_found": rule, "not_found": rule}, run_day)
+                       {"agent_found": facts.site(where, ISSUE_HOSTS),
+                        "not_found": facts.site(where, facts.DOCUMENTS)}, run_day)
     return raw.get("source_url"), raw.get("fetched_at")
 
 
@@ -405,8 +417,8 @@ def _purpose_missing(this, kind):
                       "The offer document does not state the purpose of the issue.",
                       [_evidence(this["source_url"], this["fetched_at"])])
     return _check(name, rule.state,
-                  "The offer document states the purpose of the issue: {} object(s) listed."
-                  .format(len(this["objects"])),
+                  "{} states the purpose of the issue: {} object(s) listed."
+                  .format(_document(this["source_url"]), len(this["objects"])),
                   [_evidence(this["source_url"], this["fetched_at"], item["quote"])
                    for item in this["objects"]])
 
@@ -514,8 +526,8 @@ def _growth_not_seen(parsed, kind, rules):
     stated = ("Capex was {} for the period ending {} and {} for the period ending {}; debt "
               "was {} and {}.".format(capex_before["value"], first, capex_after["value"], last,
                                       debt_before["value"], debt_after["value"]))
-    head = ("The offer document dated {} states growth or capital expenditure as an object of "
-            "an issue of {}. ".format(day, size["value"]))
+    head = ("{} dated {} states growth or capital expenditure as an object of "
+            "an issue of {}. ".format(_document(this["source_url"]), day, size["value"]))
     rose = capex_after["amount"] > capex_before["amount"] * (1 + rules["capex_rise"])
     other_debt_fell = (debt_after["amount"] - debt_before["amount"]
                        <= this["size_amount"] * (1 - rules["old_debt_repaid_share"]))
@@ -610,12 +622,12 @@ def _vague_purpose(parsed, rules):
             and items[0]["share"] is None)
     if lone:
         return _check(name, "flagged", "General corporate purposes are the only object of the "
-                      "issue that the offer document states, so no specific use of the money "
-                      "is stated.", evidence)
+                      "issue. {} states no specific use of the money.".format(
+                          _document(this["source_url"])), evidence)
     shares = [_percent_of_issue(item, this["size_amount"]) for item in items]
     if any(share is None for share in shares):
-        return _cannot_verify(name, "The offer document states no share of the issue for "
-                                    "general corporate purposes.")
+        return _cannot_verify(name, "{} states no share of the issue for general corporate "
+                                    "purposes.".format(_document(this["source_url"])))
     if "issue size" in shares:
         return _cannot_verify(name, "The share is stated as an amount and the issue size is "
                                     "not known.")
@@ -623,8 +635,8 @@ def _vague_purpose(parsed, rules):
                if item["classes"] == ["general_corporate"])
     upper = sum(shares)
     stated = ", ".join(item["share"] for item in items)
-    fact = ("The offer document states general corporate purposes as an object, with the "
-            "share of the issue stated as {}.".format(stated))
+    fact = ("{} states general corporate purposes as an object, with the "
+            "share of the issue stated as {}.".format(_document(this["source_url"]), stated))
     if pure > limit:
         return _check(name, "flagged", fact + " This is a large share of the issue.", evidence)
     if upper <= limit:
@@ -772,8 +784,13 @@ def validate(section):
         if not (bundle.valid_url(item["source_url"])
                 and bundle.parse_date(item["fetched_at"]) is not None):
             fail(where, "needs a valid source_url and fetched_at")
-        if not facts.on_sites(item["source_url"], facts.DOCUMENTS):
-            fail(where, "source_url must be a page of BSE, NSE, SEBI or a rating agency")
+        found = item.get("state", "found") == "found"  # an earlier issue is always found
+        if not facts.on_sites(item["source_url"], ISSUE_HOSTS if found else facts.DOCUMENTS):
+            fail(where, "source_url must be a page of BSE, NSE, SEBI or a rating agency, or for "
+                 "what was found, of NSDL")
+        if facts.registry_name(item["source_url"]) and (item.get("issue_size") or any(
+                one["share"] for one in item.get("objects", ()))):
+            fail(where, "has no issue_size or share when read on NSDL")
 
     if not (isinstance(section, dict) and set(section) == SECTION_KEYS):
         fail("", "must have exactly {}".format(", ".join(sorted(SECTION_KEYS))))
@@ -854,7 +871,7 @@ def validate(section):
             fail(where + ".evidence", "must be a list of links")
         for link in one["evidence"]:
             if not (set(link) <= EVIDENCE_KEYS and bundle.valid_url(link.get("source_url"))
-                    and facts.on_sites(link["source_url"], facts.DOCUMENTS)
+                    and facts.on_sites(link["source_url"], ISSUE_HOSTS)
                     and bundle.parse_date(link.get("fetched_at")) is not None
                     and all(is_text(link[key]) for key in link
                             if key not in ("source_url", "fetched_at"))):

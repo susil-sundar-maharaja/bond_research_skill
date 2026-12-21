@@ -13,7 +13,7 @@ from tests import test_stated_warnings as sws
 import bundle  # noqa: E402  (sys.path is set by test_stated_warnings)
 import report  # noqa: E402
 import sections  # noqa: E402
-from analyze import facts, issuer_filings as filings, risk, screen  # noqa: E402
+from analyze import facts, issuer_filings as filings, risk, screen, searches  # noqa: E402
 from tests.bundles import empty_sections, full_bundle  # noqa: E402
 
 RUN_DAY = sws.RUN_DAY  # 2026-12-17
@@ -428,10 +428,10 @@ class ReportTest(unittest.TestCase):
 
     def test_absent_reads_not_checked_and_is_listed_in_section_10(self):
         text = report.render(sws.build(company()))
-        self.assertIn("- Exchange and regulator filings: {}.".format(report.NOT_CHECKED),
+        self.assertIn("- Exchange and regulator filings: {}.".format(searches.NO_SEARCH),
                       subsection(text))
-        unread = text[text.index("### Sources that could not be read"):]
-        self.assertIn("- Exchange and regulator filings: {}.".format(report.NOT_CHECKED), unread)
+        unread = text[text.index("### What was not checked"):]
+        self.assertIn("- Exchange and regulator filings: {}.".format(searches.NO_SEARCH), unread)
         self.assertNotIn("Check the exchange and regulator filings at", text)
 
     def test_the_fixed_text_holds_no_advice_or_accusation(self):

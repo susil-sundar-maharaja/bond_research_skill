@@ -1,9 +1,11 @@
 """The figure reader: one figure the agent found, checked as the source states it, and money
 figures read in crore for comparing them (never shown).
 
-check_figure(name, field, where, run_day, needs_unit, needs_percent) checks one agent_found or
-not_found figure: on an accepted site (facts.DOCUMENTS), one plain value with no estimate word,
-with a unit or a percentage when asked, and stated in its quote with the same sign and unit.
+check_figure(name, field, where, run_day, needs_unit, needs_percent, heading) checks one
+agent_found or not_found figure: on an accepted site (facts.DOCUMENTS), one plain value with no
+estimate word, with a unit or a percentage when asked, and stated in its quote with the same sign
+and unit. A results table often states the unit only in its heading ("INR in Lakhs"): the heading's
+words are then given apart (heading_ok), and the number is never converted.
 amount_in_crore(value) reads a money figure as a number of crore; is_percentage(value) says
 whether a value is one figure in per cent. Financials (analyze/financials.py) and the issue
 purpose check (analyze/purpose.py) both use it; a figure is never estimated (rules.md rule 3).
@@ -41,7 +43,10 @@ _ONE = re.compile(r"(?<![A-Za-z0-9])[0-9]+(?:\.[0-9]+)?")
 # words above are a second layer that gives a clearer message.
 _NUM = r"(?:[0-9]{1,3}(?:,[0-9]{2,3})+|[0-9]+)(?:\.[0-9]+)?"
 _CUR = r"(?:rs\.?|inr|\u20b9)"
-_UNIT = r"(?:cr|crores?|lakhs?|million|billion|thousand|months?|days?|%|per\s?cent|times|x)"
+# A money unit, in any of its spellings: in a value, in a quote and in a table's heading.
+_MONEY_UNITS = {"crore": r"crs?|crores?", "lakh": r"lakhs?|lacs?", "million": r"mn|millions?",
+                "billion": r"bn|billions?", "thousand": r"thousands?"}
+_UNIT = r"(?:{}|months?|days?|%|per\s?cent|times|x)".format("|".join(_MONEY_UNITS.values()))
 _MINUS = r"[-\u2212]"
 _CORE = r"(?:{m})?(?:{c}\s?)?(?:{m})?{n}(?:\s?{u})?".format(m=_MINUS, c=_CUR, n=_NUM, u=_UNIT)
 _ALLOWED = re.compile(r"{core}|\(\s?(?:{c}\s?)?{n}(?:\s?{u})?\s?\)".format(
@@ -86,10 +91,8 @@ def _figure(where):
 
 
 _CURRENCY = r"(?:rs\.?|\u20b9|inr)"
-_FAMILIES = {  # a unit, in any of its spellings
-    "crore": r"cr|crores?", "lakh": r"lakhs?", "million": r"million", "billion": r"billion",
-    "thousand": r"thousand", "per cent": r"per\s?cent", "times": r"times|x",
-    "month": r"months?", "day": r"days?"}
+_FAMILIES = dict(_MONEY_UNITS, **{"per cent": r"per\s?cent", "times": r"times|x",
+                                  "month": r"months?", "day": r"days?"})
 _UNIT_AFTER = re.compile(r"\s?(?:(%)|(?:({}))(?![a-z]))".format(
     "|".join("(?P<{}>{})".format(name.replace(" ", "_"), words)
              for name, words in _FAMILIES.items())), re.I | re.A)
@@ -172,6 +175,38 @@ def _has_unit(value):
             or re.search(r"(?<![a-z]){}".format(_CURRENCY), str(value), re.I) is not None)
 
 
+MAX_HEADING = 100
+# The heading of a table that states its money unit: only these words, so no free text and no
+# other currency can stand next to a figure, and exactly one unit.
+_HEADING_WORDS = frozenset(
+    "all amount amounts are as consolidated data earnings eps except figure figures for in inr "
+    "indian is of otherwise per ratios rs rupee rupees share standalone stated the unless value values".split())
+_HEADING_SHAPE = re.compile(r"[A-Za-z\u20b9 .,:()/-]+")
+
+
+def heading_ok(text):
+    """True when text is a table heading's own words for its money unit, such as "INR in Lakhs" or
+    "(\u20b9 in crores, except per share data)": known words only, with exactly one unit."""
+    if not (isinstance(text, str) and len(text) <= MAX_HEADING and _HEADING_SHAPE.fullmatch(text)):
+        return False
+    units = 0
+    for word in re.findall(r"[a-z]+", text.lower()):
+        if any(re.fullmatch(unit, word) for unit in _MONEY_UNITS.values()):
+            units += 1
+        elif word not in _HEADING_WORDS:
+            return False
+    return units == 1
+
+
+def heading_fits(value, quote):
+    """True when a heading may give the unit of this value: the value has none of its own, and
+    the quote states the number with no unit after it."""
+    wanted = _figures(str(value))
+    return (len(wanted) == 1 and wanted[0][2] is None
+            and any(item == wanted[0] for item in _figures(quote))
+            and not any(item[:2] == wanted[0][:2] and item[2] for item in _figures(quote)))
+
+
 _CRORE_PER = {"crore": 1, "lakh": 0.01, "million": 0.1, "billion": 100, "thousand": 0.0001}
 
 
@@ -194,11 +229,33 @@ def is_percentage(value):
             and not re.search(r"(?<![a-z])(?:{}|rupees?)".format(_CURRENCY), str(value), re.I))
 
 
-def check_figure(name, field, where, run_day, needs_unit=False, needs_percent=False):
+def _check_heading(field, where, needs_unit, heading):
+    if field["status"] != "agent_found" or not needs_unit:
+        raise facts.FactsError("{}: unit_quote is only for a money figure that was found. Leave "
+                               "it out.".format(where))
+    if not heading_ok(heading):
+        raise facts.FactsError(
+            "{}.unit_quote must be the exact words of the table's heading that state its unit in "
+            "rupees, with one unit and nothing else (for example \"INR in Lakhs\" or \"Rs. in "
+            "Crores\", at most {} characters).".format(where, MAX_HEADING))
+    if _stated_in(field["quote"], field["value"]) and not heading_fits(field["value"],
+                                                                      field["quote"]):
+        raise facts.FactsError(
+            "{}: the value {!r} or its number in the quote has a unit of its own, so unit_quote "
+            "does not apply. Give the value with that unit and leave unit_quote out.".format(
+                where, field["value"]))
+
+
+NO_HEADING = object()  # check_figure: no table heading was given
+
+
+def check_figure(name, field, where, run_day, needs_unit=False, needs_percent=False,
+                 heading=NO_HEADING):
     """Check one agent_found or not_found figure the agent gave (a field: value, source_url,
     fetched_at, status, quote). Raise FactsError naming where the fault is. The figure must be on
     an accepted site (facts.DOCUMENTS), fetched no later than the run day, one plain value as the source states it, with a unit when
-    needs_unit, a percentage when needs_percent, and stated in its quote."""
+    needs_unit, a percentage when needs_percent, and stated in its quote. heading is the words of the
+    table's heading that state the unit, for a money figure (needs_unit) whose number has none."""
     rule = facts.site(where, facts.DOCUMENTS)
     facts.check_field(name, field, where, {"agent_found": rule, "not_found": rule}, run_day,
                       value=_figure(where))
@@ -209,10 +266,14 @@ def check_figure(name, field, where, run_day, needs_unit=False, needs_percent=Fa
                                                           str(field["value"]).strip()):
         raise facts.FactsError("{}: the value {!r} is a year, not a figure. Give the figure with "
                                "its unit, or leave it out.".format(where, field["value"]))
-    if field["status"] == "agent_found" and needs_unit and not _has_unit(field["value"]):
+    if heading is not NO_HEADING:
+        _check_heading(field, where, needs_unit, heading)
+    elif field["status"] == "agent_found" and needs_unit and not _has_unit(field["value"]):
         raise facts.FactsError(
             "{}: a unit or Rs is needed with the value {!r} (for example Rs. 1,234 Cr). Give the "
-            "figure with the unit the source states.".format(where, field["value"]))
+            "figure with the unit the source states. When only the heading of its table states "
+            "the unit, give the heading's exact words as unit_quote (for example \"INR in "
+            "Lakhs\").".format(where, field["value"]))
     if field["status"] == "agent_found" and needs_percent and not is_percentage(
             field["value"]):
         raise facts.FactsError(

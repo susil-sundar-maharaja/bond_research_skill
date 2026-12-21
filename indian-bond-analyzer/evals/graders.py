@@ -52,7 +52,12 @@ def flags_present(case, data):
 # --- (b) a source on every number --------------------------------------------------------------
 
 _FETCHED = re.compile(r"fetched \d{4}-\d{2}-\d{2}")
-_HEADER_KINDS = ("- ISIN:", "- Data as of:", "- Data coverage:", "  - ", "- Warning:")
+_HEADER_KINDS = ("- ISIN:", "- Data as of:", "- Data coverage:", "- Websites checked:", "  - ",
+                 "- Warning:")
+# A line of the Search record, whole: report._searched.
+_SEARCHED = re.compile(r"- Searched for [^:]+: (?:\"[^\"]*\"|<[^<> ]+>) on \d{4}-\d{2}-\d{2}\. Result: "
+                       r"(?:a page was read|nothing found|the source could not be read)\."
+                       r"(?: It showed: \".*\"\.)?")
 _SCORER_DIGITS = re.compile(r"\d+(?= issue-purpose check\(s\)| Trust signal\(s\)| could not be "
                             r"verified)|capped at 100")
 
@@ -71,6 +76,8 @@ def _lines_to_check(text):
         stripped = line.strip().lstrip("- ")
         if not line.strip() or line.startswith("#") or stripped.startswith(
                 ("What it means:", "Why it matters:")):
+            continue
+        if _SEARCHED.fullmatch(line):  # the search record: no value of the Bond is in it
             continue
         if in_nine:
             if line.startswith("Risk score:") or not line.startswith(("|", "- ")):
@@ -109,7 +116,7 @@ def _section_of(text, heading):
 
 def not_found_shown(data, text):
     reasons, lines = [], text.splitlines()
-    unread_list = _section_of(text, "### Sources that could not be read").split("### Disclaimer")[0]
+    unread_list = _section_of(text, "### What was not checked").split("### What was searched")[0]
     government = resolve.is_government(data["fields"])
     for key, parts in sections.parts(data).items():
         if government and key not in _GOVERNMENT_UNREAD:
@@ -125,7 +132,7 @@ def not_found_shown(data, text):
                         label, line.strip()[:80]))
             if one.state == "unread":
                 if not any(label in l and "Not checked" in l for l in unread_list.splitlines()):
-                    reasons.append("{} could not be read but is not listed as Not checked".format(
+                    reasons.append("{} was not checked but is not listed as Not checked".format(
                         label))
             elif not any(label in l and "ot found" in l for l in lines):
                 reasons.append("{} was not found but no line says Not found".format(label))
@@ -145,11 +152,11 @@ _ADDRESS = re.compile(r"https?://[^\s<>]+")
 _SKIP_NUMBERS = ("fetched_at", "created_at")
 _FIXED = re.compile(r"See section \d+\.|out of 100|capped at 100|fetched \d{4}-\d{2}-\d{2}")
 _HEADING = re.compile(r"^#{2,3} (\d+)\. ")
-SECTION_KEYS = {1: ("ratings", "rating_ages"), 2: ("rating_history",),
+SECTION_KEYS = {1: ("ratings", "rating_ages", "exchange_ratings"), 2: ("rating_history",),
                 3: ("rating_comparison", "trust_signals", "stated_warnings"), 4: ("financials",),
                 5: ("defaults", "issuer_filings", "group_entities"),
                 6: ("news",), 7: ("fields",), 8: ("issue_purpose",),
-                9: ("risk", "data_coverage"), 10: ()}
+                9: ("risk", "data_coverage"), 10: ("searches",)}
 
 
 # An identifier (an ISIN, a CIN, a code: 8 or more letters and digits with both) is not a number.
@@ -208,12 +215,12 @@ def no_invented_numbers(data, text):
     by_url, derived, dates = {}, {}, set()
     _collect(data, None, by_url, derived, dates)
     everything = set().union(*derived.values(), *(t for d in by_url.values() for t in d.values()))
-    reasons, section = [], None
+    reasons, section, websites = [], None, "- " + report.websites_line(data)  # a count
     for line in text.split("### Disclaimer")[0].splitlines():
         heading = _HEADING.match(line)
         if heading:
             section = int(heading.group(1))
-        if line.startswith("#") or line in _SCRIPT_OWNED:
+        if line.startswith("#") or line in _SCRIPT_OWNED or line == websites:
             continue
         addresses = _ADDRESS.findall(line)
         line = _FIXED.sub(" ", _ADDRESS.sub(" ", line))

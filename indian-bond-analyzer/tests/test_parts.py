@@ -40,8 +40,8 @@ def checklist(text):
 
 
 def unread_list(text):
-    tail = section(text, 10).split("### Sources that could not be read")[1]
-    return [line[2:].split(":")[0] for line in tail.split("### Disclaimer")[0].splitlines()
+    tail = section(text, 10).split("### What was not checked")[1]
+    return [line[2:].split(":")[0] for line in tail.split("### What was searched")[0].splitlines()
             if line.startswith("- ") and line != "- None."]
 
 
@@ -125,7 +125,7 @@ class CompanyFactsAgreeTest(unittest.TestCase):
         text = report.render(data)
         self.assertIn("Issuer ownership", unread_list(text))
         self.assertIn("Issuer ownership", bond_fact_items(checklist(text),
-                                                          "that could not be read"))
+                                                          "that were not checked"))
 
     def test_issuer_business_that_was_not_found_is_a_check_item(self):
         data = bundle_of("company")
@@ -141,7 +141,7 @@ class CompanyFactsAgreeTest(unittest.TestCase):
         for name in cases.CASES:
             with self.subTest(name):
                 text = report.render(bundle_of(name))
-                self.assertEqual(set(bond_fact_items(checklist(text), "that could not be read")),
+                self.assertEqual(set(bond_fact_items(checklist(text), "that were not checked")),
                                  set(unread_list(text)) & labels)
 
 
@@ -169,7 +169,7 @@ class SourcesUsedTest(unittest.TestCase):
         for name in cases.CASES:
             data = bundle_of(name)
             listed = section(report.render(data), 10).split("### Sources used")[1].split(
-                "### Sources that could not be read")[0].splitlines()
+                "### What was not checked")[0].splitlines()
             found = []
             for key in ("fields", "ratings", "rating_history", "defaults", "trust_signals",
                         "financials", "issue_purpose", "news"):
@@ -186,7 +186,7 @@ class SourcesUsedTest(unittest.TestCase):
                                     "trust_signals", "financials", "issue_purpose", "news")
                     for url, _ in raw_sources(data[key])}
             listed = section(report.render(data), 10).split("### Sources used")[1].split(
-                "### Sources that could not be read")[0]
+                "### What was not checked")[0]
             with self.subTest(name=name):
                 self.assertEqual(set(re.findall(r"^- <([^>]+)>", listed, re.M)), urls)
 

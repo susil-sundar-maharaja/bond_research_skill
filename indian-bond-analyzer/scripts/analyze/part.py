@@ -8,7 +8,7 @@ only: it has nothing to do with the report's headings "Part 1: Issuer" and "Part
 Each section's module reads its own shape once, in its parts() function (resolve.parts for the
 Bond facts, history.parts, defaults.parts, signals.parts, financials.parts, purpose.parts,
 news.parts, stated_warnings.parts); scripts/sections.py lists them and sections.parts gives
-them all. The report (the source list, the list of sources that could not be read, the
+them all. The report (the source list, the list of what was not checked, the
 checklist, every "Not found. Checked:" line) and Data coverage (analyze/risk.py, given them by its step) read these parts,
 never the raw section, so they cannot disagree.
 

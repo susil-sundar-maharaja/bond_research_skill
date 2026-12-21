@@ -1,6 +1,6 @@
 """Resolve an ISIN, with the Agent-found facts, into the Bond, Issuer and Issuer type.
 
-No fetching and no parsing happens here (ADR 0001): the agent reads NSDL or CDSL pages, or else
+No fetching and no parsing happens here (ADR 0001): the agent reads NSDL pages, or else
 exchange and rating agency pages, and this checks. Facts from any other website are refused.
 
 The facts file is {"isin": "...", "fields": {name: field}}, each field in the bundle contract
@@ -23,7 +23,7 @@ SHAPE = re.compile(r"IN[A-Z0-9]{10}")
 # Third character of an Indian ISIN: 0 central government, 1 to 4 State Development Loan.
 GOVERNMENT_CODES = "01234"
 
-# Websites Bond facts may come from (and their subdomains): the depositories (NSDL, CDSL), and when
+# Websites Bond facts may come from (and their subdomains): the depository NSDL, and when
 # a depository page cannot be read, the exchanges and the rating agencies. Bond-selling and other
 # websites are refused: a wrong fact would mislead the Reader.
 BOND_FACT_HOSTS = facts.DEPOSITORIES + facts.EXCHANGES + facts.AGENCIES
@@ -41,11 +41,12 @@ CHOICES = {
 # Optional facts-file keys, checked by analyze/ratings.py, analyze/history.py and
 # analyze/defaults.py, analyze/signals.py, analyze/financials.py, analyze/purpose.py and
 # analyze/news.py (news, news_names), analyze/stated_warnings.py, analyze/issuer_filings.py and
-# analyze/group.py (group_entities, group_entities_checked).
+# analyze/group.py (group_entities, group_entities_checked), analyze/exchange_ratings.py and
+# analyze/searches.py.
 RATING_KEYS = {"rating_pages", "ratings", "rating_history", "defaults", "trust_signals",
                "stated_warnings", "issuer_filings", "issuer_filings_checked", "financials",
                "issue_purpose", "news", "news_names", "group_entities",
-               "group_entities_checked"}
+               "group_entities_checked", "exchange_ratings", "searches"}
 COMPANY_ONLY_FIELDS = ("issuer_business", "issuer_ownership")
 # The Reader name of each Bond fact, in the order the report shows them.
 FACT_LABELS = {"issuer_name": "Issuer name", "issuer_type": "Issuer type",
@@ -93,23 +94,22 @@ def _still_to_find(isin, fields):
         return None
     return (
         "Still to check: {}. Read them on NSDL India Bond Info "
-        "(https://www.indiabondinfo.nsdl.com, search by ISIN) or a CDSL website, in your own "
+        "(https://www.indiabondinfo.nsdl.com, search by ISIN), in your own "
         "browser. Never accept terms, cookie banners or sign-ins for the Reader: if a page asks "
         "for one, stop and ask the Reader to open it themselves, or leave the field "
-        "not_checked. The CDSL bond search is behind reCAPTCHA: never solve it; mark the fact "
-        "not_checked. If the page cannot be opened or the search is rejected, find the fact by web "
+        "not_checked. Do not use CDSL: its bond search is behind a CAPTCHA. If the page cannot be opened or the search is rejected, find the fact by web "
         "search on NSE, BSE or a rating agency's own page about this ISIN. Never use a "
-        "bond-selling or any other website. If two sources disagree, or NSDL and CDSL could "
+        "bond-selling or any other website. If two sources disagree, or NSDL could "
         "not be read and no fallback has the fact, leave the field not_checked and "
-        "carry on with the rest. If the Reader pastes NSDL or "
-        "CDSL page text unasked, you may use it, with the page address and the date viewed; "
+        "carry on with the rest. If the Reader pastes NSDL "
+        "page text unasked, you may use it, with the page address and the date viewed; "
         "say in the quote that it was pasted by the Reader. Never bypass a "
         "CAPTCHA, login, "
         "block or certificate warning. Pass the results, with those already found, "
         'with --found PATH, a JSON file {{"isin": ..., "fields": {{name: field}}}}. Each field '
         "has status agent_found (with value, source_url, fetched_at, quote: the exact words from the page, no paraphrase, at most 300 characters), not_found (value "
         "null, with source_url and fetched_at) or not_checked (all null). Use not_found only "
-        "after reading NSDL or CDSL and finding nothing there; an NSE, BSE or agency page "
+        "after reading NSDL and finding nothing there; an NSE, BSE or agency page "
         "without it is not_checked, and so is a blocked, unreachable, login or CAPTCHA page.".format(
             "; ".join("{} ({})".format(name, _describe_values(name)) for name in wanted)))
 
@@ -138,9 +138,9 @@ def _check_fact(name, field, run_day):
     # A page that does not mention a Bond is no proof that the Bond or the fact is absent.
     sources = {
         "not_found": facts.site(where, facts.DEPOSITORIES, "{where}: not_found needs a page of "
-                                "NSDL or CDSL, got {url!r}. Otherwise give not_checked."),
+                                "NSDL, got {url!r}. Otherwise give not_checked."),
         "agent_found": facts.site(where, BOND_FACT_HOSTS, "{where}: source_url must be a page "
-                                  "of NSDL or CDSL, NSE or BSE, or a rating agency ({hosts}), "
+                                  "of NSDL, NSE or BSE, or a rating agency ({hosts}), "
                                   "got {url!r}.")}
     facts.check_field(name, field, where, sources, run_day, contract_where="The facts file",
                       value=refuse_value)
@@ -156,8 +156,8 @@ def _given_fields(isin, found, run_day):
                          'else but the optional "rating_pages", "ratings", "rating_history", "defaults", '
                          '"trust_signals", "stated_warnings", "issuer_filings", "issuer_filings_checked", '
                          '"group_entities", "group_entities_checked", '
-                         '"financials", "issue_purpose", "news" and '
-                         '"news_names": '
+                         '"financials", "issue_purpose", "news", "news_names", '
+                         '"exchange_ratings" and "searches": '
                          '"isin" is text and "fields" is an object.')
     if found["isin"].strip().upper() != isin:
         raise FactsError("The facts file is for ISIN {!r}, but you asked for {}.".format(

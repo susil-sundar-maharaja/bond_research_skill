@@ -16,6 +16,16 @@ A data value the agent obtained rather than a script parsing it: read in a brows
 **Rating**
 The current symbol, outlook and watch status one rating agency has given one Bond or instrument. Shown exactly as published, never merged across agencies.
 
+**Exchange-shown Rating**
+The Rating of an agency that NSE or BSE, or NSDL's bond page, shows for the Bond's ISIN. Found by the agent (ADR 0001) and quoted, with the words that hold the ISIN. It is second-hand: not read from the agency's own page, and often undated. So it is shown apart from the Ratings and never scored, compared or counted for Data coverage.
+_Avoid_: exchange rating (the exchange rates nothing)
+
+**Search record**
+The agent's list of what it looked for: the topic, the search words or page address, the day, and how it ended (a page was read, nothing found, source unavailable). It gives each "Not checked" its reason, and the report lists it in full. A topic with no fact and no search stops the report.
+
+**Website try**
+A visit or search, for this Bond or its Issuer, of one website on the list every run must cover (NSDL, NSE, BSE, the six rating agencies, Moneycontrol, Business Standard, Economic Times). A cited fact, a lookup of the ISIN there, or a web search held to that website counts; a general web search or a front page does not. Each try carries its proof: the exact words the website or the search showed. A web search that finds nothing, or one way that fails, is not enough: the other way is tried too (NSDL: its own search only). A website that opened neither way is shown so. An untried website stops the report. CDSL is not on the list and is no source.
+
 **Rating action**
 One dated event by one rating agency: assigned, upgraded, downgraded, withdrawn, or Issuer Not Cooperating. Rating actions make up the rating history. When the source states no action word (a row of an agency's rating history table), the action word is not stated and is never worked out from the change.
 
@@ -47,7 +57,7 @@ _Avoid_: affiliate, related party, contagion (the skill does not judge)
 The recorded defaults and payment delays of the Issuer, oldest first, each with its date, kind (default, payment delay, or rating default) and source. A rating default is a Rating of D, taken from the Rating itself and never worked out. Found by the agent (ADR 0001); shown as published, with no judgement about cause or blame.
 
 **Payment-status disclosure**
-A filing by the Issuer on BSE or NSE, under SEBI LODR Regulation 57, saying whether a payment due on a debt security was made. Shown with its due date, the status as filed and its source. "Not found" means the agent checked the exchange and no filing exists; "Not checked" means the exchange could not be read.
+A filing by the Issuer on BSE or NSE, under SEBI LODR Regulation 57, saying whether a payment due on a debt security was made. Shown with its due date, the status as filed and its source. "Not found" means the agent checked the exchange and no filing exists; "Not checked" means no value can be shown, with the reason from the Search record.
 
 **Trust signal**
 A rule-based observation about rating or issuer behaviour, always shown with its evidence. It is never an accusation of wrongdoing.
@@ -62,7 +72,7 @@ The number shown beside the Risk band, with a breakdown of the points behind it.
 The kind of Issuer, which decides which financial ratios matter: NBFC, HFC, bank, PSU, normal company, or Government (G-secs and State Development Loans). The Financials section uses the ratio set for the Issuer's type. For a Government issuer, credit analysis does not apply and the report says so.
 
 **Financials**
-The key figures of an Issuer, with the ratio set that fits its Issuer type. Normal company or PSU: revenue, profit, debt, gearing, debt to equity, interest cover and liquidity. NBFC or HFC: GNPA and capital adequacy. Bank: GNPA, CRAR and NIM. Each is shown as the source states it, with its source, date and a one-line plain explanation. Found by the agent (ADR 0001). A figure that is missing is "Not found" (the agent checked, nothing exists) or "Not checked" (the source could not be read), never estimated. Figures older than 12 months carry an old-data warning.
+The key figures of an Issuer, with the ratio set that fits its Issuer type. Normal company or PSU: revenue, profit, debt, gearing, debt to equity, interest cover and liquidity. NBFC or HFC: GNPA and capital adequacy. Bank: GNPA, CRAR and NIM. Each is shown as the source states it, with its source, date and a one-line plain explanation; when only the heading of its table states the unit, the heading's words are quoted beside it and the number is not converted. Found by the agent (ADR 0001). A figure that is missing is "Not found" (the agent checked, nothing exists) or "Not checked" (with the reason from the Search record), never estimated. Figures older than 12 months carry an old-data warning.
 
 **GNPA**
 Gross non-performing assets: the share of a lender (NBFC, HFC or bank)'s loans on which borrowers have stopped paying for 90 days or more, before money is set aside for losses. Shown as the source states it, in per cent.
@@ -89,7 +99,7 @@ How many times a company's earnings cover the interest it owes. Shown as the sou
 How much cash and easily sold assets a company has to meet payments due soon. Shown as the source states it, as the agency or filing words it.
 
 **Stated purpose**
-The objects of the issue, as the offer document states them: each object in the document's own words, with its share of the issue if the document states one. Found by the agent (ADR 0001). Each object is classified as growth or capex, refinancing, working capital, onward lending or general corporate purposes. When the offer document states none, the report says the Stated purpose is missing.
+The objects of the issue, as the offer document states them (or, when it cannot be read, as NSDL's record of the Bond does, named as such): each object in the document's own words, with its share of the issue if the document states one. Found by the agent (ADR 0001). Each object is classified as growth or capex, refinancing, working capital, onward lending or general corporate purposes. When the offer document states none, the report says the Stated purpose is missing.
 
 **Purpose check**
 A rule-based comparison of the Stated purpose with the Issuer's financials and earlier issues. It states a match or a mismatch with evidence (source, date and the exact words and figures), and never makes a claim about truthfulness or intent. The Reader decides what a mismatch means.
