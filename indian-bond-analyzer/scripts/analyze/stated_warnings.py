@@ -209,12 +209,12 @@ def _check_item(raw, at, current, run_day):
             where, category, ", ".join(CATEGORIES)))
     facts.check_source("stated_warnings", where, "agent_found", raw["source_url"],
                        raw["fetched_at"], {}, run_day, quote=raw["quote"])
-    link = current.get(agency)
-    if link is None:
+    link = None if current is None else current.get(agency)
+    if current is not None and link is None:
         raise FactsError("{}: {} has no stated current Rating in the facts, so no warning of it "
                          "can be shown. Give its Rating first, or leave the item out.".format(
                              where, agency))
-    if raw["source_url"] != link:
+    if current is not None and raw["source_url"] != link:
         raise FactsError("{}.source_url {!r} is not the rationale of the current Rating of {}: "
                          "quote only from {} (its rationale_url, or the page its Rating was "
                          "read on when no rationale_url is given).".format(
@@ -243,16 +243,21 @@ def check_warnings(given, ratings, run_day):
     if len(raw) > MAX_GIVEN:
         raise FactsError("The facts file stated_warnings: give at most {} items.".format(
             MAX_GIVEN))
-    current = {one["agency"]: one["source_url"] for one in current_rationales(ratings)}
-    items, seen = [], set()
-    for at, one in enumerate(raw):
+    current = (None if ratings is None else
+               {one["agency"]: one["source_url"] for one in current_rationales(ratings)})
+    seen = set()
+
+    def check(at_one):
+        at, one = at_one
         checked = _check_item(one, at, current, run_day)
         key = (checked["agency"], checked["category"], _words(_plain(checked["quote"])))
         if key in seen:
             raise FactsError("The facts file stated_warnings[{}] gives the same agency, category "
                              "and quote twice. Give each once.".format(at))
         seen.add(key)
-        items.append(checked)
+        return checked
+
+    items = facts.each(enumerate(raw), check)
     return sorted(items, key=_order)  # sorted() is stable: the given order is kept within
 
 
@@ -294,6 +299,8 @@ def collect(given, ratings, fields, run_day):
     bundle's Ratings; fields the Bond fields (no ask for a Government bond); run_day the run
     clock. Notes are for the agent, not for the report."""
     items = check_warnings(given, ratings, run_day)
+    if ratings is None:  # the Ratings are faulty: only the items themselves can be judged
+        return _section("not_checked"), [], []
     current = current_rationales(ratings)
     if items is None or not current:
         notes = ([_the_ask(current)] if items is None and current
@@ -306,8 +313,8 @@ def collect(given, ratings, fields, run_day):
 
 def step(context):
     """The section's step (scripts/sections.py): (data by key, notes, warnings)."""
-    section, notes, warnings = collect(context.found, context.sections["ratings"],
-                                       context.fields, context.run_day)
+    ratings = None if "ratings" in context.broken else context.sections["ratings"]
+    section, notes, warnings = collect(context.found, ratings, context.fields, context.run_day)
     return {"stated_warnings": section}, notes, warnings
 
 

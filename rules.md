@@ -9,7 +9,7 @@ These rules override everything else in this repo. If a task conflicts with one,
 3. **No guessing.** Every number and claim has a source URL and fetch date. Missing data is "Not found" (checked, nothing exists) or "Not checked" with its reason (no search recorded, source unavailable, or searched with no usable fact found). Never invent or estimate a value.
 4. **Allowed statuses.** The report may state only values with status `ok` or `agent_found`. `agent_found` is always labelled, with source and exact quote.
 5. **Sources.** Scripts obey robots.txt and each site's terms. The agent reads only public pages and never bypasses CAPTCHAs, logins or blocks. See `docs/adr/0001-respect-robots-txt-no-bypass.md`.
-6. **Preflight first.** Step 0 of every run checks Python 3.12 or newer and the required packages. If it fails, stop, tell the Reader what to install, and produce no report. See `docs/adr/0002-python-scripts-required-no-limited-mode.md`.
+6. **Preflight first.** Step 0 of every run checks Python 3.12 or newer, the required packages and a browser the agent can use, before any search. If something is missing, the agent shows one list, asks the Reader once, and sets it up. If the Reader says no or setup fails, stop, say what is missing, and produce no report. See `docs/adr/0002-python-scripts-required-no-limited-mode.md`.
 7. **Government bonds** get a snapshot and a "credit analysis does not apply" note.
 8. **Data freshness.** Show "Data as of" and warn on rating or financial data older than 12 months.
 9. **News** comes only from credible named outlets, exchange filings and agency press releases. No blogs, forums, rumours or social media.
@@ -22,7 +22,7 @@ These rules override everything else in this repo. If a task conflicts with one,
 3. **Scripts do the work, the model only reasons.** Fetchers write raw pages to a cache; analyzers read only parsed JSON, never raw HTML.
 4. **Deep modules.** Prefer small, stable interfaces that hide a lot. After a group of slices, ask the user to run `/improve-codebase-architecture` (it cannot be run by an agent).
 5. **Review.** After each implementation slice, an independent review runs against `CODE_IMPROVEMENT_ADVISOR.md`. The agent that wrote the code does not review it.
-6. **Small and minimal.** Plain Python 3.12+, minimal pinned dependencies, no agent-specific tools or MCP servers. Runs fine on an 8 GB laptop.
+6. **Small and minimal.** Plain Python 3.12+, minimal pinned dependencies, no agent-specific tools or MCP servers. One exception: Step 0 may set up one pinned MCP server that gives the agent a browser, when it has none (ADR 0002). Nothing else in the skill may depend on it. Runs fine on an 8 GB laptop.
 
 ## Workflow rules
 

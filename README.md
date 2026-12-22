@@ -19,7 +19,7 @@ An "Agent Skill" is a folder of instructions and scripts that a coding agent rea
 
 One run goes like this:
 
-1. **Preflight:** check Python and the packages. If something is missing, stop.
+1. **Setup check:** check Python, the packages and the agent's browser. If something is missing, the agent asks once, sets it up, or stops.
 2. **First pass:** check the ISIN and list what has to be found.
 3. **Research:** the agent reads the sources and fills in a facts file.
 4. **Run:** the scripts check the facts, score them and write the report and a short summary.
@@ -66,9 +66,14 @@ The complete rules are in [rules.md](rules.md), the vocabulary in [GLOSSARY.md](
 
 ## Requirements
 
-Python 3.12 or newer, and the packages in [indian-bond-analyzer/requirements.txt](indian-bond-analyzer/requirements.txt). The skill checks both before every run and stops with no report if either is missing.
+Python 3.12 or newer, and the packages in [indian-bond-analyzer/requirements.txt](indian-bond-analyzer/requirements.txt). The agent also needs a web search and a browser it can use: NSDL, NSE and BSE are read there.
 
-The agent also needs to be able to search the web and read public pages, ideally in its own browser. Facts it cannot read are shown as "Not checked".
+You do not have to prepare any of this. The skill checks it before every run. If something is missing, the agent shows you one list, asks you once, and sets it up; later runs ask nothing. If you say no, or the setup fails, there is no report.
+
+- The Codex and Claude Code desktop apps have a browser of their own.
+- Antigravity, and Codex or Claude Code in a terminal, may have none. The setup then adds a small helper (`chrome-devtools-mcp`, a fixed version) with its own Chrome profile, apart from your own Chrome. This needs Google Chrome and Node.js on your computer. Afterwards you open a new chat and type the same line again.
+
+[browser-setup.md](indian-bond-analyzer/references/browser-setup.md) lists what is made, where, and how to undo it. Documents that exist only as files are saved in `reports/downloads/` in your project and deleted once the report is made.
 
 ## Install
 
@@ -80,15 +85,7 @@ git clone https://github.com/susil-sundar-maharaja/bond_research_skill.git
 
 Open a terminal in its root folder and run the steps for your agent. Keep the folder name `indian-bond-analyzer`. The commands are for Linux and macOS; on Windows, copy the `indian-bond-analyzer` folder into the same place under your user folder.
 
-Then install the Python packages with the same Python the agent will use:
-
-```bash
-python3 -m pip install -r indian-bond-analyzer/requirements.txt
-```
-
-Check `python3 --version` first: some systems, macOS included, ship an older one. On Windows use `py -m pip install -r indian-bond-analyzer/requirements.txt`.
-
-If your system blocks `pip` (an "externally managed environment"), use a virtual environment, and tell your agent to run the skill with its Python:
+That is all: on the first run the agent offers to set up the rest. To install the Python packages yourself instead, use the skill's own virtual environment. Check `python3 --version` first: some systems, macOS included, ship an older one. Use exactly this folder: the skill finds it by itself on every run, in every project and agent.
 
 ```bash
 python3 -m venv ~/.venvs/indian-bond-analyzer
@@ -97,6 +94,8 @@ python3 -m venv ~/.venvs/indian-bond-analyzer
 ```bash
 ~/.venvs/indian-bond-analyzer/bin/python -m pip install -r indian-bond-analyzer/requirements.txt
 ```
+
+On Windows (PowerShell): `py -m venv "$HOME\.venvs\indian-bond-analyzer"`, then `& "$HOME\.venvs\indian-bond-analyzer\Scripts\python.exe" -m pip install -r indian-bond-analyzer/requirements.txt`.
 
 ### Claude Code
 

@@ -135,9 +135,9 @@ def _fault(one):
         return "item", "must be an object"
     for name in sorted((set(one) - {SAW}) ^ set(ITEM_KEYS)):
         return name, "is not allowed" if name in one else "is missing"
-    if one["topic"] not in TOPICS:
+    if not (isinstance(one["topic"], str) and one["topic"] in TOPICS):
         return "topic", "must be one of {}".format(", ".join(TOPICS))
-    if one["result"] not in RESULTS:
+    if not (isinstance(one["result"], str) and one["result"] in RESULTS):
         return "result", "must be one of {}".format(", ".join(RESULTS))
     text = one["looked_at"]
     if not (isinstance(text, str) and text.strip() and len(text) <= MAX_LOOKED_AT):
@@ -194,7 +194,8 @@ def check(given, run_day):
     items = (given or {}).get(KEY, [])
     if not isinstance(items, list):
         raise facts.FactsError("The facts file {} must be a list of searches.".format(KEY))
-    for at, one in enumerate(items):
+    def check_item(at_one):
+        at, one = at_one
         fault = _fault(one)
         if fault is None and one["searched_at"] > clock.last_fetch_day(run_day):
             fault = "searched_at", "is after today"
@@ -202,6 +203,8 @@ def check(given, run_day):
             fault = SAW, "is what the script says of its own reads: quote the website"
         if fault:
             raise facts.FactsError("The facts file {}[{}]: {} {}.".format(KEY, at, *fault))
+
+    facts.each(enumerate(items), check_item)
     pasted = _pasted(items)
     if pasted:
         raise facts.FactsError(

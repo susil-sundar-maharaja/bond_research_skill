@@ -146,25 +146,40 @@ def _check_fact(name, field, run_day):
                       value=refuse_value)
 
 
-def _given_fields(isin, found, run_day):
+def _given_fields(isin, found, run_day, problems):
     if found is None:
         return {}
-    if not (isinstance(found, dict) and {"isin", "fields"} <= set(found)
-            and set(found) <= {"isin", "fields"} | RATING_KEYS
-            and isinstance(found["isin"], str) and isinstance(found["fields"], dict)):
-        raise FactsError('The facts file must be {"isin": "...", "fields": {...}} and nothing '
+    shape = (isinstance(found, dict) and {"isin", "fields"} <= set(found)
+             and isinstance(found["isin"], str) and isinstance(found["fields"], dict))
+    if not (shape and set(found) <= {"isin", "fields"} | RATING_KEYS):
+        problem = ('The facts file must be {"isin": "...", "fields": {...}} and nothing '
                          'else but the optional "rating_pages", "ratings", "rating_history", "defaults", '
                          '"trust_signals", "stated_warnings", "issuer_filings", "issuer_filings_checked", '
                          '"group_entities", "group_entities_checked", '
                          '"financials", "issue_purpose", "news", "news_names", '
                          '"exchange_ratings" and "searches": '
                          '"isin" is text and "fields" is an object.')
+        if not shape:  # nothing else in it can be read
+            raise FactsError(problem)
+        problems.found.append(problem)
     if found["isin"].strip().upper() != isin:
         raise FactsError("The facts file is for ISIN {!r}, but you asked for {}.".format(
             found["isin"], isin))
+    given = {}
     for name, field in found["fields"].items():
-        _check_fact(name, field, run_day)
-    return found["fields"]
+        before = len(problems.found)
+        problems.attempt(_check_fact, name, field, run_day)
+        if len(problems.found) == before:
+            given[name] = field
+        elif name in FACT_FIELDS:
+            problems.broken.add(name)
+            value = field.get("value") if isinstance(field, dict) else None
+            readable = (isinstance(value, str) and value.strip() if name == "issuer_name"
+                        else name in CHOICES and value in CHOICES[name])
+            if readable:
+                problems.assumed[name] = {"value": value, "source_url": None,
+                                          "fetched_at": None, "status": "agent_found"}
+    return given
 
 
 def _not_checked():
@@ -240,16 +255,32 @@ def name_words(name):
             if word not in FILLER_WORDS]
 
 
-def resolve(isin, issuer, found, run_day):
+def assumed_fields(isin, fields, assumed):
+    """The fields to judge other facts by: fields, with what a faulty fact said (assumed)."""
+    if not assumed:
+        return fields
+    with_assumed = dict(fields, **assumed)
+    with_assumed["issuer_type"] = _issuer_type(isin, with_assumed)
+    return with_assumed
+
+
+def resolve(isin, issuer, found, run_day, problems=None):
     """Return (normalised ISIN, bundle fields, warnings, notes, name_mismatch). run_day is the
     run day: a fetched_at after it (clock.last_day) is refused. name_mismatch is
     None, or {"given", "found"} when the issuer name the Reader gave differs from the one found
-    (a Name mismatch: also a warning sentence for the Reader)."""
+    (a Name mismatch: also a warning sentence for the Reader). problems (facts.Problems) keeps
+    the faults of the facts for the caller, a faulty fact then being not_checked; without it
+    they are raised here."""
     isin = normalise_isin(isin)
-    given = _given_fields(isin, found, run_day)
+    own = problems is None
+    problems = facts.Problems() if own else problems
+    given = _given_fields(isin, found, run_day, problems)
+    if own:
+        problems.finish()
     fields = {name: given.get(name, _not_checked()) for name in FACT_FIELDS}
     name = fields["issuer_name"]
     if name["status"] == "not_found":
+        problems.finish()
         raise UnknownIsin("No Bond was found for ISIN {}. Checked: {}".format(
             isin, name["source_url"]))
     fields["issuer_type"] = _issuer_type(isin, fields)

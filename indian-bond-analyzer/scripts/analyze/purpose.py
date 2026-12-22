@@ -52,7 +52,9 @@ _ASK = (
     "issue_date and objects, or not_found with the source_url you checked), and figures (capex, "
     "total debt and operating_cash_flow (cash flow from operations), each a list of agent_found figures with value, source_url, "
     "fetched_at, quote and period_end, for the periods before and after the issue), each as "
-    "stated, never estimated. If you checked and a thing does not exist, give it as not_found "
+    "stated, never estimated; when only the heading of a figure's table states its unit, give "
+    "the number as it stands there and the heading's exact words as that figure's unit_quote "
+    "(for example \"INR in Lakhs\"). issue_size and share take no unit_quote. If you checked and a thing does not exist, give it as not_found "
     "with the source_url of the page you checked.")
 
 
@@ -195,7 +197,8 @@ _ISSUE_KEYS = ("status", "source_url", "fetched_at", "issue_date", "issue_size",
 _SOURCE_KEYS = ("status", "source_url", "fetched_at")
 _EARLIER_KEYS = _SOURCE_KEYS + ("issues",)
 _FIGURE_NAMES = ("capex", "debt", "operating_cash_flow")
-_FIGURE_FIELD_KEYS = ("status", "value", "source_url", "fetched_at", "quote", "period_end")
+_FIGURE_FIELD_KEYS = ("status", "value", "source_url", "fetched_at", "quote", "period_end",
+                      "unit_quote")
 MAX_OBJECTS = 30
 MAX_ISSUES = 30
 MAX_FIGURES = 40
@@ -243,17 +246,24 @@ def _source(raw, where, status, run_day):
     return raw.get("source_url"), raw.get("fetched_at")
 
 
-def _money(value, quote, source, where, percent_ok, run_day):
+def _money(value, quote, source, where, percent_ok, run_day, full_rupees=False):
     """Check a money figure (or a percentage when percent_ok) stated in its quote: one plain
-    figure with a unit, in the words of the source."""
+    figure with a unit, in the words of the source, or when full_rupees an amount stated in
+    rupees (figures.rupees_in_crore). Return it in crore, or None for a percentage."""
     field = {"status": "agent_found", "value": value, "quote": quote,
              "source_url": source[0], "fetched_at": source[1]}
     figures.check_figure("money", field, where, run_day, needs_unit=True)
-    if not ((percent_ok and figures.is_percentage(value))
-            or figures.amount_in_crore(value) is not None):
+    amount = figures.amount_in_crore(value)
+    if amount is None and full_rupees:
+        amount = figures.rupees_in_crore(value, quote)
+    if not ((percent_ok and figures.is_percentage(value)) or amount is not None):
+        hint = (" An amount in full rupees (INR 65,00,00,000) is read only when it is one crore "
+                "or more and the quote names no unit (lakh, crore, '000): quote just the words "
+                "that state the amount.") if full_rupees else ""
         _error("{}: the value {!r} must be {}a money figure with a unit such as Cr, lakh, "
-               "million or billion, as the source states it.".format(
-                   where, value, "a percentage or " if percent_ok else ""))
+               "million or billion, as the source states it.{}".format(
+                   where, value, "a percentage or " if percent_ok else "", hint))
+    return amount
 
 
 def _check_object(raw, where, source, run_day):
@@ -298,25 +308,32 @@ def _check_issue(raw, where, run_day, earlier_issue=False):
             _error("{}: a not_found part has only a status and the source you read, got "
                    "{}.".format(where, ", ".join(extra)))
         return result
-    result["issue_date"] = _date(raw, "issue_date", where, run_day)
-    size = raw.get("issue_size")
-    if size is not None:
-        _keys(size, ("value", "quote"), where + ".issue_size")
-        _money(size.get("value"), size.get("quote"), source, where + ".issue_size",
-               percent_ok=False, run_day=run_day)
-        result["issue_size"] = {"value": size["value"], "quote": size["quote"]}
-        result["size_amount"] = figures.amount_in_crore(size["value"])
-        if result["size_amount"] <= 0:
-            _error("{}.issue_size: the value {!r} must be above zero.".format(
-                where, size["value"]))
+    problems = facts.Problems()
+    result["issue_date"] = problems.attempt(_date, raw, "issue_date", where, run_day)
+    if raw.get("issue_size") is not None:
+        problems.attempt(_check_size, raw["issue_size"], result, source, where + ".issue_size",
+                         run_day)
     objects = raw.get("objects")
     if not (isinstance(objects, list) and 1 <= len(objects) <= MAX_OBJECTS):
-        _error("{}.objects must be a list of 1 to {} objects of the issue, each {{quote, "
-               "share}}.".format(where, MAX_OBJECTS))
-    result["objects"] = [_check_object(item, "{}.objects[{}]".format(where, at), source,
-                                       run_day)
-                         for at, item in enumerate(objects)]
+        problems.found.append("{}.objects must be a list of 1 to {} objects of the issue, each "
+                              "{{quote, share}}.".format(where, MAX_OBJECTS))
+    else:
+        result["objects"] = problems.attempt(
+            facts.each, enumerate(objects), lambda item: _check_object(
+                item[1], "{}.objects[{}]".format(where, item[0]), source, run_day))
+    problems.finish()
     return result
+
+
+def _check_size(size, result, source, where, run_day):
+    """Check an issue's issue_size and put it, and its amount in crore, into result."""
+    _keys(size, ("value", "quote"), where)
+    amount = _money(size.get("value"), size.get("quote"), source, where, percent_ok=False,
+                    run_day=run_day, full_rupees=True)
+    if amount <= 0:
+        _error("{}: the value {!r} must be above zero.".format(where, size["value"]))
+    result["issue_size"] = {"value": size["value"], "quote": size["quote"]}
+    result["size_amount"] = amount
 
 
 def _check_earlier(raw, where, run_day):
@@ -343,20 +360,24 @@ def _check_earlier(raw, where, run_day):
     if not (isinstance(issues, list) and 1 <= len(issues) <= MAX_ISSUES):
         _error("{}.issues must be a list of 1 to {} earlier issues (give not_found with the "
                "page you checked if there are none).".format(where, MAX_ISSUES))
-    result["issues"] = [_check_issue(item, "{}.issues[{}]".format(where, at), run_day, True)
-                        for at, item in enumerate(issues)]
+    result["issues"] = facts.each(enumerate(issues), lambda item: _check_issue(
+        item[1], "{}.issues[{}]".format(where, item[0]), run_day, True))
     return result
 
 
 def _check_figures(raw, where, run_day):
     _keys(raw, _FIGURE_NAMES, where)
     result = {}
-    for name, items in raw.items():
+
+    def check_name(one):
+        name, items = one
         here = "{}.{}".format(where, name)
         if not (isinstance(items, list) and len(items) <= MAX_FIGURES):
             _error("{} must be a list of at most {} figures.".format(here, MAX_FIGURES))
         found = []
-        for at, item in enumerate(items):
+
+        def check_item(at_item):
+            at, item = at_item
             spot = "{}[{}]".format(here, at)
             _keys(item, _FIGURE_FIELD_KEYS, spot)
             if item.get("status") != "agent_found":
@@ -366,15 +387,23 @@ def _check_figures(raw, where, run_day):
             if any(old["period_end"] == day for old in found):
                 _error("{}: there is already a figure for period_end {}. Give one figure for "
                        "each period_end.".format(spot, day))
-            field = {key: value for key, value in item.items() if key != "period_end"}
-            figures.check_figure(name, field, spot, run_day, needs_unit=True)
-            if figures.amount_in_crore(item["value"]) is None:
+            field = {key: value for key, value in item.items()
+                     if key not in ("period_end", "unit_quote")}
+            figures.check_figure(name, field, spot, run_day, needs_unit=True,
+                                 heading=item.get("unit_quote", figures.NO_HEADING))
+            amount = figures.amount_in_crore(item["value"], item.get("unit_quote"))
+            if amount is None:
                 _error("{}: the value {!r} must be a money figure with a unit such as Cr, lakh, "
                        "million or billion, as the source states it.".format(spot, item["value"]))
-            found.append({"value": item["value"], "amount": figures.amount_in_crore(
-                item["value"]), "period_end": day, "source_url": item["source_url"],
-                "fetched_at": item["fetched_at"], "quote": item["quote"]})
+            found.append({"value": item["value"], "amount": amount, "period_end": day,
+                          "unit_quote": item.get("unit_quote"),
+                          "source_url": item["source_url"], "fetched_at": item["fetched_at"],
+                          "quote": item["quote"]})
+
+        facts.each(enumerate(items), check_item)
         result[name] = sorted(found, key=lambda one: one["period_end"])
+
+    facts.each(raw.items(), check_name)
     return result
 
 
@@ -388,15 +417,18 @@ def check_issue_purpose(given, today):
     _keys(raw, _TOP_KEYS, where)
     this = raw.get("this_issue")
     earlier = raw.get("earlier_issues")
-    return {
-        "this_issue": (_check_issue(this, where + ".this_issue", today) if this is not None
-                       else _check_issue({"status": "not_checked"}, where + ".this_issue",
-                                         today)),
-        "earlier_issues": (_check_earlier(earlier, where + ".earlier_issues", today)
-                           if earlier is not None else _check_earlier(
-                               {"status": "not_checked"}, where + ".earlier_issues", today)),
-        "figures": _check_figures(raw.get("figures", {}), where + ".figures", today),
+    unread = {"status": "not_checked"}
+    problems = facts.Problems()
+    parsed = {
+        "this_issue": problems.attempt(_check_issue, unread if this is None else this,
+                                       where + ".this_issue", today),
+        "earlier_issues": problems.attempt(_check_earlier, unread if earlier is None else earlier,
+                                           where + ".earlier_issues", today),
+        "figures": problems.attempt(_check_figures, raw.get("figures", {}), where + ".figures",
+                                    today),
     }
+    problems.finish()
+    return parsed
 
 
 def _evidence(source_url, fetched_at, quote=None, **more):
@@ -480,7 +512,13 @@ def _at(items, period_end):
 
 def _figure_evidence(figure):
     return _evidence(figure["source_url"], figure["fetched_at"], figure["quote"],
-                     value=figure["value"], period_end=figure["period_end"])
+                     value=figure["value"], unit_quote=figure["unit_quote"],
+                     period_end=figure["period_end"])
+
+
+def _shown(figure):
+    """A figure as a sentence names it (figures.as_shown)."""
+    return figures.as_shown(figure["value"], figure["unit_quote"])
 
 
 def _growth_not_seen(parsed, kind, rules):
@@ -524,8 +562,8 @@ def _growth_not_seen(parsed, kind, rules):
                                                   debt_after)]
     evidence.append(_evidence(this["source_url"], this["fetched_at"], quote, issue_date=day))
     stated = ("Capex was {} for the period ending {} and {} for the period ending {}; debt "
-              "was {} and {}.".format(capex_before["value"], first, capex_after["value"], last,
-                                      debt_before["value"], debt_after["value"]))
+              "was {} and {}.".format(_shown(capex_before), first, _shown(capex_after), last,
+                                      _shown(debt_before), _shown(debt_after)))
     head = ("{} dated {} states growth or capital expenditure as an object of "
             "an issue of {}. ".format(_document(this["source_url"]), day, size["value"]))
     rose = capex_after["amount"] > capex_before["amount"] * (1 + rules["capex_rise"])
@@ -534,8 +572,8 @@ def _growth_not_seen(parsed, kind, rules):
     if rose:
         return _check(name, "not_flagged", head + stated + " Capex rose from {} to {} after "
                       "the issue, as a growth or capex purpose would show; this check does not "
-                      "trace where the money went.".format(capex_before["value"],
-                                                           capex_after["value"]), evidence)
+                      "trace where the money went.".format(_shown(capex_before),
+                                                           _shown(capex_after)), evidence)
     if other_debt_fell:
         return _check(name, "flagged", head + stated + " The stated purpose and the capex and "
                       "debt figures do not match: capex did not rise while other debt fell.",
@@ -687,7 +725,7 @@ def _negative_cash_flow(parsed, kind, rules):
     fact = ("{} issues were made between {} and {}. Cash flow from operations for the periods "
             "ending {} was {}".format(
                 len(recent), first, last, ", ".join(one["period_end"] for one in flows),
-                ", ".join(one["value"] for one in flows)))
+                ", ".join(_shown(one) for one in flows)))
     evidence = [_figure_evidence(one) for one in flows]
     if all(one["amount"] < 0 for one in flows):
         return _check(name, "flagged", fact + ", negative in each.", evidence)
@@ -704,7 +742,8 @@ STATED_KEYS = {"state", "source_url", "fetched_at", "issue_date", "issue_size", 
                "classes"}
 EARLIER_SECTION_KEYS = {"state", "source_url", "fetched_at", "issues"}
 ISSUE_SECTION_KEYS = {"issue_date", "source_url", "fetched_at", "objects", "classes"}
-EVIDENCE_KEYS = {"source_url", "fetched_at", "quote", "value", "period_end", "issue_date"}
+EVIDENCE_KEYS = {"source_url", "fetched_at", "quote", "value", "unit_quote", "period_end",
+                 "issue_date"}
 PART_STATES = ("found", "not_found", "not_checked")
 
 
@@ -877,6 +916,11 @@ def validate(section):
                             if key not in ("source_url", "fetched_at"))):
                 fail(where + ".evidence", "links need a valid source_url and fetched_at, and "
                      "text that is not empty for any other part")
+            if "unit_quote" in link and not (
+                    figures.heading_ok(link["unit_quote"]) and "value" in link and "quote" in link
+                    and figures.heading_fits(link["value"], link["quote"])):
+                fail(where + ".evidence", "unit_quote must be the words of a table's heading "
+                     "that state the unit of a figure that has none of its own")
         if one["state"] == "flagged" and not one["evidence"]:
             fail(where, "flagged needs at least one evidence link")
         if one["state"] in ("cannot_verify", "not_applicable") and not is_text(one["reason"]):

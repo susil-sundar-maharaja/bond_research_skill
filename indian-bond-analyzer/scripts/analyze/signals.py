@@ -635,10 +635,11 @@ def check_trust_signals(given, run_day):
     raw = (given or {}).get("trust_signals", {})
     if not isinstance(raw, dict):
         raise facts.FactsError('The facts file "trust_signals" must be an object.')
+    problems = facts.Problems()
     for key in raw:
         if key not in ("unaccepted", "unaccepted_status"):
-            raise facts.FactsError("The facts file trust_signals has {!r}. Allowed: unaccepted, "
-                                   "unaccepted_status.".format(key))
+            problems.found.append("The facts file trust_signals has {!r}. Allowed: unaccepted, "
+                                  "unaccepted_status.".format(key))
     last_day = clock.last_day(run_day)
     all_hosts = tuple(host for key in UNACCEPTED_AGENCIES for host in agencies.domains(key))
 
@@ -651,7 +652,10 @@ def check_trust_signals(given, run_day):
     group = facts.Group("unaccepted", "unaccepted_status", UNACCEPTED_NAMES, all_hosts,
                         says="{where}: source_url must be a page of {hosts}, got {url!r}.",
                         order=("agency", "rating_date", "description"), row_hosts=row_hosts)
-    rows, marker = facts.check_rows("The facts file trust_signals", raw, group, run_day, value)
+    checked = problems.attempt(facts.check_rows, "The facts file trust_signals", raw, group,
+                               run_day, value)
+    problems.finish()
+    rows, marker = checked
     return sorted(rows, key=lambda r: (r["rating_date"]["value"], r["agency"]["value"],
                                        r["description"]["value"])), marker
 

@@ -156,6 +156,12 @@ def _check_metric(name, given, run_day):
         "unit_quote")
 
 
+def check_any_type(given, run_day):
+    """Check the figures when the Issuer type cannot be worked out, each against its own rules,
+    so their faults are told now too. Raise facts.FactsError."""
+    check_financials(given, tuple(LABELS), run_day)
+
+
 def check_financials(given, ids, run_day):
     """Check the facts file's "financials" for the figures ids, on the run day. Return (metrics, period_end, period_label) with
     metrics as {name: (field, own period_end, note, unit_quote)} (a figure the agent left out is
@@ -166,30 +172,36 @@ def check_financials(given, ids, run_day):
     raw = given["financials"]
     if not isinstance(raw, dict):
         raise facts.FactsError('The facts file "financials" must be an object.')
+    problems = facts.Problems()
     for name in raw:
         if name not in _KEYS:
-            raise facts.FactsError("The facts file financials has {!r}. Allowed: {}.".format(
+            problems.found.append("The facts file financials has {!r}. Allowed: {}.".format(
                 name, ", ".join(sorted(_KEYS))))
     given_metrics = raw.get("metrics", {})
     if not isinstance(given_metrics, dict):
         raise facts.FactsError("The facts file financials.metrics must be an object: figure "
                                "name to field.")
     metrics = {}
-    for name, field in given_metrics.items():
+
+    def check_one(one):
+        name, field = one
         if name not in ids:
             raise facts.FactsError("The facts file financials.metrics has {!r}, which is not a "
                                    "figure for this Issuer type. Allowed: {}.".format(
                                        name, ", ".join(ids)))
         metrics[name] = _check_metric(name, field, run_day)
+
+    problems.attempt(facts.each, given_metrics.items(), check_one)
     period_end = raw.get("period_end")
     if period_end is not None and not clock.is_date(period_end):
-        raise facts.FactsError("The facts file financials.period_end {!r} is not a date. Give "
-                               "the date the figures are for, YYYY-MM-DD (a figure for another "
-                               "date has its own period_end).".format(period_end))
+        problems.found.append("The facts file financials.period_end {!r} is not a date. Give "
+                              "the date the figures are for, YYYY-MM-DD (a figure for another "
+                              "date has its own period_end).".format(period_end))
     label = raw.get("period_label")
     if label is not None and not period_label_ok(label):
-        raise facts.FactsError("The facts file financials.period_label must be a financial year "
-                               "such as FY26, FY2025-26 or H1 FY26 (years 2015 to 2040).")
+        problems.found.append("The facts file financials.period_label must be a financial year "
+                              "such as FY26, FY2025-26 or H1 FY26 (years 2015 to 2040).")
+    problems.finish()
     return metrics, period_end, label
 
 

@@ -8,10 +8,10 @@ import datetime
 import io
 import json
 import os
-import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(TESTS, os.pardir, "scripts")))
@@ -236,9 +236,12 @@ class RunTest(unittest.TestCase):
         self.assertIn('NSDL India Bond Info ("INE081A08314 on indiabondinfo.nsdl.com")', out)
 
     def test_the_command_line_requires_the_searches(self):
+        # The command line goes through run.start, which must never turn the rule off.
         with open(run.__file__) as f:
-            text = f.read()
-        self.assertRegex(text, re.escape("main(sys.argv[1:], require_searches=True)"))
+            self.assertIn("sys.exit(start(sys.argv[1:]))", f.read())
+        with mock.patch.object(run, "main", return_value=0) as main:
+            run.start(["INE081A08314"])
+        self.assertIs(main.call_args.kwargs["require_searches"], True)
 
 
 if __name__ == "__main__":

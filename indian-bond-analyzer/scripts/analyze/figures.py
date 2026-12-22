@@ -5,8 +5,11 @@ check_figure(name, field, where, run_day, needs_unit, needs_percent, heading) ch
 agent_found or not_found figure: on an accepted site (facts.DOCUMENTS), one plain value with no
 estimate word, with a unit or a percentage when asked, and stated in its quote with the same sign
 and unit. A results table often states the unit only in its heading ("INR in Lakhs"): the heading's
-words are then given apart (heading_ok), and the number is never converted.
-amount_in_crore(value) reads a money figure as a number of crore; is_percentage(value) says
+words are then given apart (heading_ok), and the number is never converted; as_shown writes the
+number with those words beside it. heading is left out where a section takes no unit_quote, so
+no message offers it there.
+amount_in_crore(value, heading) reads a money figure as a number of crore, rupees_in_crore(value,
+quote) one stated in full rupees; is_percentage(value) says
 whether a value is one figure in per cent. Financials (analyze/financials.py) and the issue
 purpose check (analyze/purpose.py) both use it; a figure is never estimated (rules.md rule 3).
 """
@@ -179,8 +182,8 @@ MAX_HEADING = 100
 # The heading of a table that states its money unit: only these words, so no free text and no
 # other currency can stand next to a figure, and exactly one unit.
 _HEADING_WORDS = frozenset(
-    "all amount amounts are as consolidated data earnings eps except figure figures for in inr "
-    "indian is of otherwise per ratios rs rupee rupees share standalone stated the unless value values".split())
+    "all amount amounts amt are as basis consolidated data earnings eps except figure figures for "
+    "in inr indian is of otherwise per ratios rs rupee rupees share standalone stated the unless value values".split())
 _HEADING_SHAPE = re.compile(r"[A-Za-z\u20b9 .,:()/-]+")
 
 
@@ -208,16 +211,74 @@ def heading_fits(value, quote):
 
 
 _CRORE_PER = {"crore": 1, "lakh": 0.01, "million": 0.1, "billion": 100, "thousand": 0.0001}
+# The smallest number read as full rupees, one crore: a smaller one next to Rs may be a table's
+# figure, counted in the unit of its heading (and a Bond's issue is not below one crore rupees).
+MIN_FULL_RUPEES = 10000000
+# An amount spelled out after the number ("(Rupees Sixty Five Crore only)") names no unit for it.
+# Words before the number are not read so: "(Figures in Rs one lakh)" states the unit.
+_NUMBER_WORD = (r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen"
+                r"|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty"
+                r"|fifty|sixty|seventy|eighty|ninety)")
+_IN_WORDS = re.compile(
+    r"([0-9](?:\s*/-)?\s*\(?\s*)(?:indian\s+)?(?:{c}|rupees?)\s*{n}(?:(?:\s*[,-]\s*|\s+)(?:{n}|hundred|thousand|lakhs?|lacs?"
+    r"|crores?|and))*(?![a-z])".format(c=_CURRENCY, n=_NUMBER_WORD), re.I)
+# Any other word that counts in a unit, wherever it stands: "(Rs in lakhs)", "Rs '000".
+_ANY_UNIT = re.compile(
+    r"(?<![a-z])(?:{}|hundreds)(?![a-z])|['\u2019]0{{2,}}|(?<![0-9,.])000s?(?![0-9,.])".format(
+        "|".join(_MONEY_UNITS.values())), re.I)
+_RUPEE_BEFORE = re.compile(r"(?<![a-z]){}\s?$".format(_CURRENCY), re.I)
 
 
-def amount_in_crore(value):
+def _heading_unit(heading):
+    """The unit family a table's heading names (heading_ok has checked there is exactly one)."""
+    return next(name for word in re.findall(r"[a-z]+", heading.lower())
+                for name, words in _MONEY_UNITS.items() if re.fullmatch(words, word))
+
+
+def as_shown(value, heading):
+    """A figure as its source states it, with its table's heading when only that states the
+    unit."""
+    if heading is None:
+        return str(value)
+    return '{} (unit, from the heading of its table: "{}")'.format(value, heading)
+
+
+def rupees_in_crore(value, quote):
+    """A money figure stated in full rupees ("INR 65,00,00,000") as a number of crore, else None.
+    The value has Rs, INR or the rupee sign and no unit; the quote puts one of them right before
+    the same number and names no unit anywhere (the amount spelled out in words apart); the
+    number is at least MIN_FULL_RUPEES."""
+    found = _figures(str(value))
+    if len(found) != 1 or found[0][1] or found[0][2] is not None:
+        return None
+    number = found[0][0]
+    if float(number) < MIN_FULL_RUPEES or not re.search(
+            r"(?<![a-z]){}".format(_CURRENCY), str(value), re.I):
+        return None
+    plain = "".join(" " if c.isspace() else c for c in quote)
+    if _ANY_UNIT.search(_IN_WORDS.sub(r"\1 ", plain)):
+        return None
+    plain = plain.replace(",", "")
+    stated = [(bool(_RUPEE_BEFORE.search(plain[:m.start(1)])), _unit_of(plain[m.end(1):]))
+              for m in _FIGURE.finditer(plain) if m.group(1) == number]
+    if any(unit for _, unit in stated) or not any(rupees for rupees, _ in stated):
+        return None
+    return float(number) / 1e7
+
+
+def amount_in_crore(value, heading=None):
     """A money figure as a number of crore, for comparing figures only (never shown): lakh, million,
     billion and thousand are converted, a minus sign or brackets make it negative. None when the
-    value is not one figure with a scale unit (a bare number, a percentage, a ratio)."""
+    value is not one figure with a scale unit (a bare number, a percentage, a ratio). heading is
+    the words of its table's heading, which give the unit of a value that has none."""
     found = _figures(str(value))
-    if len(found) != 1 or found[0][2] not in _CRORE_PER:
+    if len(found) != 1:
         return None
     number, negative, unit = found[0]
+    if unit is None and heading is not None:
+        unit = _heading_unit(heading)
+    if unit not in _CRORE_PER:
+        return None
     crore = float(number) * _CRORE_PER[unit]
     return -crore if negative else crore
 
@@ -246,16 +307,19 @@ def _check_heading(field, where, needs_unit, heading):
                 where, field["value"]))
 
 
-NO_HEADING = object()  # check_figure: no table heading was given
+NO_HEADING = object()  # check_figure: the section takes unit_quote, and none was given
+NOT_TAKEN = object()   # check_figure: the section takes no unit_quote, so none is offered
 
 
 def check_figure(name, field, where, run_day, needs_unit=False, needs_percent=False,
-                 heading=NO_HEADING):
+                 heading=NOT_TAKEN):
     """Check one agent_found or not_found figure the agent gave (a field: value, source_url,
     fetched_at, status, quote). Raise FactsError naming where the fault is. The figure must be on
     an accepted site (facts.DOCUMENTS), fetched no later than the run day, one plain value as the source states it, with a unit when
     needs_unit, a percentage when needs_percent, and stated in its quote. heading is the words of the
-    table's heading that state the unit, for a money figure (needs_unit) whose number has none."""
+    table's heading that state the unit, for a money figure (needs_unit) whose number has none;
+    NO_HEADING when the section takes such words and none were given, NOT_TAKEN when it does
+    not."""
     rule = facts.site(where, facts.DOCUMENTS)
     facts.check_field(name, field, where, {"agent_found": rule, "not_found": rule}, run_day,
                       value=_figure(where))
@@ -266,14 +330,15 @@ def check_figure(name, field, where, run_day, needs_unit=False, needs_percent=Fa
                                                           str(field["value"]).strip()):
         raise facts.FactsError("{}: the value {!r} is a year, not a figure. Give the figure with "
                                "its unit, or leave it out.".format(where, field["value"]))
-    if heading is not NO_HEADING:
+    if heading is not NO_HEADING and heading is not NOT_TAKEN:
         _check_heading(field, where, needs_unit, heading)
     elif field["status"] == "agent_found" and needs_unit and not _has_unit(field["value"]):
+        offer = ("" if heading is NOT_TAKEN else
+                 " When only the heading of its table states the unit, give the heading's exact "
+                 "words as unit_quote (for example \"INR in Lakhs\").")
         raise facts.FactsError(
             "{}: a unit or Rs is needed with the value {!r} (for example Rs. 1,234 Cr). Give the "
-            "figure with the unit the source states. When only the heading of its table states "
-            "the unit, give the heading's exact words as unit_quote (for example \"INR in "
-            "Lakhs\").".format(where, field["value"]))
+            "figure with the unit the source states.{}".format(where, field["value"], offer))
     if field["status"] == "agent_found" and needs_percent and not is_percentage(
             field["value"]):
         raise facts.FactsError(

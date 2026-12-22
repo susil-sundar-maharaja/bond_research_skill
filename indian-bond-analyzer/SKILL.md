@@ -14,19 +14,35 @@ Turn one ISIN into one report on how safe an Indian Bond looks, for a Reader who
 - Never guess. Every number and claim has a source address and a fetch date. A value you did not read is `not_checked`; a page you read that holds nothing is `not_found`. Never estimate, round or fill a gap.
 - State only values you read yourself, with the exact words. Never edit a number in the report; the report is made by script, never by hand.
 - A quote is one unbroken piece of the page, copied character for character: never shorten a quote with "..." and never retype a figure in it.
-- Never write your own scraper or download pages with `curl`, `wget` or a script: read them with your web search, page reader or browser. Never send a made-up browser User-Agent, never call a site's hidden API and never read a site's JavaScript to find one. Only the skill's own scripts fetch pages by code.
+- Never write your own scraper or download pages with `curl`, `wget` or a script: read them with your web search, page reader or browser. Saving a document with the browser is allowed ("Saved documents"). Never send a made-up browser User-Agent, never call a site's hidden API and never read a site's JavaScript to find one. Only the skill's own scripts fetch pages by code.
 - Try each page at most twice, then mark the fact `not_checked`, record the search as `unavailable` and go on. There is no time limit: finish every website and every topic, however long it takes, and never write a record in place of a look. Search every topic once before you go deep into one, and never stop while a topic has no search: the script makes no report from such a facts file.
 - Read public pages only, as a person would. Never bypass a CAPTCHA, login, block or certificate warning (ADR 0001). If a page asks for one, stop there and mark it `not_checked`.
 - News comes only from a Credible outlet, an exchange, SEBI, RBI or a rating agency. No blogs, forums, social media or rumours.
 - Use these terms as they are: Reader, Bond, Issuer, Issuer type, Rating, Rating history, Notch gap, Date gap, Default history, Payment-status disclosure, Trust signal, Risk band, Risk score, Agent-found, Data coverage, Name mismatch, Stated purpose, Purpose check, Cannot verify, Credible outlet, Not found, Not checked, Exchange-shown Rating, Search record.
 
-## Step 0: preflight (always first)
+## Step 0: setup and preflight (always first)
 
-`run.py` runs the preflight itself: Python 3.12 or newer and the packages in `requirements.txt`. If it fails it exits 3, writes no bundle and no report, and prints what is missing.
+The skill needs three things: Python 3.12 or newer, the packages in `requirements.txt`, and a browser you can use. Check all three before the first pass and before any search.
 
-- On exit 3, stop. Show the Reader the message. Work out their operating system and give the exact install command using the Python path in the message (not plain `python` or `python3`, which may be another Python). Run it only with the Reader's OK, then run `run.py` again.
-- If the system Python blocks `pip` (an externally-managed environment) or `pip` is missing, make a virtual environment, install there, and run `run.py` with that Python.
-- Produce no report until it passes. Never write a report by hand, and never give a partial one.
+1. **Look at your own tools for a browser:** one that can open a page, type, click and take a screenshot. A web search tool is not a browser, and neither is a tool that only returns the text of a page. A script cannot see your tools, so be honest here. Do not search for anything yet.
+2. **Run the setup check** (plain `python3`; `py` on Windows; do not look for other environments):
+   `python3 <skill folder>/scripts/setup_skill.py --agent <antigravity, codex, claude-code or other> --browser <yes or no>`
+   It changes nothing. It prints `Ready.` or one list of what is missing and what it would do.
+3. **When it prints a list, ask once.** Show the Reader the whole list in plain English and ask for one OK. If it names something the script cannot install (Python, Node.js, Google Chrome), add to the same question how you would install it on their system (`references/browser-setup.md`). Do nothing before the OK, and nothing that was not on the list. If what is missing is a browser that must be turned on in the app's settings, or your agent cannot be set up at all, there is nothing to ask: tell the Reader what to turn on and stop.
+4. **On the OK,** install those first, then run the same command with `--go` added (after installing Python, start it with the full path of the new Python). It does the steps on the list and leaves everything else as it is.
+
+| Setup exit code | Meaning | What you do |
+|---|---|---|
+| 0 | Ready | Go on, and ask nothing |
+| 1 | A step failed | Stop: say in plain words what is missing. No report |
+| 2 | The command was wrong | Correct it and run it again |
+| 3 | Something is missing, nothing was changed | Ask once (point 3) |
+| 4 | Set up, but this chat has no browser tools | Stop: ask the Reader to open a new chat, and give the exact line to type there: `Use the indian-bond-analyzer skill: how safe does <ISIN> look?` If the browser is missing there too, they restart the app once. If it is still missing after that, say that the browser could not start. No report |
+
+- If the Reader says no, or the setup fails: stop, say what is missing, and write no report. Never offer to go on without a browser, from pasted text, or from an old facts file.
+- A browser that works but cannot open one website is not a setup failure: record that website as `unavailable` and go on.
+- `run.py` checks Python and the packages again on every run and finds the skill's own environment (`.venvs/indian-bond-analyzer` in the Reader's home folder) by itself. On exit 3, go back to point 2.
+- Produce no report until the preflight passes. Never write a report by hand, and never give a partial one.
 
 ## Workflow
 
@@ -38,7 +54,7 @@ Run it from the Reader's project root: the folder the agent was opened in (the c
 2. Find the facts, section by section (below). Read each public page once, find the exact words, and write them in the facts file with their address and the day you read them. Format and examples: `references/facts-file.md`. Where to look: `references/sources.md`.
 3. Write `reports/facts.json` and run:
    `python3 <skill folder>/scripts/run.py <ISIN> [--issuer NAME] --found reports/facts.json --out reports/bundle.json --report-dir reports`
-4. Read the exit code (table below). On exit 1, the message says which part of the facts file is wrong: fix that part and run again. The "Notes for the agent" it prints say what is still missing; look for those. If it says "Not finished", no report was made: search each topic and try each website it names, then add the facts or the search record. The warnings "No search is recorded" and "These websites were not tried" must not be in a report you give the Reader.
+4. Read the exit code (table below). On exit 1, the message lists every part of the facts file that is wrong, numbered, with any topic or website still missing: fix all of them, then run again. The "Notes for the agent" it prints say what is still missing; look for those. If it says "Not finished", no report was made: search each topic and try each website it names, then add the facts or the search record. The warnings "No search is recorded" and "These websites were not tried" must not be in a report you give the Reader.
 5. When it exits 0, tell the Reader the report path and give the short summary it printed (not the notes). Mention each warning (Name mismatch, old data) in plain words. Then answer follow-up questions (below).
 
 You may run `run.py` again with more facts; each run replaces the bundle and the report for that ISIN and day.
@@ -50,7 +66,7 @@ You may run `run.py` again with more facts; each run replaces the bundle and the
 | 0 | Bundle and report written | The report path and the summary |
 | 1 | The facts file, `--out`, `--report-dir`, or the report could not be used or saved | Fix the part the message names, or explain what could not be written; no report exists |
 | 2 | Usage error | Fix the command |
-| 3 | Preflight failed | The install message; no report |
+| 3 | Preflight failed | Go back to Step 0; no report |
 | 4 | The ISIN is invalid or not supported (equity, for example) | Say it is not a Bond ISIN the skill handles |
 | 5 | No Bond found for the ISIN | Say no Bond was found; ask the Reader to check the ISIN |
 
@@ -71,14 +87,26 @@ Do this first, yourself, before any other search and without being asked. Work d
 | Acuite, Infomerics, CRISIL, ICRA, CARE, India Ratings | A web search held to each agency's site: `site:acuite.in <Issuer name>`, `site:infomerics.com ...`, `site:crisilratings.com ...`, `site:icra.in ...`, `site:careratings.com ...`, `site:indiaratings.co.in ...`. Open what it finds. |
 | Moneycontrol, Business Standard, Economic Times | A web search held to each: `site:moneycontrol.com <Issuer name>`, `site:business-standard.com ...`, `site:economictimes.indiatimes.com ...` |
 
-1. **Two ways.** `site:` is a web search held to one website (if your tool takes a list of allowed websites, use that and record the same words). ` on ` is the website's own search in your browser. When a web search finds nothing or one way fails, record that, then use the other way: some search tools ignore `site:` and answer from other websites, or refuse Moneycontrol and Economic Times. The search box may be behind a magnifier icon. If a website's own search is broken or needs a sign-in, record `unavailable` with its error: never guess a search address. Only a page you read, or the website's own search finding nothing, closes a website in one step (NSDL has only its own search; if you have no browser, use any tool that opens a page).
+1. **Two ways.** `site:` is a web search held to one website (if your tool takes a list of allowed websites, use that and record the same words). ` on ` is the website's own search in your browser. When a web search finds nothing or one way fails, record that, then use the other way: some search tools ignore `site:` and answer from other websites, or refuse Moneycontrol and Economic Times. The search box may be behind a magnifier icon. If a website's own search is broken or needs a sign-in, record `unavailable` with its error: never guess a search address. Only a page you read, or the website's own search finding nothing, closes a website in one step (NSDL has only its own search).
 2. **Proof.** Every record needs `saw`: the exact words that came back. Copy the first result's title, the website's own "no results" line, or the error message. For a page you read, copy words that hold the Issuer's name or the ISIN. One record is for one website, with its own words: if two websites show the same line, add the search words or the page title shown beside it. Never write `saw` from memory and never record a look you did not take. The report shows the Reader these words.
 3. **Open what you find.** `read` means you opened a page about this Bond or Issuer. `nothing_found` means the website answered and has nothing ("No Records", "No record found", or only other companies), also when you opened its page to see that. If a website's own search gives nothing, check that the search works with an ISIN or name you know it holds.
-4. **Reading.** If the text reader shortens or rewrites a page, take the exact words from the browser. If your page tool saves a PDF, you may read that saved copy with a PDF text tool. Quote the cells of a table row in the order shown, with single spaces (NSDL shows `AAA` and `Stable` in two cells: the rating is `AAA Stable`). NSE now opens at `nseindia.in`: cite the address you opened. Its home page sometimes fails: the filings are at `https://www.nseindia.com/companies-listing/corporate-filings-announcements` (choose Debt).
+4. **Reading.** If the text reader shortens or rewrites a page, take the exact words from the browser. For a PDF or a zip, see "Saved documents" below. Quote the cells of a table row in the order shown, with single spaces (NSDL shows `AAA` and `Stable` in two cells: the rating is `AAA Stable`). NSE now opens at `nseindia.in`: cite the address you opened. Its home page sometimes fails: the filings are at `https://www.nseindia.com/companies-listing/corporate-filings-announcements` (choose Debt).
 5. **News you read.** When a news website has pages about the Issuer from the last 12 months, give their headlines under `news`; a visit alone is not the News.
 6. **The newest page.** For each agency that rates the Issuer, open its page for the company, not only the first search result, and use the latest press release: its figures and its Rating watch may have changed. A release about the Issuer's bank loans still gives newer Financials, though its Rating is not this Bond's. When NSDL or an exchange shows a Rating change newer than the release you read, look for that newer release and use it. If you cannot find it, tell the Reader its date in your closing message.
 
 One general web search counts for no website, and a front page does not either. Use the whole Issuer name, or the ISIN. A website a fact is cited from needs no record (NSE and BSE do, unless the address holds the ISIN: a filing of the Issuer is not a lookup of the Bond). A Government bond needs only NSDL and the three news sites.
+
+### Saved documents
+
+Some filings, press releases and offer documents exist only as a PDF or a zip. If your browser shows one so that you can read it, read it there. Otherwise save it with the browser.
+
+- Save a document only for a topic that is still open, and only from the websites this skill uses. Never save the same document twice: look at the list first.
+- After each one, run `python3 <skill folder>/scripts/downloads.py <ISIN>`. It moves what the skill's own browser saved into `reports/downloads/<ISIN>/` of the project and lists every document there. If your browser saved it somewhere else, add the full path of that file at the end of the command; give only a PDF or zip that this run saved, never another file of the Reader: what is moved is deleted after the report. Check that each document names this Issuer or ISIN before you use it. Leave nothing in the Reader's Downloads folder.
+- The browser that Step 0 sets up saves a PDF as soon as its address is opened, and its tool may then say `net::ERR_ABORTED`. That is not a failed page: run the command above and look at the list.
+- Never ask the Reader about each file: the setup question says that public documents are saved there. If no setup was needed, say it once in a line.
+- Read a PDF with a PDF text tool, or with the `pypdf` package through the Python that the setup check names. A scanned page has no text: read it as an image. Unpack a zip in the same folder.
+- `source_url` is always the web address of the document, never the path of the saved file.
+- When `run.py` has made the report from your facts file, it deletes that folder itself. If no report was made, the documents stay for the next try. Never delete or move any other file.
 
 ### Bond facts (`fields`)
 
@@ -141,7 +169,7 @@ Give each as the source states it, with unit and period. A figure for another da
 
 ### Issue purpose (Stated purpose)
 
-Find the offer document (prospectus, Key Information Document or placement memorandum) on BSE or NSE. Read the objects of the issue. Give each object as an exact quote with its share if the document states one. Quote only items that say what the money is for, never restriction clauses ("shall not be used for ..."). Also give the Issuer's earlier issues with their dates and objects, and capex, total debt and operating cash flow for the periods before and after the issue (each as stated, never estimated). If you cannot read the offer document, use the "Object of the issue" in NSDL's Instrument details, with its allotment date as `issue_date` and no `issue_size` or `share`; the report names it as NSDL's record. A blank there is `not_checked`, never `not_found`. If the document states no objects, give `this_issue` as `not_found` with its address; the report then says the Stated purpose is missing.
+Find the offer document (prospectus, Key Information Document or placement memorandum) on BSE or NSE. Read the objects of the issue. Give each object as an exact quote with its share if the document states one. Quote only items that say what the money is for, never restriction clauses ("shall not be used for ..."). Also give the Issuer's earlier issues with their dates and objects, and capex, total debt and operating cash flow for the periods before and after the issue (each as stated, never estimated). Each needs its unit; when only the heading of its table states it, give the number as it stands there and the heading's words as that figure's `unit_quote`, and never convert it. An issue size or a share takes no `unit_quote`; an issue size the document states in full rupees ("INR 65,00,00,000") is given as written. If you cannot read the offer document, use the "Object of the issue" in NSDL's Instrument details, with its allotment date as `issue_date` and no `issue_size` or `share`; the report names it as NSDL's record. A blank there is `not_checked`, never `not_found`. If the document states no objects, give `this_issue` as `not_found` with its address; the report then says the Stated purpose is missing.
 
 ### News
 
@@ -167,6 +195,7 @@ If the Reader asks for another language, translate the prose of the report and t
 
 - `references/facts-file.md`: the facts file, section by section, with examples.
 - `references/example-facts.json`: a complete example facts file (made-up values).
+- `references/browser-setup.md`: what the setup does in each agent, and what to do when it fails.
 - `references/sources.md`: where to look, and which pages the script or only you may read.
 - `references/report.md`: what each report section holds and how statuses are worded.
 - `references/risk-rubric.md`: how the Risk score, Risk band and Data coverage are worked out.

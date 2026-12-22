@@ -26,7 +26,49 @@ import clock
 
 
 class FactsError(Exception):
-    pass
+    """One or more faults in the facts file; problems holds each one's message."""
+
+    def __init__(self, *problems):
+        super().__init__(*problems)
+        self.problems = problems
+
+    def __str__(self):
+        if len(self.problems) == 1:
+            return str(self.problems[0])
+        return "\n".join(
+            ["{} problems in the facts file. Fix all of them, then run again.".format(
+                len(self.problems))]
+            + ["{}. {}".format(at, one) for at, one in enumerate(self.problems, 1)])
+
+
+class Problems:
+    """The faults found so far, so the agent hears of all of them at once. broken names what the
+    faults are in (a Bond fact or a section's first key): a check that needs it is left out, not
+    reported as a second problem. assumed holds what a faulty Bond fact said, only to judge
+    other facts by: nothing from it reaches a bundle or a report."""
+
+    def __init__(self):
+        self.found, self.broken, self.assumed = [], set(), {}
+
+    def attempt(self, check, *args):
+        """check(*args), or None when it raised FactsError (its problems are kept)."""
+        try:
+            return check(*args)
+        except FactsError as error:
+            self.found.extend(error.problems)
+
+    def finish(self):
+        """Raise every kept fault as one FactsError."""
+        if self.found:
+            raise FactsError(*self.found)
+
+
+def each(items, check):
+    """[check(item) for item in items], trying every item and raising all their faults."""
+    problems = Problems()
+    made = [problems.attempt(check, item) for item in items]
+    problems.finish()
+    return made
 
 
 _STATUSES = ("agent_found", "not_found", "not_checked")
@@ -286,7 +328,8 @@ def check_rows(where, raw, group, run_day, value):
     if not isinstance(rows, list):
         raise FactsError('{}.{} must be a list of rows (give "{}" instead of an empty '
                          'list).'.format(where, rows_key, marker_key))
-    for at, row in enumerate(rows):
+    def check_row(at_row):
+        at, row = at_row
         place = "{}.{}[{}]".format(where, rows_key, at)
         if not isinstance(row, dict):
             raise FactsError("{} must be an object: field name to field.".format(place))
@@ -306,8 +349,7 @@ def check_rows(where, raw, group, run_day, value):
                 rule = site(here, group.hosts, group.says, accepts=group.accepts)
             check_field(name, row[name], here, {"agent_found": rule}, run_day,
                         refuse=_only_agent_found(here), value=value(name, here))
-    marker = raw.get(marker_key)
-    if marker is not None:
+    def check_marker():
         here = "{}.{}".format(where, marker_key)
         if rows:
             raise FactsError("{} contradicts {}: you listed rows there, so something was "
@@ -315,4 +357,11 @@ def check_rows(where, raw, group, run_day, value):
         check_field(marker_key, marker, here,
                     {"not_found": site(here, group.hosts, group.says, accepts=group.accepts)},
                     run_day, refuse=_only_none_found(here))
+
+    problems = Problems()
+    problems.attempt(each, enumerate(rows), check_row)
+    marker = raw.get(marker_key)
+    if marker is not None:
+        problems.attempt(check_marker)
+    problems.finish()
     return rows, marker

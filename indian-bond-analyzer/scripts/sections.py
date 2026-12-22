@@ -16,7 +16,8 @@ import collections
 import types
 
 import bundle
-from analyze import (compare, defaults, exchange_ratings, financials, group, history,
+from fetch import Result
+from analyze import (compare, defaults, exchange_ratings, facts, financials, group, history,
                      issuer_filings, news, purpose, ratings, resolve, risk, searches, signals,
                      stated_warnings)
 
@@ -27,12 +28,23 @@ Section = collections.namedtuple("Section", "keys step validate reads parts",
                                  defaults=((), None))
 
 
+class _NoPages:
+    """A fetcher that reads nothing (Context.without_facts)."""
+
+    def get(self, source_name, url):
+        return Result("not_checked", None, url, None, "the facts file is refused")
+
+    def was_read(self, url):
+        return False
+
+
 class Context:
     """What a step reads. sections holds the data of the steps run so far, by bundle key."""
 
-    def __init__(self, found, fields, isin, run_day, fetcher):
+    def __init__(self, found, fields, isin, run_day, fetcher, problems=None):
         self.found, self.fields, self.isin = found, fields, isin
         self.run_day, self.fetcher = run_day, fetcher
+        self.problems = facts.Problems() if problems is None else problems
         self._made = {}
         self.sections = types.MappingProxyType(self._made)
 
@@ -42,6 +54,29 @@ class Context:
             raise ValueError("The step for {} gave {}".format(
                 ", ".join(section.keys), ", ".join(sorted(data))))
         self._made.update(data)
+
+    @property
+    def broken(self):
+        """What is faulty (facts.Problems.broken): Bond facts and sections' first keys."""
+        return self.problems.broken
+
+    @property
+    def fields_to_check(self):
+        """The fields to judge the facts file by (resolve.assumed_fields)."""
+        return resolve.assumed_fields(self.isin, self.fields, self.problems.assumed)
+
+    @property
+    def issuer_unknown(self):
+        """True when the Issuer's name is faulty and unreadable, so nothing that names the
+        Issuer can be judged."""
+        return "issuer_name" in self.broken and "issuer_name" not in self.problems.assumed
+
+    def without_facts(self):
+        """The same context as if the agent had given no facts, reading no page: what a section
+        is made from once its facts are refused, so the other sections can still be checked."""
+        empty = Context(None, self.fields, self.isin, self.run_day, _NoPages(), self.problems)
+        empty._made, empty.sections = self._made, self.sections
+        return empty
 
     def parts(self):
         """The parts (analyze/part.py) of the Bond facts and of every section made so far."""
@@ -80,7 +115,11 @@ def _trust_signals(context):
 
 
 def _financials(context):
-    section, notes, warnings = financials.collect(context.found, context.fields, context.run_day)
+    fields = context.fields_to_check
+    if ({"issuer_business", "issuer_ownership"} & context.broken
+            and financials.metric_ids((fields.get("issuer_type") or {}).get("value")) is None):
+        financials.check_any_type(context.found, context.run_day)
+    section, notes, warnings = financials.collect(context.found, fields, context.run_day)
     return {"financials": section}, notes, warnings
 
 
@@ -114,6 +153,23 @@ SECTIONS = (
 # bundle.json keeps the order of its parts as it was before the sections were listed: the
 # envelope's warnings and notes come right after this section's keys.
 _LINES_AFTER = "rating_comparison"
+
+
+def run(context):
+    """Make every section, in list order, into the context. Return (notes, warnings). A section
+    whose facts are refused keeps its faults in context.problems, is marked broken and is made
+    as if no facts were given, so every other section is still checked."""
+    notes, warnings = [], []
+    for section in SECTIONS:
+        try:
+            made, more_notes, more_warnings = section.step(context)
+        except facts.FactsError as error:
+            context.problems.found.extend(error.problems)
+            context.broken.add(section.keys[0])
+            made, more_notes, more_warnings = section.step(context.without_facts())
+        context.add(section, made)
+        notes, warnings = notes + more_notes, warnings + more_warnings
+    return notes, warnings
 
 
 def assemble(envelope, made):

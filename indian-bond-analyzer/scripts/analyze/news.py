@@ -379,7 +379,7 @@ def _check_item(raw, at, run_day, issuer, names):
     # dropped as not credible; a page that is not credible is dropped later, never refused.
     facts.check_source("news", where, "agent_found", raw["source_url"], raw["fetched_at"], {},
                        run_day, quote=raw["quote"], values=(outlet,))
-    if "signal" in raw:
+    if "signal" in raw and names is not None:  # None: the Issuer's name cannot be judged
         fault = signal_fault(raw["signal"], raw["quote"], issuer, names)
         if fault:
             raise FactsError("{}: {}. Give the item without a signal, or leave it out.".format(
@@ -396,7 +396,7 @@ def _check_item(raw, at, run_day, issuer, names):
     return item
 
 
-def _check_names(given, issuer, run_day):
+def _check_names(given, issuer, run_day, unknown=False):
     """The facts file's "news_names", checked: [{name, quote, source_url, fetched_at, status}]
     ([] when not given). Raise FactsError."""
     if NAMES_KEY not in given:
@@ -412,8 +412,10 @@ def _check_names(given, issuer, run_day):
             where, ", ".join(_NAME_KEYS)))
     if len(raw) > MAX_NAMES:
         raise FactsError("{}: give at most {} short names.".format(where, MAX_NAMES))
-    names, seen = [], set()
-    for at, one in enumerate(raw):
+    seen = set()
+
+    def check(at_one):
+        at, one = at_one
         place = "{}[{}]".format(where, at)
         if not (isinstance(one, dict) and set(one) == set(_NAME_KEYS)):
             raise FactsError("{} must be an object with exactly {}.".format(
@@ -429,15 +431,16 @@ def _check_names(given, issuer, run_day):
         facts.check_source(NAMES_KEY, place, "agent_found", one["source_url"], one["fetched_at"],
                            {"agent_found": (accepts, message)}, run_day, quote=one["quote"],
                            values=(one["name"],) if isinstance(one["name"], str) else ())
-        fault = name_fault(one["name"], one["quote"], issuer)
+        fault = None if unknown else name_fault(one["name"], one["quote"], issuer)
         if fault:
             raise FactsError("{}: {}.".format(place, fault))
         key = stated_warnings.plain_words(one["name"])
         if key in seen:
             raise FactsError("{} gives the short name {!r} twice.".format(place, one["name"]))
         seen.add(key)
-        names.append(dict(one, status="agent_found"))
-    return names
+        return dict(one, status="agent_found")
+
+    return facts.each(enumerate(raw), check)
 
 
 def _issuer(fields):
@@ -449,18 +452,35 @@ def _issuer(fields):
     return None
 
 
-def check_news(given, run_day, fields=None):
+def check_news(given, run_day, fields=None, issuer_unknown=False):
     """Check the facts file's "news" (and "news_names"). Return None when it is missing, else
     (status, checked, items, names): checked is {source_url, fetched_at} for not_found, else
     None; items are the checked items in the order given, each with _host and _order (None when
     the page is not credible); names are the checked short names of the Issuer. fields are the
-    Bond fields (the Issuer's name, for the signals)."""
+    Bond fields (the Issuer's name, for the signals). issuer_unknown: the name is faulty, so
+    what a headline or short name must say of it is not judged."""
     given = given or {}
     issuer = _issuer(fields)
-    names = _check_names(given, issuer, run_day)
-    if "news" not in given:
-        return None
-    raw = given["news"]
+    problems = facts.Problems()
+    names = problems.attempt(_check_names, given, issuer, run_day, issuer_unknown)
+    if issuer_unknown:
+        short = None
+    elif names is None:  # faulty: what they give still tells which headlines name the Issuer
+        rows = given[NAMES_KEY] if isinstance(given[NAMES_KEY], list) else []
+        short = [one["name"] for one in rows
+                 if isinstance(one, dict) and isinstance(one.get("name"), str)]
+    else:
+        short = [one["name"] for one in names]
+    checked = None
+    if "news" in given:
+        checked = problems.attempt(_check_given, given["news"], run_day, issuer, short)
+    problems.finish()
+    return None if checked is None else checked + (names,)
+
+
+def _check_given(raw, run_day, issuer, short):
+    """The facts file's "news", checked: (status, checked, items). short is the short names of
+    the Issuer, None when its name cannot be judged."""
     if not isinstance(raw, dict):
         raise FactsError('The facts file "news" must be an object: {}.'.format(
             ", ".join(_NEWS_KEYS)))
@@ -486,9 +506,8 @@ def check_news(given, run_day, fields=None):
         if len(items) > MAX_GIVEN:
             raise FactsError("{}: give at most {} items (the {} newest are shown).".format(
                 where, MAX_GIVEN, MAX_ITEMS))
-        short = [one["name"] for one in names]
-        return status, None, [_check_item(one, at, run_day, issuer, short)
-                              for at, one in enumerate(items)], names
+        return status, None, facts.each(enumerate(items), lambda item: _check_item(
+            item[1], item[0], run_day, issuer, short))
     if items:
         raise FactsError("{}.items must be empty for status {}.".format(where, status))
     page = raw.get("source_url"), raw.get("fetched_at")
@@ -504,7 +523,7 @@ def check_news(given, run_day, fields=None):
                        run_day)
     checked = ({"source_url": page[0], "fetched_at": page[1]} if status == "not_found"
                else None)
-    return status, checked, [], []
+    return status, checked, []
 
 
 def _select(items, run_day):
@@ -567,11 +586,11 @@ def _shown(one):
     return shown
 
 
-def collect(given, fields, run_day):
+def collect(given, fields, run_day, issuer_unknown=False):
     """Return (section, notes, warnings). given is the whole facts file (or None); fields are
     the bundle's fields (for the Issuer's name in the note); run_day is the run clock. Notes are
     for the agent, not for the report."""
-    checked = check_news(given, run_day, fields)
+    checked = check_news(given, run_day, fields, issuer_unknown)
     if checked is None or checked[0] == "not_checked":
         return (_section(run_day, "not_checked", NOT_CHECKED_MESSAGE),
                 [_the_ask(fields, run_day)], [])
@@ -589,7 +608,8 @@ def collect(given, fields, run_day):
 
 def step(context):
     """The section's step (scripts/sections.py): (data by key, notes, warnings)."""
-    section, notes, warnings = collect(context.found, context.fields, context.run_day)
+    section, notes, warnings = collect(context.found, context.fields_to_check, context.run_day,
+                                       context.issuer_unknown)
     return {"news": section}, notes, warnings
 
 

@@ -95,8 +95,10 @@ def check(given, isin, run_day):
     rows = (given or {}).get(KEY, [])
     if not isinstance(rows, list):
         raise facts.FactsError("The facts file {} must be a list of rows.".format(KEY))
-    made, seen = [], set()
-    for at, row in enumerate(rows):
+    seen = set()
+
+    def check_row(at_row):
+        at, row = at_row
         where = "The facts file {}[{}]".format(KEY, at)
         if not isinstance(row, dict):
             raise facts.FactsError("{} must be an object.".format(where))
@@ -116,8 +118,9 @@ def check(given, isin, run_day):
         if key in seen:
             raise facts.FactsError("{}: the same agency and page are given twice.".format(where))
         seen.add(key)
-        made.append(dict(row, status="agent_found"))
-    return made
+        return dict(row, status="agent_found")
+
+    return facts.each(enumerate(rows), check_row)
 
 
 def _the_ask(isin):

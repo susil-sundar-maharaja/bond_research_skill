@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), os.pa
 
 import bundle  # noqa: E402
 import report  # noqa: E402
-from analyze import facts, financials  # noqa: E402
+from analyze import facts, figures, financials  # noqa: E402
 from tests.test_financials import TODAY, agent, collect, given, not_found  # noqa: E402
 
 ROW = "SYNTHETIC: Total revenue from operations 2,88,221.10 1,90,000.00 8,08,699.22"
@@ -43,8 +43,14 @@ class TableUnitTest(unittest.TestCase):
         for unit in ("Rs. in Lakhs", "(₹ in crores)", "(Rs. in Lacs)", "Amount in Lakhs",
                      "INR in Lakhs, except per share data", "Rupees in million", "₹ Cr",
                      "Rs. in Crores - Standalone", "Consolidated (INR in Lakhs)",
-                     "(All amounts are in INR Lakhs, unless otherwise stated)", "in thousands"):
+                     "(All amounts are in INR Lakhs, unless otherwise stated)", "in thousands",
+                     "Standalone Basis (Amt. in Lakhs)", "(Amt in Rs. Crore)"):
             self.assertEqual(metric(table(unit=unit))[0]["unit_quote"], unit)
+
+    def test_an_abbreviation_is_still_one_unit_and_known_words_only(self):
+        for unit in ("Amt. in Lakhs and Crores", "Amt. in USD Lakhs", "Amt."):
+            with self.subTest(unit):
+                self.assertFalse(figures.heading_ok(unit))
 
     def test_a_bracketed_loss_is_kept(self):
         loss = table("(1,234.50)", quote="SYNTHETIC: Net loss for the period (1,234.50) 900.00")

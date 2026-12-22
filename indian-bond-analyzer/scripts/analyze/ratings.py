@@ -96,7 +96,8 @@ def check_ratings(given, run_day):
     pages = given.get("rating_pages", {})
     if not isinstance(pages, dict):
         raise facts.FactsError('The facts file "rating_pages" must be an object: agency to URL.')
-    for agency, url in pages.items():
+    def check_page(one):
+        agency, url = one
         if agency not in agencies.script_keys():
             raise facts.FactsError(
                 "The facts file rating_pages has {!r}; only {} can be given a page address."
@@ -106,10 +107,15 @@ def check_ratings(given, run_day):
             raise facts.FactsError(
                 "The facts file rating_pages.{} must be a URL (text) or a non-empty list of "
                 "URLs (text).".format(agency))
+
+    problems = facts.Problems()
+    problems.attempt(facts.each, pages.items(), check_page)
     by_agent = given.get("ratings", {})
     if not isinstance(by_agent, dict):
         raise facts.FactsError('The facts file "ratings" must be an object: agency to fields.')
-    for agency, fields in by_agent.items():
+
+    def check_agency(one):
+        agency, fields = one
         if agency in agencies.script_keys() and agency in pages:
             raise facts.FactsError(
                 "The facts file has both rating_pages.{0} and ratings.{0}, which contradict "
@@ -122,15 +128,29 @@ def check_ratings(given, run_day):
         if not isinstance(fields, dict):
             raise facts.FactsError("The facts file ratings.{} must be an object: field name "
                              "to field.".format(agency))
-        for name, field in fields.items():
+        # One problem for a script agency (its fields are all the same one fact: not_found);
+        # one for each field of an agency the agent reads.
+        def check_one(item):
+            name, field = item
             _check_rating_field(agency, RATING_FIELDS, name, field,
                                 "The facts file ratings.{}.{}".format(agency, name), run_day)
+
+        if agency in agencies.script_keys():
+            for item in fields.items():
+                check_one(item)
+        else:
+            facts.each(fields.items(), check_one)
         if agency in agencies.script_keys() and fields:
             lacking = [name for name in RATING_FIELDS if name not in fields]
             if lacking:
                 raise facts.FactsError(
                     "The facts file ratings.{} must give every field as not_found; missing: "
-                    "{}.".format(agency, ", ".join(lacking)))
+                    "{}. Every one of {} is {{\"value\": null, \"status\": \"not_found\", "
+                    "\"source_url\": the agency's page you read, \"fetched_at\": the day}}."
+                    .format(agency, ", ".join(lacking), ", ".join(RATING_FIELDS)))
+
+    problems.attempt(facts.each, by_agent.items(), check_agency)
+    problems.finish()
     return by_agent
 
 
@@ -185,7 +205,8 @@ def check_rating_history(given, run_day):
     if not isinstance(raw, dict):
         raise facts.FactsError('The facts file "rating_history" must be an object: agency to a '
                          'list of Rating actions.')
-    for agency, rows in raw.items():
+    def check_agency(one):
+        agency, rows = one
         if agency in agencies.script_keys():
             raise facts.FactsError(
                 "The facts file rating_history has {0!r}, but the script reads {0} from its press "
@@ -199,7 +220,8 @@ def check_rating_history(given, run_day):
             raise facts.FactsError("The facts file rating_history.{} must be a list of Rating "
                              "actions (an empty list if there are no older ones)."
                              .format(agency))
-        for at, row in enumerate(rows):
+        def check_row(at_row):
+            at, row = at_row
             where = "The facts file rating_history.{}[{}]".format(agency, at)
             if not isinstance(row, dict):
                 raise facts.FactsError("{} must be an object: field name to field.".format(where))
@@ -232,6 +254,10 @@ def check_rating_history(given, run_day):
                 raise facts.FactsError(
                     "{}.rating_date: {} is {}. Give the date of the action.".format(
                         where, row["rating_date"]["value"], clock.after_words(run_day)))
+
+        facts.each(enumerate(rows), check_row)
+
+    facts.each(raw.items(), check_agency)
     return raw
 
 COMPANY_SEARCH = "https://connect.acuite.in/company-search?query="

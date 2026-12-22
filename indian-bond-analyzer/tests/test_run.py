@@ -178,7 +178,7 @@ class RunTest(unittest.TestCase):
 
 class OldPythonSyntaxTest(unittest.TestCase):
     def test_entry_files_parse_with_old_python_grammar(self):
-        for name in ("preflight.py", "run.py"):
+        for name in ("preflight.py", "run.py", "setup_skill.py", "downloads.py"):
             with open(os.path.join(SCRIPTS, name)) as f:
                 source = f.read()
             try:
@@ -188,7 +188,7 @@ class OldPythonSyntaxTest(unittest.TestCase):
 
     def test_entry_files_avoid_annotations_fstrings_and_walrus(self):
         banned = (ast.JoinedStr, ast.AnnAssign, ast.NamedExpr)
-        for name in ("preflight.py", "run.py"):
+        for name in ("preflight.py", "run.py", "setup_skill.py", "downloads.py"):
             with open(os.path.join(SCRIPTS, name)) as f:
                 tree = ast.parse(f.read())
             for node in ast.walk(tree):

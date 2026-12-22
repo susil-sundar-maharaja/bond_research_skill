@@ -208,14 +208,18 @@ def check_filings(given, run_day):
                              "searched; leave both out if you could not search.".format(
                                  KEY, CHECKED_KEY))
         return [], _check_checked(given[CHECKED_KEY], run_day)
-    items, seen = [], set()
-    for at, one in enumerate(raw):
+    seen = set()
+
+    def check(at_one):
+        at, one = at_one
         checked = _check_item(one, at, run_day)
         if _key(checked) in seen:
             raise FactsError("The facts file issuer_filings[{}] gives the same quote on the same "
                              "date twice. Give each filing once, under one category.".format(at))
         seen.add(_key(checked))
-        items.append(checked)
+        return checked
+
+    items = facts.each(enumerate(raw), check)
     return sorted(items, key=_order), None  # sorted() is stable: the given order is kept within
 
 

@@ -10,7 +10,7 @@ upgraded, downgraded, withdrawn, Issuer Not Cooperating).
 
 import bundle
 import clock
-from analyze import agencies, part, rating_reader, ratings
+from analyze import agencies, facts, part, rating_reader, ratings
 from analyze.rating_fields import HISTORY_FIELDS, RATING_FIELDS
 
 STATED = ratings.STATED
@@ -124,7 +124,9 @@ def collect(isin, issuer_name_field, given, fetcher, run_day):
     The Ratings are as in ratings.collect_all. Raises facts.FactsError when the facts file's
     rating_pages, ratings or rating_history are not valid.
     """
-    older = ratings.check_rating_history(given, run_day)
+    # Both are checked before any page is read, so their faults are told together.
+    older, _ = facts.each((ratings.check_rating_history, ratings.check_ratings),
+                          lambda check: check(given, run_day))
     current, pages, notes, warnings = ratings.collect_all(isin, issuer_name_field, given, fetcher,
                                                           run_day)
     timeline = {}

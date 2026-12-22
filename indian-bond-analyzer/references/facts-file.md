@@ -18,6 +18,10 @@ A complete file is in `references/example-facts.json`. Each JSON block below is 
 - Never write buy, sell or hold advice or an accusation in a `value`. A credible source's own words go in the `quote`, attributed by its `source_url`.
 - Public pages only. Never bypass a CAPTCHA, login, block or certificate warning (ADR 0001, rules.md rule 5).
 
+## When the file is refused
+
+`run.py` checks every section and lists all the problems it finds in one message, numbered: where, what is wrong and what to give (one problem for each fact). It exits 1 and makes no report. Fix all of them, then run again. A problem that only another one causes is not listed (a warning whose Rating is faulty, for example), so fixing one can show another. The topics with no fact and no search, and the websites not tried, are in the same message when the file is sound enough to work them out. A file that is not JSON, or not an object with `isin` and `fields`, is refused on its own.
+
 ## fields: the Bond facts
 
 `"fields": {name: field}`. The names are `issuer_name` (text), `issuer_business` (`bank`, `hfc`, `nbfc` or `other`), `issuer_ownership` (`government` or `private`), `coupon` (text, for example `7.90% p.a.`), `maturity` (`YYYY-MM-DD` or `perpetual`), `security` (`secured` or `unsecured`), `listing` (`listed` or `unlisted`) and `issue_size` (text). Read them on NSDL India Bond Info; if it cannot be read, on an NSE, BSE or rating agency page about this ISIN. `not_found` only after reading NSDL or CDSL and finding nothing there. `issue_size` is the total of all tranches of the ISIN (a Bond is often issued again under the same ISIN): give it only when one sentence or row of a page states that total, or the page shows the ISIN was issued once; never add tranches up yourself. Otherwise leave it `not_checked`. A news headline that itself holds "..." cannot be quoted: leave that item out, never edit it. A quote is one unbroken piece of the page, copied character for character: never shorten a quote with "..." and never retype a figure in it. For a Government ISIN (a G-sec or State Development Loan) the business and ownership are not needed. The script works out the Issuer type from these facts; the agent never gives it.
@@ -137,6 +141,27 @@ Read by the agent from the agency's own public page (host: `crisilratings.com` o
         "status": "agent_found",
         "quote": "EXAMPLE: Non-convertible debentures"
       }
+    }
+  }
+}
+```
+
+When `acuite` or `infomerics` has no Rating of this Bond, `ratings.<agency>` gives every one of these ten fields as `not_found`, each with the page you read and the day; one left out is refused:
+
+```json
+{
+  "ratings": {
+    "acuite": {
+      "rating": {"value": null, "status": "not_found", "source_url": "https://connect.acuite.in/example-company", "fetched_at": "2026-12-15"},
+      "as_published": {"value": null, "status": "not_found", "source_url": "https://connect.acuite.in/example-company", "fetched_at": "2026-12-15"},
+      "outlook": {"value": null, "status": "not_found", "source_url": "https://connect.acuite.in/example-company", "fetched_at": "2026-12-15"},
+      "watch": {"value": null, "status": "not_found", "source_url": "https://connect.acuite.in/example-company", "fetched_at": "2026-12-15"},
+      "rating_date": {"value": null, "status": "not_found", "source_url": "https://connect.acuite.in/example-company", "fetched_at": "2026-12-15"},
+      "instrument": {"value": null, "status": "not_found", "source_url": "https://connect.acuite.in/example-company", "fetched_at": "2026-12-15"},
+      "rationale_url": {"value": null, "status": "not_found", "source_url": "https://connect.acuite.in/example-company", "fetched_at": "2026-12-15"},
+      "strengths": {"value": null, "status": "not_found", "source_url": "https://connect.acuite.in/example-company", "fetched_at": "2026-12-15"},
+      "weaknesses": {"value": null, "status": "not_found", "source_url": "https://connect.acuite.in/example-company", "fetched_at": "2026-12-15"},
+      "key_figures": {"value": null, "status": "not_found", "source_url": "https://connect.acuite.in/example-company", "fetched_at": "2026-12-15"}
     }
   }
 }
@@ -594,7 +619,9 @@ A results table often states its unit only in its heading. For `revenue`, `profi
 
 ## issue_purpose: the objects of the issue
 
-Find the offer document (prospectus, Key Information Document or placement memorandum) on `bseindia.com` or `nseindia.com`. `this_issue`: `status`, `source_url`, `fetched_at`, `issue_date` (`YYYY-MM-DD`), `issue_size` (`{value, quote}`) and `objects`: each object of the issue as an exact quote with its `share` if the document states one. Quote only items that say what the money is for, never the restriction clauses, and give every object in the document's own words. `earlier_issues`: the Issuer's earlier issues, each with `issue_date` and `objects` (or `not_found` with the page you checked). `figures`: `capex`, `debt` and `operating_cash_flow`, each a list of figures (`value`, `source_url`, `fetched_at`, `quote`, `period_end`) for the periods before and after the issue. For a lender (NBFC, HFC, bank) the capex and cash flow checks do not apply. If you cannot read the offer document, `this_issue` may quote the "Object of the issue" on NSDL India Bond Info (`https://www.indiabondinfo.nsdl.com/`), with the allotment date as `issue_date` and no `issue_size` or `share`; the report names it as NSDL's record. If the offer document states no objects, give `this_issue` as `not_found` with its address (never NSDL's: a blank there is `not_checked`).
+Find the offer document (prospectus, Key Information Document or placement memorandum) on `bseindia.com` or `nseindia.com`. `this_issue`: `status`, `source_url`, `fetched_at`, `issue_date` (`YYYY-MM-DD`), `issue_size` (`{value, quote}`) and `objects`: each object of the issue as an exact quote with its `share` if the document states one. Quote only items that say what the money is for, never the restriction clauses, and give every object in the document's own words. `earlier_issues`: the Issuer's earlier issues, each with `issue_date` and `objects` (or `not_found` with the page you checked). `figures`: `capex`, `debt` and `operating_cash_flow`, each a list of figures (`value`, `source_url`, `fetched_at`, `quote`, `period_end`) for the periods before and after the issue. For a lender (NBFC, HFC, bank) the capex and cash flow checks do not apply.
+
+A figure and a share must be in their quote: the number with its sign, and its unit right after it. `"share": "75%"` passes with a quote that says "75% of the issue" or "75 per cent of the issue", not with one that says only "75" or "three quarters". A money figure needs a unit (`Cr`, `lakh`, `million`, `billion`). When only the heading of its table states the unit, give the number as it stands in the table and the heading's exact words, from the same page and table, as that figure's `unit_quote`, with the same rules as in `financials` below: `capex`, `debt` and `operating_cash_flow` take it; `issue_size` and `share` do not. Never convert the number. An `issue_size` the document states in full rupees ("INR 65,00,00,000") is given as written: `Rs`, `INR` or the rupee sign right before the number, in the value and in the quote, no unit, and at least 1,00,00,000 (one crore). The quote may spell the amount out in words ("Rupees Sixty Five Crore only") but may name no other unit anywhere ("Rs in lakhs", "'000"): quote just the words that state the amount. If you cannot read the offer document, `this_issue` may quote the "Object of the issue" on NSDL India Bond Info (`https://www.indiabondinfo.nsdl.com/`), with the allotment date as `issue_date` and no `issue_size` or `share`; the report names it as NSDL's record. If the offer document states no objects, give `this_issue` as `not_found` with its address (never NSDL's: a blank there is `not_checked`).
 
 ```json
 {
@@ -656,6 +683,19 @@ Find the offer document (prospectus, Key Information Document or placement memor
               "quote": "EXAMPLE: Repayment and prepayment of existing borrowings of the Company, and onward lending"
             }
           ]
+        }
+      ]
+    },
+    "figures": {
+      "debt": [
+        {
+          "status": "agent_found",
+          "value": "8,08,699.22",
+          "unit_quote": "INR in Lakhs",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-results.pdf",
+          "fetched_at": "2026-12-15",
+          "quote": "EXAMPLE: Total borrowings 8,08,699.22",
+          "period_end": "2026-03-31"
         }
       ]
     }

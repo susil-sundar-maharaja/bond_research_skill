@@ -23,6 +23,10 @@ made or saved), 2 usage error, 3 preflight failed, 4 invalid or unsupported ISIN
 for the ISIN. Only exit 0 leaves a bundle and a report; any other exit leaves no new bundle and
 no report (and a failed preflight makes no report folder either).
 
+After the report is saved from a --found file (exit 0), the documents saved for this ISIN in
+DIR/downloads/<ISIN> (scripts/downloads.py) are deleted; a failure to delete is one line on
+stderr and the exit code stays 0. Any other exit, and a first pass without --found, keeps them.
+
 Must parse on old Pythons so the Reader sees the preflight message, not a
 SyntaxError. Modules with modern syntax are imported only after preflight passes.
 """
@@ -30,6 +34,7 @@ SyntaxError. Modules with modern syntax are imported only after preflight passes
 import argparse
 import json
 import os
+import subprocess
 import sys
 import tempfile
 
@@ -90,6 +95,87 @@ def _write_atomically(path, data):
         raise
 
 
+def _addresses(value):
+    """Every web address the facts file gives, wherever it is in it."""
+    if isinstance(value, dict):
+        for key, one in value.items():
+            if key in ("source_url", "relation_source_url") and isinstance(one, str):
+                yield one
+            else:
+                for url in _addresses(one):
+                    yield url
+    elif isinstance(value, list):
+        for one in value:
+            for url in _addresses(one):
+                yield url
+
+
+def _rating_pages(found):
+    """The pages the facts file gives for the script to read: they are not read when the
+    Ratings are faulty, but their websites were tried."""
+    pages = found.get("rating_pages") if isinstance(found, dict) else None
+    for value in pages.values() if isinstance(pages, dict) else ():
+        for url in value if isinstance(value, list) else [value]:
+            if isinstance(url, str):
+                yield url
+
+
+def _given(found, section, part, government=False):
+    """True when the facts file gives something for this part of a section (searches.TOPICS),
+    so a fault in the section may be all that keeps its topic open."""
+    found = found if isinstance(found, dict) else {}
+
+    def keys(name):
+        value = found.get(name)
+        return value if isinstance(value, dict) else {}
+
+    if section == "ratings":
+        return part[0] in keys("ratings") or part[0] in keys("rating_pages")
+    if section == "defaults":
+        rows, marker = {"history": ("events", "history_status"),
+                        "payment_status": ("payment_status", "payment_status_status")}[part[0]]
+        return rows in keys("defaults") or marker in keys("defaults")
+    if section == "fields":
+        from analyze import resolve
+        unneeded = ("issuer_business", "issuer_ownership") if government else ()
+        return all(name in keys("fields") for name in resolve.FACT_FIELDS
+                   if name not in unneeded)
+    return section in found
+
+
+def _still_to_do(data, context):
+    """The asks for the topics with no search and the websites not tried. When the facts file
+    has faults, nothing about a part it gives and that is faulty, and nothing at all while the
+    search record itself is faulty."""
+    import report
+    import sections
+    from analyze import resolve, searches
+
+    broken = set(context.broken)
+    if "searches" in broken:
+        return []
+    if broken & set(resolve.FACT_FIELDS):
+        broken.add("fields")
+    if broken & {"issuer_business", "issuer_ownership"}:
+        broken.add("financials")  # the ratio set is not known until the Issuer type is
+    asks = []
+    government = resolve.is_government(context.fields)
+    topics = [topic for topic in searches.missing(data["searches"], sections.parts(data),
+                                                  government)
+              if searches.TOPICS[topic][1] not in broken
+              or not _given(context.found, *searches.TOPICS[topic][1:], government=government)]
+    if topics:
+        asks.append(searches.the_ask(topics))
+    if not context.issuer_unknown:
+        named = context.fields_to_check["issuer_name"]["value"]
+        cited = (list(_addresses(context.found)) + list(_rating_pages(context.found))
+                 if context.problems.found else ())
+        ask = report.websites_ask(data, named, cited)
+        if ask:
+            asks.append(ask)
+    return asks
+
+
 def main(argv, version_info=None, requirements_path=None, fetcher=None, today=None, as_of=None,
          require_searches=False):
     """Run the skill on argv. today pins the run day (tests). as_of (a date, for the eval
@@ -137,7 +223,7 @@ def main(argv, version_info=None, requirements_path=None, fetcher=None, today=No
     import datetime
     import report
     import sections
-    from analyze import resolve, searches
+    from analyze import facts, resolve, searches
 
     # One run clock: the UTC date, like created_at, so every date check in one run agrees on
     # the day (rules.md rule 8 counts a Rating's age to it); today lets tests pin it.
@@ -149,16 +235,15 @@ def main(argv, version_info=None, requirements_path=None, fetcher=None, today=No
     run_day = clock.evidence_day(as_of, run_day)
     try:
         found = resolve.load_found(args.found) if args.found is not None else None
+        problems = facts.Problems()
         isin, fields, warnings, notes, name_mismatch = resolve.resolve(args.isin, args.issuer,
-                                                                       found, run_day)
+                                                                       found, run_day, problems)
         if fetcher is None:
             from fetch import Fetcher
             fetcher = Fetcher()
-        context = sections.Context(found, fields, isin, run_day, fetcher)
-        for section in sections.SECTIONS:
-            made, more_notes, more_warnings = section.step(context)
-            context.add(section, made)
-            notes, warnings = notes + more_notes, warnings + more_warnings
+        context = sections.Context(found, fields, isin, run_day, fetcher, problems)
+        more_notes, more_warnings = sections.run(context)
+        notes, warnings = notes + more_notes, warnings + more_warnings
     except resolve.FactsError as error:
         sys.stderr.write("{}\n".format(error))
         return EXIT_ERROR
@@ -172,17 +257,17 @@ def main(argv, version_info=None, requirements_path=None, fetcher=None, today=No
     envelope = bundle.new_bundle(isin)
     envelope.update(fields=fields, name_mismatch=name_mismatch, warnings=warnings, notes=notes)
     data = sections.assemble(envelope, context.sections)
+    asks = []
     if require_searches and found is not None:
-        topics = searches.missing(data["searches"], sections.parts(data),
-                                  resolve.is_government(fields))
-        if topics:
-            sys.stderr.write("Not finished, so no report was made. {}\n".format(
-                searches.the_ask(topics)))
-        ask = report.websites_ask(data)
-        if ask:
-            sys.stderr.write("Not finished, so no report was made. {}\n".format(ask))
-        if topics or ask:
-            return EXIT_ERROR
+        asks = _still_to_do(data, context)
+    if problems.found:
+        # Every fault of the facts file at once, with what is still to look for.
+        sys.stderr.write("{}\n".format(facts.FactsError(*(problems.found + asks))))
+        return EXIT_ERROR
+    for ask in asks:
+        sys.stderr.write("Not finished, so no report was made. {}\n".format(ask))
+    if asks:
+        return EXIT_ERROR
     try:
         sections.validate(data)
         text, shown, name = report.render(data), report.summary(data), report.report_name(data)
@@ -206,6 +291,11 @@ def main(argv, version_info=None, requirements_path=None, fetcher=None, today=No
         sys.stderr.write("Could not write the report: {}\n".format(error))
         return EXIT_ERROR
     sys.stdout.write("Report saved: {}\n\n{}\n".format(path, shown))
+    if found is not None:  # the public documents this run saved are no longer needed
+        import downloads
+        problem = downloads.clear(args.report_dir, isin)
+        if problem:
+            sys.stderr.write(problem + "\n")
     # The first pass says at once which websites to try; later runs are refused until all were.
     told = data["notes"] + ([report.websites_ask(data)] if found is None else [])
     if told:
@@ -215,5 +305,22 @@ def main(argv, version_info=None, requirements_path=None, fetcher=None, today=No
     return EXIT_OK
 
 
+def start(argv, requirements_path=DEFAULT_REQUIREMENTS):
+    """Run main, in the skill's own virtual environment when this Python fails the preflight."""
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import preflight
+
+    if not os.environ.get(preflight.HANDED_OVER):
+        python = preflight.skill_python()
+        if python and preflight.check(sys.version_info, requirements_path):
+            try:
+                return subprocess.call([python, os.path.join(HERE, "run.py")] + list(argv),
+                                       env=dict(os.environ, **{preflight.HANDED_OVER: "1"}))
+            except OSError:
+                pass  # it cannot start: go on here, where the preflight says what is missing
+    return main(argv, require_searches=True, requirements_path=requirements_path)
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:], require_searches=True))
+    sys.exit(start(sys.argv[1:]))

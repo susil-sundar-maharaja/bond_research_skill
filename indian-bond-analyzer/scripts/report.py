@@ -57,7 +57,7 @@ if HERE not in sys.path:
 
 import bundle  # noqa: E402
 import sections  # noqa: E402
-from analyze import (agencies, defaults, exchange_ratings, facts, group,  # noqa: E402
+from analyze import (agencies, defaults, exchange_ratings, facts, figures, group,  # noqa: E402
                      issuer_filings, news, part, purpose, purpose_classes, resolve, risk, screen, searches, sites,
                      signals, stated_warnings)
 
@@ -253,10 +253,14 @@ def _websites(data):
                         _issuer_name(data), _is_government(data))
 
 
-def websites_ask(data):
-    """What the agent still has to do about the websites, or None when every one was tried."""
-    return sites.the_ask(_websites(data), data["isin"], _issuer_name(data),
-                         data["searches"])
+def websites_ask(data, issuer=None, also_cited=()):
+    """What the agent still has to do about the websites, or None when every one was tried. For
+    a refused facts file: issuer is the Issuer name it gives and also_cited every address in it,
+    so no website is asked for only because a fault kept its page out of the bundle."""
+    issuer = issuer or _issuer_name(data)
+    websites = sites.status(data["searches"], _cited_for_bond(data) + tuple(also_cited),
+                            data["isin"], issuer, _is_government(data))
+    return sites.the_ask(websites, data["isin"], issuer, data["searches"])
 
 
 def websites_line(data):
@@ -573,10 +577,7 @@ def _stated_warnings(data):
 
 def figure_text(metric):
     """A figure as its source states it, with its table's heading when only that states the unit."""
-    if metric["unit_quote"] is None:
-        return str(metric["value"])
-    return "{} (unit, from the heading of its table: {})".format(metric["value"],
-                                                                 _quote(metric["unit_quote"]))
+    return figures.as_shown(metric["value"], metric["unit_quote"])
 
 
 def _financials(data):

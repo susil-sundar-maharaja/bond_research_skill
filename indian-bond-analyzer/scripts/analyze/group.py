@@ -178,7 +178,7 @@ def _brackets(quote):
 
 
 def _quotes(entities):
-    for one in entities:
+    for one in filter(None, entities):
         yield one["relation_quote"]
         if one.get("entity_quote"):
             yield one["entity_quote"]
@@ -193,7 +193,7 @@ def _names(issuer, aliases, entities):
     (never guessed). An entity whose core name is a form of the Issuer is refused (review of
     change 4): the Issuer is never its own group company."""
     cores = {"issuer": tuple(issuer.split())}
-    cores.update((at, _form(one["name"])) for at, one in enumerate(entities))
+    cores.update((at, _form(one["name"])) for at, one in enumerate(entities) if one)
     forms = {key: {name} for key, name in cores.items()}
     forms["issuer"].update(form for form in map(_form, aliases) if form)
     for quote in _quotes(entities):
@@ -202,7 +202,7 @@ def _names(issuer, aliases, entities):
                 if before[-len(name):] == name and form != name:
                     forms[key].add(form)
     for at, one in enumerate(entities):
-        if cores[at] in forms["issuer"]:
+        if one and cores[at] in forms["issuer"]:
             raise FactsError("The facts file {}[{}].name {!r} is the Issuer itself (its name, a "
                              "short name or an abbreviation a quote gives it): only other "
                              "companies of the group are listed here (the Issuer's own Ratings "
@@ -572,7 +572,7 @@ def _about_issuer(entities, forms):
     """Mark each warning that names the Issuer (any of its forms); refuse such a payment delay
     or rating cut."""
     for at, one in enumerate(entities):
-        for n, row in enumerate(one["warnings"]):
+        for n, row in enumerate(one["warnings"] if one else ()):
             row["about_issuer"] = names_company(row["quote"], "issuer", forms)
             if row["about_issuer"] and row["category"] in _ABOUT_ISSUER_ELSEWHERE:
                 raise FactsError("The facts file {}[{}].warnings[{}] names the Issuer: {}. "
@@ -729,19 +729,29 @@ def check_entities(raw, issuer, own, run_day, aliases=()):
     short names (news_names). Raise FactsError."""
     if len(raw) > MAX_ENTITIES:
         raise FactsError("The facts file {}: give at most {} entities.".format(KEY, MAX_ENTITIES))
-    entities, by_name = [], {}
-    for at, one in enumerate(raw):
+    by_name, problems = {}, facts.Problems()
+
+    def check(at_one):
+        at, one = at_one
         checked = _check_entity(one, at, run_day, own)
         name = _form(checked["name"])
         if name in by_name:
             raise FactsError("The facts file {}[{}] gives {!r} twice. Give each company once."
                              .format(KEY, at, checked["name"]))
         by_name[name] = (at, checked)
-        entities.append(checked)
-    forms = _names(issuer, aliases, entities)
-    _about_issuer(entities, forms)
-    for at, one in enumerate(entities):
-        _check_relation(one, at, by_name, forms)
+        return checked
+
+    # None in the place of a faulty entity, so each keeps its position in the list.
+    entities = [problems.attempt(check, item) for item in enumerate(raw)]
+    faulty = bool(problems.found)
+    forms = problems.attempt(_names, issuer, aliases, entities)
+    if forms is not None:
+        problems.attempt(_about_issuer, entities, forms)
+        for at, one in enumerate(entities):
+            # Its parent may be the faulty one: then the link through it cannot be judged.
+            if one and not (faulty and one["via"] is not None):
+                problems.attempt(_check_relation, one, at, by_name, forms)
+    problems.finish()
     return entities
 
 
@@ -756,7 +766,7 @@ def _check_checked(raw, run_day):
     return {"source_url": raw["source_url"], "fetched_at": raw["fetched_at"]}
 
 
-def check_group(given, fields, ratings, run_day):
+def check_group(given, fields, ratings, run_day, issuer_unknown=False):
     """Check the facts file's "group_entities" and "group_entities_checked". Return None when
     the list is missing, else (entities, checked): checked is the page checked for an empty
     list, else None. Raise FactsError."""
@@ -780,6 +790,11 @@ def check_group(given, fields, ratings, run_day):
                              "source_url, fetched_at}}, the page you searched; leave both out if "
                              "you could not search.".format(KEY, CHECKED_KEY))
         return [], _check_checked(given[CHECKED_KEY], run_day)
+    if issuer_unknown:  # no relation to the Issuer can be judged: only each company itself
+        if len(raw) <= MAX_ENTITIES:
+            own = _own_pages(ratings)
+            facts.each(enumerate(raw), lambda item: _check_entity(item[1], item[0], run_day, own))
+        return None
     issuer = _issuer(fields)
     if issuer is None:
         raise FactsError("The facts file {}: the Issuer name is not stated, so no relation to "
@@ -817,10 +832,10 @@ def _section(run_day, state, entities=(), checked=None):
     return section
 
 
-def collect(given, fields, ratings, run_day):
+def collect(given, fields, ratings, run_day, issuer_unknown=False):
     """Return (section, notes, warnings). given is the whole facts file (or None); fields the
     Bond fields; ratings the bundle's Ratings of the Issuer; run_day the run clock."""
-    found = check_group(given, fields, ratings, run_day)
+    found = check_group(given, fields, ratings, run_day, issuer_unknown)
     if found is None:
         notes = [] if resolve.is_government(fields) else [_the_ask(run_day)]
         return _section(run_day, "not_checked"), notes, []
@@ -832,8 +847,9 @@ def collect(given, fields, ratings, run_day):
 
 def step(context):
     """The section's step (scripts/sections.py): (data by key, notes, warnings)."""
-    section, notes, warnings = collect(context.found, context.fields,
-                                       context.sections["ratings"], context.run_day)
+    section, notes, warnings = collect(context.found, context.fields_to_check,
+                                       context.sections["ratings"], context.run_day,
+                                       context.issuer_unknown)
     return {KEY: section}, notes, warnings
 
 

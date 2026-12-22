@@ -77,17 +77,21 @@ def check_defaults(given, run_day):
     if not isinstance(raw, dict):
         raise facts.FactsError('The facts file "defaults" must be an object.')
     allowed = [name for group in ROWS.values() for name in (group.rows_key, group.marker_key)]
+    problems = facts.Problems()
     for name in raw:
         if name not in allowed:
-            raise facts.FactsError("The facts file defaults has {!r}. Allowed: {}.".format(
+            problems.found.append("The facts file defaults has {!r}. Allowed: {}.".format(
                 name, ", ".join(allowed)))
     last = clock.last_day(run_day)
 
     def value(name, where):
         return _row_value(name, where, last, clock.after_words(run_day))
 
-    return {name: facts.check_rows("The facts file defaults", raw, group, run_day, value)
-            for name, group in ROWS.items()}
+    checked = {name: problems.attempt(facts.check_rows, "The facts file defaults", raw, group,
+                                      run_day, value)
+               for name, group in ROWS.items()}
+    problems.finish()
+    return checked
 
 
 # group -> (what makes two rows the same event, the field whose source and quote tell them apart)
