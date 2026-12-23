@@ -2,10 +2,13 @@
 
     python3 downloads.py <ISIN> [FILE ...] [--report-dir DIR]
 
-Moves every finished file from the skill's browser downloads folder, and each FILE named (a PDF or
-zip another browser saved elsewhere in the last two hours), into DIR/downloads/<ISIN>/ (default DIR: reports), then prints
-the full path of each document in that folder, one per line. Files still being saved are left
-where they are and named on stderr. Exit codes: 0 ok, 1 a FILE could not be moved, 2 usage error.
+Moves every finished file from the skill's browser downloads folder into
+DIR/downloads/<ISIN>/ (default DIR: reports). Each FILE named (a PDF or zip another browser saved
+elsewhere in the last two hours) is COPIED there: the original is never moved or deleted, and one
+line on stderr says where it is, so the Reader can delete it. A FILE inside the skill's own browser
+folder is collected like the rest. Then it prints the full path of each document in the folder,
+one per line. Files still being saved are left where they are and named on stderr.
+Exit codes: 0 ok, 1 a FILE or file could not be copied or moved, 2 usage error.
 
 clear() deletes that folder after the report was saved (run.py calls it).
 """
@@ -42,20 +45,26 @@ def _old(path):
     return time.time() - os.path.getmtime(path) > OLDEST_SECONDS
 
 
-def _move(source, folder):
-    """Move source into folder; the same bytes already there mean the new copy is dropped, other
-    bytes under the same name are kept as "name (2).ext"."""
+def _move(source, folder, copy=False):
+    """Move source into folder (copy it when copy is true: the original is never deleted); the
+    same bytes already there mean nothing new is kept, other bytes under the same name are kept
+    as "name (2).ext". Returns whether a new file was kept."""
     name = os.path.basename(source)
     stem, extension = os.path.splitext(name)
     path = os.path.join(folder, name)
     number = 1
     while os.path.lexists(path):
         if _is_file(path) and filecmp.cmp(path, source, shallow=False):
-            os.remove(source)
-            return
+            if not copy:
+                os.remove(source)
+            return False
         number += 1
         path = os.path.join(folder, "{} ({}){}".format(stem, number, extension))
-    shutil.move(source, path)
+    if copy:
+        shutil.copy2(source, path)
+    else:
+        shutil.move(source, path)
+    return True
 
 
 def _safe_isin(isin):
@@ -92,36 +101,63 @@ def main(argv):
 
     code = 0
     names = []
+    copies = []
     unfinished = []
+    cleaned = set()
     source = browser_downloads()
-    for name in sorted(os.listdir(source)) if os.path.isdir(source) else ():
+    own = os.path.realpath(source)
+    for name in sorted(os.listdir(source)) if os.path.isdir(source) and not os.path.islink(
+            source) else ():
         path = os.path.join(source, name)
         if name.startswith(".") or not _is_file(path):
             continue
         if _old(path):  # left by an earlier run, perhaps about another Bond
-            os.remove(path)
+            try:
+                os.remove(path)
+                cleaned.add(os.path.realpath(path))
+            except OSError as error:
+                sys.stderr.write("Could not delete the old file {}: {}\n".format(path, error))
+                code = 1
         elif name.lower().endswith(UNFINISHED):
             unfinished.append(name)
         else:
             names.append(path)
     folder = os.path.join(os.path.abspath(args.report_dir), "downloads", isin)
+    seen = set(os.path.realpath(path) for path in names)
     for path in args.files:
-        if not _is_file(path):
-            sys.stderr.write("Not a file, so not moved: {}\n".format(path))
+        parent = os.path.realpath(os.path.dirname(os.path.abspath(path)))
+        if parent == own:
+            # The skill's own folder was collected above; an old file there was cleaned.
+            if not os.path.lexists(path) and os.path.realpath(path) not in cleaned:
+                sys.stderr.write("Not a file, so not copied: {}\n".format(path))
+                code = 1
+            continue
+        elif not _is_file(path):
+            sys.stderr.write("Not a file, so not copied: {}\n".format(path))
             code = 1
-        elif os.path.realpath(os.path.dirname(os.path.abspath(path))) == os.path.realpath(folder):
+        elif parent == os.path.realpath(folder):
             continue  # it is there already
         elif _old(path) or not path.lower().endswith(DOCUMENTS):
-            # What is moved here is deleted after the report: never a file of the Reader's own.
-            sys.stderr.write("Not a PDF or zip saved in the last two hours, so not moved: "
+            # Copied here and then deleted after the report: never a file of the Reader's own.
+            sys.stderr.write("Not a PDF or zip saved in the last two hours, so not copied: "
                              "{}\n".format(path))
             code = 1
-        else:
-            names.append(path)
-    if names:
+        elif os.path.realpath(path) not in seen:
+            seen.add(os.path.realpath(path))
+            copies.append(path)
+    if names or copies:
         os.makedirs(folder, exist_ok=True)
-    for path in names:
-        _move(path, folder)
+    for path, copy in [(p, False) for p in names] + [(p, True) for p in copies]:
+        try:
+            kept = _move(path, folder, copy)
+        except OSError as error:
+            sys.stderr.write("Could not {} {}: {}\n".format("copy" if copy else "move", path,
+                                                           error))
+            code = 1
+            continue
+        if copy:
+            sys.stderr.write("{}; the original is still at {}: the Reader can delete "
+                             "it.\n".format("Copied" if kept else "Already copied", path))
     if unfinished:
         sys.stderr.write("Still being saved, so left where they are: {}\n".format(
             ", ".join(unfinished)))

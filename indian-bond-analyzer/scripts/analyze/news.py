@@ -19,7 +19,7 @@ News signals (change 5, ADR 0006): an item may carry a signal, one of SIGNALS, c
 from the words of its exact headline, never from its meaning (signal_fault):
 - the headline holds a word of every group of the signal's REQUIRED words, each at the start of
   a word (WHOLE_WORDS only as whole words, so "ban" in "bank" does not count), read the way the
-  stated warnings are read (stated_warnings.plain_words: plain one-line text, casefolded,
+  stated warnings are read (quoted.plain_words: plain one-line text, casefolded,
   punctuation as spaces);
 - it names the Issuer: its name without the legal suffix (Limited, Ltd, Private ...) as whole
   words, or a short name the agent gave in the facts file's "news_names", each with a quote of
@@ -27,7 +27,7 @@ from the words of its exact headline, never from its meaning (signal_fault):
   news about a sector or a group company does not score;
 - it holds no wrongdoing word (the text screen's accusing words, or WRONGDOING): the score never
   rests on an accusation (rules.md rule 2), though the headline is still shown;
-- it is a reported fact: no hypothetical, condition or negation (stated_warnings.statement_fault,
+- it is a reported fact: no hypothetical, condition or negation (quoted.statement_fault,
   and NEWS_HYPOTHETICAL), no question mark, and no word that reverses the event (REVERSALS);
 - rating_cut_elsewhere names an agency outside the six (OUTSIDE_AGENCIES) and none of the six
   (a cut by one of them is already in the Ratings).
@@ -43,7 +43,7 @@ import urllib.parse
 
 import bundle
 import clock
-from analyze import facts, part, screen, stated_warnings
+from analyze import facts, part, quoted, screen
 from analyze.facts import FactsError
 
 CATEGORIES = ("results", "rating_action", "legal_or_default", "issue_related")
@@ -168,7 +168,7 @@ def _phrase(words, name):
 def issuer_words(issuer):
     """The Issuer's name as a headline must hold it: plain words, the legal suffix (Limited,
     Ltd, Private ...) and a leading "the" dropped; None when there is no usable name."""
-    words = stated_warnings.plain_words(issuer) if isinstance(issuer, str) else None
+    words = quoted.plain_words(issuer) if isinstance(issuer, str) else None
     if not words:
         return None
     parts = words.split()
@@ -184,9 +184,9 @@ def name_fault(name, quote, issuer):
     a credible page; it must hold name apart from the Issuer's name, and the Issuer's name."""
     if not isinstance(name, str):
         return "the name must be text"
-    words = stated_warnings.plain_words(name)
+    words = quoted.plain_words(name)
     if words is None:
-        return stated_warnings.PLAIN_TEXT_FAULT.replace("the quote", "the name")
+        return quoted.PLAIN_TEXT_FAULT.replace("the quote", "the name")
     if len(words.replace(" ", "")) < 2 or len(name) > MAX_NAME_CHARS or len(
             words.split()) > MAX_NAME_WORDS:
         return ("a short name has 2 to {} characters and at most {} words".format(
@@ -197,9 +197,9 @@ def name_fault(name, quote, issuer):
     core = issuer_words(issuer)
     if core is None:
         return "the Issuer name is not stated, so no short name can be checked"
-    text = stated_warnings.plain_words(quote) if isinstance(quote, str) else None
+    text = quoted.plain_words(quote) if isinstance(quote, str) else None
     if text is None:
-        return stated_warnings.PLAIN_TEXT_FAULT
+        return quoted.PLAIN_TEXT_FAULT
     if not _phrase(text, core):
         return "the quote must hold the Issuer's name ({!r})".format(core)
     if not _phrase(re.sub(r"\b" + re.escape(core) + r"\b", " ", text), words):
@@ -245,7 +245,7 @@ def _names_this_issuer(words, name):
 def _named(words, issuer, names):
     core = issuer_words(issuer)
     return any(_names_this_issuer(words, one) for one in [core] + [
-        stated_warnings.plain_words(name) for name in names] if one)
+        quoted.plain_words(name) for name in names] if one)
 
 
 def signal_fault(signal, headline, issuer, names=()):
@@ -257,9 +257,9 @@ def signal_fault(signal, headline, issuer, names=()):
     if issuer_words(issuer) is None:
         return ("the Issuer name is not stated, so no headline can be shown to name the Issuer: "
                 "give the item without a signal")
-    words = stated_warnings.plain_words(headline)
+    words = quoted.plain_words(headline)
     if words is None:
-        return stated_warnings.PLAIN_TEXT_FAULT.replace("the quote", "the headline")
+        return quoted.PLAIN_TEXT_FAULT.replace("the quote", "the headline")
     found = _WRONGDOING.search(words)
     if found or screen.screen_message("headline", "value", headline):
         return ("the headline holds {}, a word of wrongdoing: it may be shown as news, but "
@@ -271,7 +271,7 @@ def signal_fault(signal, headline, issuer, names=()):
     found = _NEWS_HYPOTHETICAL.search(words)
     fault = ("the headline holds {!r}, a forecast or a hypothetical: only a reported fact "
              "carries a signal; give it without one".format(found.group())) if found else (
-        stated_warnings.statement_fault(words, "the event"))
+        quoted.statement_fault(words, "the event"))
     if fault:
         return fault.replace("the quote", "the headline")
     found = _REVERSAL.search(words)
@@ -434,7 +434,7 @@ def _check_names(given, issuer, run_day, unknown=False):
         fault = None if unknown else name_fault(one["name"], one["quote"], issuer)
         if fault:
             raise FactsError("{}: {}.".format(place, fault))
-        key = stated_warnings.plain_words(one["name"])
+        key = quoted.plain_words(one["name"])
         if key in seen:
             raise FactsError("{} gives the short name {!r} twice.".format(place, one["name"]))
         seen.add(key)

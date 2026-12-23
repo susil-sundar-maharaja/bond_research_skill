@@ -34,6 +34,7 @@ This project uses [semantic versioning](https://semver.org/).
 ### Changed
 
 - No browser now means no report. Before, the run went on and showed the browser-only facts as Not checked.
+- A document another browser saved elsewhere (for example in `~/Downloads`) is copied into `reports/downloads/<ISIN>/`, never moved or deleted; the agent tells the Reader which originals were left, so the Reader can delete them.
 - Reports, the facts file and the bundle are saved in `reports/` in the project folder the agent was opened in, not inside the installed skill folder.
 
 ## [1.0.0] - 2026-12-20

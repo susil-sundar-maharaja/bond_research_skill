@@ -17,7 +17,7 @@ agent.
   (case-insensitive, each at the start of a word, so "rbi" inside "turbine" does not count): a
   floor, never proof that the filing is about the Issuer's debt.
 - quote: the filing's exact subject line or one sentence of it, read with the guards of the
-  warnings the agencies state (stated_warnings.plain_words, statement_fault): plain one-line
+  warnings the agencies state (quoted.plain_words, statement_fault): plain one-line
   text, at most 300 characters, no hypothetical or rating-sensitivity word, no negation; the text
   screen (analyze/screen.py) refuses advice. A quote about a payment delay or default (DELAY
   words) is refused: it belongs in the Default history or the Payment-status disclosures, so it
@@ -33,7 +33,7 @@ import re
 
 import bundle
 import clock
-from analyze import facts, part, resolve, screen, stated_warnings
+from analyze import facts, part, quoted, resolve, screen
 from analyze.facts import FactsError
 
 CATEGORIES = ("covenant_breach", "debt_terms_change", "auditor_event", "insolvency",
@@ -81,37 +81,23 @@ TITLE = "Exchange and regulator filings"
 KEY, CHECKED_KEY = "issuer_filings", "issuer_filings_checked"
 
 
-def _starts(stem):
-    return re.compile(r"\b" + re.escape(stem))
-
-
 _DELAY = re.compile(r"\b(?:{})".format("|".join(DELAY)))
 
 
 # --- reading a quote ---------------------------------------------------------------------------
 
-def _need(category):
-    return " plus ".join("one of " + "/".join(group) if len(group) > 1 else repr(group[0])
-                         for group in REQUIRED[category])
-
-
 def quote_fault(category, quote):
     """Why the quote cannot be a filing of this category (a sentence), or None."""
-    words = stated_warnings.plain_words(quote)
+    words = quoted.plain_words(quote)
     if words is None:
-        return stated_warnings.PLAIN_TEXT_FAULT
+        return quoted.PLAIN_TEXT_FAULT
     delay = _DELAY.search(words)
     if delay:
         return ("the quote holds {!r}, about a delay or default in payment: give it in the "
                 'Default history or the payment status (facts file "defaults") instead, never '
                 "here".format(delay.group()))
-    fault = stated_warnings.statement_fault(words, "the event")
-    if fault:
-        return fault
-    if not all(any(_starts(stem).search(words) for stem in group)
-               for group in REQUIRED[category]):
-        return "a {} quote must hold {}".format(category, _need(category))
-    return None
+    return (quoted.statement_fault(words, "the event")
+            or quoted.groups_fault(category, words, REQUIRED[category]))
 
 
 def _date_fault(day, run_day):
@@ -129,7 +115,7 @@ def _date_fault(day, run_day):
 
 def _key(one):
     """The same words on the same day are one filing."""
-    return one["date"], stated_warnings.plain_words(one["quote"])
+    return one["date"], quoted.plain_words(one["quote"])
 
 
 def _order(one):
@@ -225,7 +211,8 @@ def check_filings(given, run_day):
 
 def _the_ask(run_day):
     since = clock.a_year_before(run_day).isoformat()
-    rules = "; ".join("{}: {}".format(category, _need(category)) for category in CATEGORIES)
+    rules = "; ".join("{}: {}".format(category, quoted.need(REQUIRED[category]))
+                      for category in CATEGORIES)
     return (
         'Exchange and regulator filings not given (rerun with --found once "{key}" is added). '
         "Search the Issuer's corporate announcements on NSE and BSE of the last 12 months "

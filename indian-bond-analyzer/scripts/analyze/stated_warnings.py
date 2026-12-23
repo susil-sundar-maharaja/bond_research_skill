@@ -16,7 +16,7 @@ that meets these rules, else refuses it with a message for the agent.
 - quote: the exact words, at most 300 characters (bundle.MAX_QUOTE), plain text: one line, no
   control or format characters, and every letter and digit plain ASCII once accents are taken
   off (so look-alike letters cannot hide a word). It is read the way News reads a headline
-  (casefolded, punctuation and symbols as spaces). A quote with a word of HYPOTHETICAL (a
+  (casefolded, punctuation and symbols as spaces). A quote with a word of quoted.HYPOTHETICAL (a
   condition or a rating sensitivity, as a whole word) is refused: only a present or past
   statement of fact counts. The text screen (analyze/screen.py) refuses advice, as for every
   quote.
@@ -24,11 +24,8 @@ The Risk factor (analyze/risk.py) gives points per distinct category; the report
 as the agency's own words, never judged.
 """
 
-import re
-import unicodedata
-
 import bundle
-from analyze import agencies, facts, part, resolve, screen
+from analyze import agencies, facts, part, quoted, resolve, screen
 from analyze.facts import FactsError
 
 CATEGORIES = ("covenant_breach", "refinancing_risk", "liquidity_stress", "asset_quality_stress",
@@ -62,22 +59,6 @@ REQUIRED = {
                                         "deteriorat")),
 }
 _NOT_COUNTED = {"capital_weakness": ("working capital",)}  # removed before the words are looked for
-# A condition or a rating sensitivity, as whole words: such a quote is refused. "may" is one too
-# (see _HYPOTHETICAL), except as the month.
-HYPOTHETICAL = ("if", "could", "would", "might", "should", "unless", "sensitivity",
-                "sensitivities", "downward factor", "downward factors", "upward factor",
-                "upward factors", "any")
-# "may" is the modal unless a year follows it (the month: "as of May 2025").
-_HYPOTHETICAL = re.compile(r"\b(?:{})\b|\bmay\b(?!\s*\d{{4}}\b)".format("|".join(
-    re.escape(words) for words in sorted(HYPOTHETICAL, key=len, reverse=True))))
-# A negation turns a warning into its opposite ("no covenant breach was reported"): refused as
-# whole words, failing closed.
-# "t" is what a contraction leaves once the words are split ("didn't" -> "didn t"); a list can
-# never be complete, so the agent's reading stays the real control (ADR 0003).
-NEGATIONS = ("no", "not", "nil", "without", "never", "none", "absence", "free of", "t", "cannot",
-             "neither", "nor", "zero", "nobody")
-_NEGATION = re.compile(r"\b(?:{})\b".format("|".join(
-    re.escape(words) for words in sorted(NEGATIONS, key=len, reverse=True))))
 MAX_GIVEN = 30
 ITEM_KEYS = ("agency", "category", "quote", "source_url", "fetched_at")
 _FOUND_KEYS = {"status"} | set(ITEM_KEYS)
@@ -89,63 +70,12 @@ TITLE = "Warnings stated by the agencies"
 
 # --- reading a quote ---------------------------------------------------------------------------
 
-def _plain(text):
-    """The quote with accents taken off (NFKD, combining marks dropped), or None when it is not
-    plain text: a line break, a control or format character, or a letter or digit that is not
-    ASCII (a look-alike letter, another script)."""
-    if any(unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") for c in text):
-        return None
-    bare = "".join(c for c in unicodedata.normalize("NFKD", text)
-                   if unicodedata.category(c) != "Mn")
-    if any(not c.isascii() and unicodedata.category(c)[0] in "LN" for c in bare):
-        return None
-    return bare
-
-
-def _words(bare):
-    """The quote as News reads a headline: casefolded, punctuation, symbols and spaces as one
-    space."""
-    bare = bare.casefold()
-    bare = "".join(" " if unicodedata.category(c)[0] in "PSZC" else c for c in bare)
-    return " ".join(bare.split())
-
-
-# The guards every quoted fact of this kind shares (analyze/issuer_filings.py reads quotes the
-# same way): plain_words, PLAIN_TEXT_FAULT and statement_fault.
-PLAIN_TEXT_FAULT = ("the quote must be plain text: one line, no control characters, and plain "
-                    "letters (accents are fine, other scripts and look-alike letters are not)")
-
-
-def plain_words(quote):
-    """The quote as News reads a headline (accents off, casefolded, punctuation as spaces), or
-    None when it is not plain one-line text."""
-    bare = _plain(quote) if isinstance(quote, str) else None
-    return None if bare is None else _words(bare)
-
-
-def statement_fault(words, what="the weakness"):
-    """Why the quote (read by plain_words) is not a present or past statement of fact: a
-    hypothetical or rating-sensitivity word, or a negation, as whole words; else None. what
-    names the thing the quote must state."""
-    found = _HYPOTHETICAL.search(words)
-    if found:
-        return ("the quote holds {!r}, a hypothetical or rating-sensitivity word: quote only a "
-                "present or past statement of fact, never a rating sensitivity or a condition"
-                .format(found.group()))
-    negated = _NEGATION.search(words)
-    if negated:
-        return ("the quote holds {!r}, a negation (no, not, nil, without, never, none, absence, "
-                "free of): quote only a sentence that states {} itself, never one that says it "
-                "is absent".format(negated.group(), what))
-    return None
-
-
 def quote_fault(category, quote):
     """Why the quote cannot be a warning of this category (a sentence), or None."""
-    words = plain_words(quote)
+    words = quoted.plain_words(quote)
     if words is None:
-        return PLAIN_TEXT_FAULT
-    fault = statement_fault(words)
+        return quoted.PLAIN_TEXT_FAULT
+    fault = quoted.statement_fault(words)
     if fault:
         return fault
     for skip in _NOT_COUNTED.get(category, ()):
@@ -250,7 +180,7 @@ def check_warnings(given, ratings, run_day):
     def check(at_one):
         at, one = at_one
         checked = _check_item(one, at, current, run_day)
-        key = (checked["agency"], checked["category"], _words(_plain(checked["quote"])))
+        key = (checked["agency"], checked["category"], quoted.plain_words(checked["quote"]))
         if key in seen:
             raise FactsError("The facts file stated_warnings[{}] gives the same agency, category "
                              "and quote twice. Give each once.".format(at))

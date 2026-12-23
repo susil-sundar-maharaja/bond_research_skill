@@ -13,6 +13,10 @@ The legal entity that borrowed the money through a Bond. The Issuer's health is 
 **Agent-found**
 A data value the agent obtained rather than a script parsing it: read in a browser, found by web search, or pasted by the Reader from the source page. It is always labelled as such and shown with its source link and exact quoted text.
 
+**Quoted fact**
+An Agent-found fact the report shows as its source's exact words: a Stated warning, an Issuer filing, a Group company's relation or warning, a News headline. Every one is read the same way: plain one-line text (accents off, no look-alike letters), casefolded with punctuation as spaces, and refused when it holds a hypothetical or rating-sensitivity word or a negation. Its required words are checked by words, never by meaning.
+_Avoid_: evidence (too broad), claim
+
 **Rating**
 The current symbol, outlook and watch status one rating agency has given one Bond or instrument. Shown exactly as published, never merged across agencies.
 

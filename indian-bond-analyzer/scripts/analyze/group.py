@@ -33,7 +33,7 @@ rules and refuses the rest with a message for the agent.
   refused (never guessed).
 - warnings: {category, quote, date, source_url (a rating agency, NSE or BSE), fetched_at}, the
   quote holding the category's REQUIRED words and passing the guards of the stated warnings
-  (stated_warnings.plain_words and statement_fault: plain one-line text, no condition or
+  (quoted.plain_words and statement_fault: plain one-line text, no condition or
   rating-sensitivity word, no negation); the text screen refuses advice. A warning that names
   the Issuer is kept here, marked about_issuer: a Stated warning needs the Issuer's own current
   rationale (ADR 0003), and this one is in a group company's source.
@@ -48,7 +48,7 @@ import urllib.parse
 
 import bundle
 import clock
-from analyze import (agencies, facts, issuer_filings, news, outlook, part, rating_reader,
+from analyze import (agencies, facts, issuer_filings, news, outlook, part, quoted, rating_reader,
                      resolve, stated_warnings)
 from analyze.facts import FactsError
 
@@ -132,9 +132,9 @@ STATES = ("found", "not_found", "not_checked")
 # --- names -------------------------------------------------------------------------------------
 
 def _text(quote):
-    """A quote as names are looked for in it: plain words (stated_warnings.plain_words), "and"
+    """A quote as names are looked for in it: plain words (quoted.plain_words), "and"
     dropped (so "&" and "and" are the same), or None when it is not plain one-line text."""
-    words = stated_warnings.plain_words(quote) if isinstance(quote, str) else None
+    words = quoted.plain_words(quote) if isinstance(quote, str) else None
     return None if words is None else " ".join(w for w in words.split() if w != "and")
 
 
@@ -383,14 +383,6 @@ def _allowed(found, entity, anchor):
     return allowed
 
 
-def _starts(stems):
-    return re.compile("|".join(r"\b" + re.escape(stem) for stem in stems))
-
-
-_GROUPS = {category: tuple(_starts(group) for group in groups)
-           for category, groups in REQUIRED.items()}
-
-
 def _issuer(fields):
     entry = fields.get("issuer_name") if isinstance(fields, dict) else None
     if isinstance(entry, dict) and entry.get("status") in bundle.HAS_VALUE:
@@ -530,17 +522,7 @@ def _check_rating(raw, where, run_day, own):
 
 def quote_fault(category, quote):
     """Why the quote cannot be a group warning of this category (a sentence), or None."""
-    words = stated_warnings.plain_words(quote)
-    if words is None:
-        return stated_warnings.PLAIN_TEXT_FAULT
-    fault = stated_warnings.statement_fault(words, "the event")
-    if fault:
-        return fault
-    if not all(group.search(words) for group in _GROUPS[category]):
-        need = " plus ".join("one of " + "/".join(group) if len(group) > 1 else repr(group[0])
-                             for group in REQUIRED[category])
-        return "a {} quote must hold {}".format(category, need)
-    return None
+    return quoted.event_fault(category, quote, REQUIRED[category])
 
 
 def _check_warning(raw, where, run_day):
@@ -639,7 +621,7 @@ def _check_entity(raw, at, run_day, own):
             where))
     warnings = [_check_warning(one, "{}.warnings[{}]".format(where, n), run_day)
                 for n, one in enumerate(_list(raw, "warnings", where, MAX_WARNINGS))]
-    keys = [(one["date"], stated_warnings.plain_words(one["quote"])) for one in warnings]
+    keys = [(one["date"], quoted.plain_words(one["quote"])) for one in warnings]
     if len(set(keys)) != len(keys):
         raise FactsError("{}.warnings gives the same quote on the same date twice.".format(where))
     return dict({key: raw[key] for key in ENTITY_KEYS}, via=via, entity_quote=entity_quote,
@@ -668,8 +650,8 @@ def _check_relation(one, at, by_name, forms):
     where = "The facts file {}[{}].relation_quote".format(KEY, at)
     text = _text(one["relation_quote"])
     if text is None:
-        raise FactsError("{}: {}.".format(where, stated_warnings.PLAIN_TEXT_FAULT))
-    fault = stated_warnings.statement_fault(text, "the relation")
+        raise FactsError("{}: {}.".format(where, quoted.PLAIN_TEXT_FAULT))
+    fault = quoted.statement_fault(text, "the relation")
     if fault:
         raise FactsError("{}: {}.".format(where, fault))
     past = _PAST.search(text)

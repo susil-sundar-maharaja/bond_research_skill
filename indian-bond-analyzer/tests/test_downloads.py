@@ -63,12 +63,102 @@ class DownloadsTest(unittest.TestCase):
                                             os.path.join(self.folder, "b.pdf")])
         self.assertEqual(os.listdir(self.source), [])
 
-    def test_a_named_file_from_elsewhere_is_moved_too(self):
-        other = self.save("c.pdf", folder=self.root)
-        code, out, _ = self.run_cli(ISIN, other)
+    def test_a_named_file_from_elsewhere_is_copied_and_the_original_stays(self):
+        other = self.save("c.pdf", "reader bytes", folder=self.root)
+        code, out, err = self.run_cli(ISIN, other)
         self.assertEqual(code, 0)
         self.assertEqual(out.strip(), os.path.join(self.folder, "c.pdf"))
-        self.assertFalse(os.path.exists(other))
+        with open(other) as f:
+            self.assertEqual(f.read(), "reader bytes")
+        with open(os.path.join(self.folder, "c.pdf")) as f:
+            self.assertEqual(f.read(), "reader bytes")
+        self.assertIn("Copied; the original is still at {}".format(other), err)
+
+    def test_a_named_file_with_the_same_bytes_already_there_is_not_copied_again_or_deleted(self):
+        other = self.save("c.pdf", "same", folder=self.root)
+        self.run_cli(ISIN, other)
+        code, out, err = self.run_cli(ISIN, other)
+        self.assertEqual(code, 0)
+        self.assertEqual(os.listdir(self.folder), ["c.pdf"])
+        self.assertTrue(os.path.isfile(other))
+        self.assertNotIn("Copied;", err)  # nothing new was copied
+        self.assertIn("Already copied; the original is still at {}".format(other), err)
+
+    def test_the_same_file_named_twice_is_collected_once(self):
+        other = self.save("c.pdf", folder=self.root)
+        code, out, err = self.run_cli(ISIN, other, other)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(os.listdir(self.folder), ["c.pdf"])
+        self.assertEqual(len(out.splitlines()), 1)
+        self.assertTrue(os.path.isfile(other))
+
+    def test_a_file_named_that_is_in_the_skills_own_folder_is_collected_once(self):
+        mine = self.save("a.pdf")
+        code, out, err = self.run_cli(ISIN, mine, mine)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(out.strip(), os.path.join(self.folder, "a.pdf"))
+        self.assertEqual(os.listdir(self.source), [])
+
+    def test_a_missing_file_named_in_the_skills_own_folder_is_one_line_and_exit_1(self):
+        mine = self.save("a.pdf")
+        typo = os.path.join(self.source, "typo.pdf")
+        code, out, err = self.run_cli(ISIN, typo)
+        self.assertEqual(code, 1)
+        self.assertEqual(err.strip(), "Not a file, so not copied: {}".format(typo))
+        self.assertEqual(out.strip(), os.path.join(self.folder, "a.pdf"))
+        self.assertFalse(os.path.exists(mine))
+
+    def test_an_old_file_named_from_the_skills_own_folder_is_cleaned_not_collected(self):
+        mine = self.save("a.pdf")
+        self.age(mine, hours=3)
+        code, out, _ = self.run_cli(ISIN, mine)
+        self.assertEqual((code, out), (0, ""))  # old leftovers are cleaned, not collected
+
+    def test_a_file_that_cannot_be_moved_is_one_line_and_the_others_still_are(self):
+        self.save("a.pdf", "1")
+        self.save("b.pdf", "2")
+        real = downloads._move
+
+        def flaky(source, folder, copy=False):
+            if source.endswith("a.pdf"):
+                raise OSError(13, "denied")
+            return real(source, folder, copy)
+
+        with mock.patch.object(downloads, "_move", flaky):
+            code, out, err = self.run_cli(ISIN)
+        self.assertEqual(code, 1)
+        self.assertEqual(out.strip(), os.path.join(self.folder, "b.pdf"))
+        self.assertEqual(len([l for l in err.splitlines() if "a.pdf" in l]), 1)
+        self.assertNotIn("Traceback", err)
+
+    def test_an_old_leftover_that_cannot_be_deleted_is_one_line_and_exit_1(self):
+        self.age(self.save("old.pdf"), hours=3)
+        self.save("b.pdf")
+        with mock.patch.object(os, "remove", side_effect=OSError(13, "denied")):
+            code, out, err = self.run_cli(ISIN)
+        self.assertEqual(code, 1)
+        self.assertIn("old.pdf", err)
+        self.assertEqual(out.strip(), os.path.join(self.folder, "b.pdf"))
+
+    def test_a_linked_browser_folder_is_left_alone(self):
+        real = os.path.join(self.root, "real")
+        os.mkdir(real)
+        keep = self.save("a.pdf", folder=real)
+        old = self.save("old.pdf", folder=real)
+        self.age(old, hours=3)
+        os.rmdir(self.source)
+        os.symlink(real, self.source)
+        code, out, _ = self.run_cli(ISIN)
+        self.assertEqual((code, out), (0, ""))
+        self.assertTrue(os.path.isfile(keep))
+        self.assertTrue(os.path.isfile(old))
+
+    def test_a_file_exactly_two_hours_old_is_kept(self):
+        path = self.save("a.pdf")
+        now = os.path.getmtime(path) + 2 * 3600
+        with mock.patch.object(downloads.time, "time", return_value=now):
+            code, out, _ = self.run_cli(ISIN)
+        self.assertEqual((code, out.strip()), (0, os.path.join(self.folder, "a.pdf")))
 
     def test_a_file_named_again_when_it_is_already_there_is_kept(self):
         self.save("a.pdf")
