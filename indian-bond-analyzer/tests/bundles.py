@@ -32,7 +32,10 @@ def empty_sections():
         "issuer_filings": {"state": "not_checked", "as_of": "2026-12-17", "items": [],
                            "checked": None},
         "group_entities": {"state": "not_checked", "as_of": "2026-12-17", "entities": [],
-                           "checked": None},
+                           "checked": None, "lists": [], "more": [],
+                           "parent_checked": None},
+        "earlier_bonds": {"state": "not_checked", "as_of": "2026-12-17", "bonds": [],
+                          "complete": None, "checked": None},
         "financials": {"applies": False, "issuer_type": None, "period_end": None,
                        "period_label": None, "as_of": None, "metrics": []},
         "issue_purpose": {

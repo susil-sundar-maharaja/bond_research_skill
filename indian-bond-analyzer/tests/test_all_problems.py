@@ -225,8 +225,8 @@ class ReviewFindingsTest(Harness):
         url = "https://connect.acuite.in/fcompany-details/EXAMPLE/9th_Mar_26"
         found["rating_pages"] = {"acuite": url}
         found["ratings"].pop("acuite", None)
-        found["searches"] = [one for one in found["searches"]
-                             if "acuite" not in one["looked_at"]]
+        found["searches"] = [one for one in found["searches"]  # a group company's search stays
+                             if "acuite" not in one["looked_at"] or one["topic"] == "group_ratings"]
         found["ratings"]["crisil"]["rating"]["quote"] = "x" * 301
         listed, err = self.problems(found)
         self.assertEqual(listed, [], err)  # the one problem, and no ask beside it

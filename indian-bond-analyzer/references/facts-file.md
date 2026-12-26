@@ -24,7 +24,7 @@ A complete file is in `references/example-facts.json`. Each JSON block below is 
 
 ## fields: the Bond facts
 
-`"fields": {name: field}`. The names are `issuer_name` (text), `issuer_business` (`bank`, `hfc`, `nbfc` or `other`), `issuer_ownership` (`government` or `private`), `coupon` (text, for example `7.90% p.a.`), `maturity` (`YYYY-MM-DD` or `perpetual`), `security` (`secured` or `unsecured`), `listing` (`listed` or `unlisted`) and `issue_size` (text). Read them on NSDL India Bond Info; if it cannot be read, on an NSE, BSE or rating agency page about this ISIN. `not_found` only after reading NSDL or CDSL and finding nothing there. `issue_size` is the total of all tranches of the ISIN (a Bond is often issued again under the same ISIN): give it only when one sentence or row of a page states that total, or the page shows the ISIN was issued once; never add tranches up yourself. Otherwise leave it `not_checked`. A news headline that itself holds "..." cannot be quoted: leave that item out, never edit it. A quote is one unbroken piece of the page, copied character for character: never shorten a quote with "..." and never retype a figure in it. For a Government ISIN (a G-sec or State Development Loan) the business and ownership are not needed. The script works out the Issuer type from these facts; the agent never gives it.
+`"fields": {name: field}`. The names are `issuer_name` (text), `issuer_business` (`bank`, `hfc`, `nbfc` or `other`), `issuer_ownership` (`government` or `private`), `coupon` (text, for example `7.90% p.a.`), `maturity` (`YYYY-MM-DD` or `perpetual`), `security` (`secured` or `unsecured`), `listing` (`listed` or `unlisted`) and `issue_size` (text). Read them on NSDL India Bond Info; if it cannot be read, on an NSE, BSE or rating agency page about this ISIN. `not_found` only after reading NSDL or CDSL and finding nothing there. `issue_size` is the total of all tranches of the ISIN (a Bond is often issued again under the same ISIN): give it only when one sentence or row of a page states that total, or the page shows the ISIN was issued once; never add tranches up yourself. Otherwise leave it `not_checked`. When you give no `issue_size` and the Stated purpose (`issue_purpose.this_issue.issue_size`) gives this issue's size, read on NSDL, an exchange or a rating agency page, the report takes that size with the Stated purpose's source, fetch date and quote, so sections 7 and 8 show the same size; an `issue_size` you give with a value always wins; one you give as `not_found` (or leave `not_checked`) gives way to the Stated purpose's size. When the Stated purpose was read on a website Bond facts may not come from (SEBI, for example), the size is not taken as a Bond fact: section 7 and the checklist say that section 8 states it, and on which website. A news headline that itself holds "..." cannot be quoted: leave that item out, never edit it. A quote is one unbroken piece of the page, copied character for character: never shorten a quote with "..." and never retype a figure in it. For a Government ISIN (a G-sec or State Development Loan) the business and ownership are not needed. The script works out the Issuer type from these facts; the agent never gives it.
 
 ```json
 {
@@ -358,21 +358,21 @@ A quote holding a condition or a rating sensitivity as a whole word (if, could, 
           "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-one-a.pdf",
           "fetched_at": "2026-12-15",
           "status": "agent_found",
-          "quote": "EXAMPLE: interest due 2024-04-01 not paid"
+          "quote": "EXAMPLE: INE296A07RR1 interest due 2024-04-01 not paid"
         },
         "kind": {
           "value": "default",
           "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-one-a.pdf",
           "fetched_at": "2026-12-15",
           "status": "agent_found",
-          "quote": "EXAMPLE: interest due 2024-04-01 not paid"
+          "quote": "EXAMPLE: INE296A07RR1 interest due 2024-04-01 not paid"
         },
         "description": {
           "value": "Interest payment on a debenture not made on the due date",
           "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-one-a.pdf",
           "fetched_at": "2026-12-15",
           "status": "agent_found",
-          "quote": "EXAMPLE: interest due 2024-04-01 not paid"
+          "quote": "EXAMPLE: INE296A07RR1 interest due 2024-04-01 not paid"
         }
       }
     ],
@@ -473,7 +473,7 @@ If you searched and found no such filing, give an empty `issuer_filings` list an
 
 ## group_entities: group companies
 
-Other companies of the Issuer's group, each with a quote that states the relation, and their own Ratings and warnings (change 4, ADR 0007). A list of at most 10 entities, each:
+Other companies of the Issuer's group, each with a quote that states the relation, and their own Ratings and warnings (change 4, ADR 0007). Every company on a list in `group_lists` (below) is a group company already, made by the script with the relation its row states: give an item for it only to add its `ratings` or `warnings`, as `{name, ratings, warnings}` (the name as the list gives it, the legal ending may differ, but an LLP stays an LLP; no `relation`). An empty `group_entities` beside lists that name companies adds nothing. An item with a `relation_quote` works as below and wins on the relation. At most 15 companies are looked up in all (items first, then the lists' companies, the parent first); the names past that are shown in one line as not looked up. A list of at most 15 items, each:
 
 - `name`: the company's name as published (never the Issuer itself, also not under one of its `news_names` or an abbreviation a quote states for it; a name of only generic words such as "Holdings Limited" is refused).
 - `relation`: `parent`, `subsidiary`, `sister`, `holding_company` or `group_company`.
@@ -481,10 +481,13 @@ Other companies of the Issuer's group, each with a quote that states the relatio
 - `relation_quote`: one sentence verbatim (at most 300 characters, plain one-line text) that names the Issuer and this company and joins them with a relation word in one clause (a ";" ends a clause). The word (subsidiar, parent, holding compan, holdco, promoter; with no direction: sister, group compan, group entit, affiliate, associate compan, fellow subsidiar) stands after the first name with only filler between them (is, was, a, the, its, wholly owned, step down, incorporated, in, as, a legal ending, a number such as a year, or a bracketed aside such as "(IFIN)"), and the second name follows it, after "of" or right after it: "X is a wholly owned subsidiary of Y", "Y is the parent of X", "X, its holding company, Y", "X and Y are group companies". `relation` must match that direction: `subsidiary` when this company is the Issuer's child, `parent` or `holding_company` when the Issuer is its child, `sister` or `group_company` for a word with no direction. A name is its legal name (the ending such as Limited may be left out; "&" and "and" are the same; a shorter name inside a longer one does not count) or an abbreviation that a quote of this list states in brackets right after that name, as "IL&FS Financial Services Ltd. (IFIN)". With `via`, it names this company and that parent instead of the Issuer. A quote on the page of one of this company's own listed Ratings (its own rationale) may leave this company unnamed, as "at the holding companies, X", only when that page names it: in `entity_quote` or in the quote of a Rating read there. No condition, negation or past relation (formerly, former, erstwhile, ceased, earlier). A relation is never inferred from a shared name.
 - `entity_quote` (optional): the heading of the relation page, or a sentence of it, verbatim, holding this company's full name (it may also state its abbreviation in brackets). Shown in the report.
 - `relation_source_url`: a page of a rating agency, `nseindia.com`, `bseindia.com`, `sebi.gov.in` or `rbi.org.in` (an offer document is on an exchange or SEBI). It has no date window (a relation is a standing fact); `fetched_at` is the day you read it. Pages are compared without scheme, "www.", a trailing "/", fragment or tracking parameters.
-- `ratings` (optional, at most 10): long-term Ratings of this company as published, each `agency` (one of the six), `rating` (one long-term symbol), `outlook_or_watch` (as published, or null), `rating_date`, `instrument`, `source_url` (that agency's site, never a page of the Issuer's own Rating: one with all its query parameters, such as the same page with "?x=1", is the same page), `fetched_at`, `quote` (holding the rating, and the outlook or watch when given).
+- `ratings` (optional, at most 10): long-term Ratings of this company as published, each `agency` (one of the six), `rating` (one long-term symbol), `outlook_or_watch` (as published, or null), `rating_date`, `instrument`, `source_url` (that agency's site, never a page of the Issuer's own Rating: one with all its query parameters, such as the same page with "?x=1", is the same page), `fetched_at`, `quote` (holding the rating, and the outlook or watch when given). Two optional keys:
+  - `previous`: the last different Rating the same page states, earlier than `rating_date` (no 12-month limit): `{rating, outlook_or_watch, rating_date, quote}`, the quote holding that rating and outlook. The script words the change ("upgraded from ...", "downgraded from ...", "outlook was ..."; nothing when unchanged). A cut of two or more notches from it on a recognised instrument counts as a downgrade in the group only when its own date is within the 12 months.
+  - `date_kind`: `action` (the default: the date of the rating action) or `list` (the date of a list of outstanding ratings, such as India Ratings' "List of Outstanding Ratings", which states no action date; `rating_date` may then be a month, YYYY-MM). The report says "as listed in". A month is never ordered against a day in it: no cut is counted between them, and a `previous` must be dated before that month.
+  - A Rating dated before the 12 months to today is taken only when it is the newest one given of that agency for this company (give the newest one each agency publishes). The report marks it "older than 12 months" and it counts for no group signal.
 - `warnings` (optional, at most 5): each `category`, `quote`, `date`, `source_url` (a rating agency, NSE or BSE), `fetched_at`.
 
-Every `rating_date` and warning `date` is within the 12 months to today and not after it. A warning's quote holds the words of its category (each at the start of a word) and passes the guards of `stated_warnings` (no condition, rating sensitivity or negation; plain one-line text):
+Every warning `date` is within the 12 months to today, and no date is after it. A warning's quote holds the words of its category (each at the start of a word) and passes the guards of `stated_warnings` (no condition, rating sensitivity or negation; plain one-line text):
 
 | category | The quote must hold |
 |---|---|
@@ -540,6 +543,56 @@ A group company's payment delay is taken here; a payment delay or rating cut tha
 }
 ```
 
+## group_lists: the agencies' lists of the group's companies
+
+A rating agency page's own list of the companies it consolidates or combines with the company it rates (ticket 22, ADR 0007). Give one for the Issuer's own rationale on each agency that rates it (the page its Rating was read on, or its `rationale_url`), and one for the rationale of each parent or holding company with a Rating (the page of that Rating): `run.py` makes no report until each is given. A list of at most 20 pages, each:
+
+- `source_url`: a rating agency page; `fetched_at`: the day you read it.
+- `heading`: the list's heading, verbatim ("Annexure - List of entities consolidated"), or `sentence`: the sentence that names the companies, verbatim, every name in it (at most 600 characters; "Crisil Ratings has combined the business and financial risk profile of A, B and C"). Exactly one. Its words must hold "consolidat" or "combin" and state a fact (no condition or negation).
+- `rows` (at most 40): every row, as `{name, rationale}`: the company's name as the page gives it and its rationale for consolidation verbatim, or null when the cell is blank (always null for a sentence). Never leave out a row. The one exception: a row whose rationale states a past relation ("former subsidiary", "ceased to be a subsidiary", "until 2025", "divested") is refused, so leave that row out; an old name in brackets ("(formerly Bar Ltd)") is fine. Each row of a sentence must be named in it.
+- A page that holds no such list: `rows: []` and `saw`, the page's exact words (such as its title), with no heading or sentence. When the page is not the one the Issuer's Rating was read on, `saw` must name the Issuer.
+
+A row's name is read without a bracketed aside at its end: "Yeemak Private Limited (Issuer)", "(YPL)" or "(Rated entity)" is the Issuer, and "Zed Tools Pvt Ltd (formerly ...)" is shown as "Zed Tools Pvt Ltd". An LLP and a company of the same name are two companies; "Pvt Ltd" and "Private Limited" are the same.
+
+A list shows all its rows when it is on the page of one of the Issuer's own Ratings, has the Issuer's own row, or its heading or sentence names the Issuer; or, one hop, when it has a parent's row, its heading or sentence names a parent, or it is on the page of a parent's Rating (such a list makes no other parent). A list whose only link is rows that say "Subsidiary of <the Issuer>" (or of a parent) shows those rows alone; a rationale that merely mentions the Issuer ("Joint venture of ...", "Not a subsidiary of ...") shows nothing. Otherwise the list is refused: a shared name word is no link. Every company a list shows becomes a group company (never the Issuer itself, whose own row is skipped). Its relation is read from its row: "Subsidiary of <the Issuer>" is `subsidiary`; when the Issuer's own row says "Subsidiary of X", X is its `parent` (a group company even when it has no row). X must be one company: a full legal name with one legal ending (Limited, Ltd, Private Limited, LLP ...; "Larsen and Toubro Limited" is one) or a name or abbreviation already known; a bracket or a share after it is cut ("(YPIPL)", "(100%)"). Anything else (two names, "the Promoter Group", held-by text after a comma or ";", an unknown abbreviation) makes no parent and no company. Every other row, also a bare "Subsidiary" or "Wholly owned subsidiary" (whose subsidiary is not said), is `group_company`. When two lists give different directions, it is `group_company`. The report shows each company in one short line in section 5 and the list's words with the sources at the end.
+
+```json
+{
+  "group_lists": [
+    {
+      "source_url": "https://www.crisilratings.com/en/home/our-business/ratings/rationale/example.html",
+      "fetched_at": "2026-12-16",
+      "heading": "EXAMPLE: Annexure - List of entities consolidated",
+      "rows": [
+        {"name": "Example Securities Limited", "rationale": "Subsidiary of Bajaj Finance Limited"},
+        {"name": "Example Leasing Limited", "rationale": null}
+      ]
+    },
+    {
+      "source_url": "https://www.icra.in/Rationale/example-now",
+      "fetched_at": "2026-12-16",
+      "rows": [],
+      "saw": "Bajaj Finance Limited: rationale (no annexure of entities consolidated)"
+    }
+  ]
+}
+```
+
+## group_parent_checked: the page that shows no parent company
+
+With a stated Rating of the Issuer, `run.py` makes no report until the parent is decided: a `parent` or `holding_company` among the group companies (an item, or the Issuer's own row "Subsidiary of X" on a list), or `group_parent_checked`. Read the rationale's analytical approach (consolidated or standalone), the support it assumes, and its text on the promoters and the shareholding. Give `group_parent_checked` only when the Issuer is owned by people (its promoters) or a government, with no company above it: `status` `not_found`, `source_url` (a rating agency, NSE, BSE, SEBI or RBI page), `fetched_at`, and `saw`, the exact words of that page that name the Issuer and its owners (promoters, a family, a government) or say it has no parent or holding company. Words that state a parent ("subsidiary of", "holding company", owned by a company) are refused. It is refused beside a parent or holding company, and shown with the sources at the end. A Government bond needs none.
+
+```json
+{
+  "group_parent_checked": {
+    "status": "not_found",
+    "source_url": "https://www.crisilratings.com/en/home/our-business/ratings/rationale/example.html",
+    "fetched_at": "2026-12-16",
+    "saw": "EXAMPLE: Bajaj Finance Limited is promoted by Mr. A and his family"
+  }
+}
+```
+
 ## group_entities_checked: the page searched, when none is found
 
 If you searched and found no group company with a quoted relation, give an empty `group_entities` list and `group_entities_checked`: `status` `not_found`, with the rating agency, NSE, BSE, SEBI or RBI page you searched and the day you read it. Give it only with an empty list.
@@ -550,6 +603,99 @@ If you searched and found no group company with a quoted relation, give an empty
   "group_entities_checked": {
     "status": "not_found",
     "source_url": "https://www.crisilratings.com/en/home/our-business/ratings/rationale/example.html",
+    "fetched_at": "2026-12-16"
+  }
+}
+```
+
+## earlier_bonds: other Bonds of the Issuer, with their payments
+
+Other Bonds the Issuer issued before this one, repaid or still running, each with the payment record its pages show (ticket 22). A list of at most 20 Bonds, newest first in the report. Each:
+
+- `isin` (or null when the source gives none): a well formed ISIN in capital letters, never this Bond's own, each once. An ISIN that does not start with this Bond's first seven characters (the Issuer's own code) is kept only when the `quote` holds the Issuer's name (every word of it, as the Issuer name Bond fact gives it).
+- `issue_date`: `YYYY-MM-DD`, never after today, and before this Bond's own issue date when the Stated purpose gives it (an earlier Bond is issued before this one). There is no date window: old Bonds are the point.
+- `maturity_date`: `YYYY-MM-DD`, not before `issue_date`, or null; it may be in the future.
+- `source_url`: a page of NSDL, NSE, BSE, SEBI or a rating agency; `fetched_at`: the day you read it.
+- `quote`: the exact words of that page that show the Bond (one line, at most 300 characters, never shortened with "..."). With an `isin`, the quote holds that ISIN as a whole word, exactly as the page shows it; a quote that names no ISIN or another one is refused.
+- `payments` (optional): rows `{kind, date, quote, source_url, fetched_at}` and, when needed, `isin_quote`. `kind` is `paid`, `late` or `missed`; `date` is the date of the payment due or made, not before `issue_date` and not after today. A `paid` row is read only on a page of `nseindia.com` or `bseindia.com` (Regulation 57 filings); one dated more than 7 days after `maturity_date` is refused: give `late` when the page says the payment was late. A `late` or `missed` row is read on the pages the Default history takes. The quote holds words of its kind (a floor, never proof):
+  - `paid` needs a payment word (payment, interest, principal, coupon, redemption, repayment, instalment) and one of paid, made, timely, "on due date", "on time", repaid, redeemed. It is refused when it says unpaid, not paid, no payment, delay, default or overdue, any condition (if, could, may, any ...) or a payment still to come (will, shall, "to be paid", scheduled, payable, proposed, "is due", "falls due"). "paid on due date" is kept.
+  - `late` needs a word of a payment made or running late (delay, delayed, late, overdue, "paid after") and a payment word; `missed` needs a word of a payment not made (default, non-payment, not paid, "has not been paid", unpaid, "failed to pay", "could not be paid") and a payment word. "Paid after a delay" is late, never missed. A quote that holds both kinds of word is refused, as is any quote that says the opposite ("no delay", "has not defaulted", "without delay", "not overdue", "no default or delay") and any quote about the delay of a filing ("delay in submission of the Regulation 57(1) certificate").
+  - Which Bond: with an `isin`, the quote holds that ISIN among the ISINs it names (a filing that covers many ISINs is fine); a quote that names only other ISINs is refused. A quote that names no ISIN is kept only when the page address holds the ISIN or the row gives `isin_quote`: the exact words of the same page that hold the ISIN (plain text, shown in section 10).
+  - A `late` or `missed` row must also be in the Default history on the same date (`defaults.events`, kind `default` or `payment_delay`), else the file is refused with that instruction: the Risk score counts it there, once. One Default history event serves one Bond: when the late or missed rows of two Bonds fall on the same date and the event's words name some of them but not all, the others are refused. Remaining limit: an event that names no ISIN (or all of them) cannot be told apart and may be matched by two Bonds; the report never counts it twice, and the agent should name the ISIN in the event description.
+- `payments_checked` (optional): `{status: "not_found", source_url, fetched_at}`, a page of NSE or BSE you read for this Bond's payments that shows none. Never with `payments` rows. It must be a page about the Issuer or this Bond, not a site's front page (an address with no path is refused).
+- A Bond with neither `payments` nor `payments_checked` is Not checked. `run.py` then wants a record under `searches` with topic `earlier_bonds`, `looked_at` naming the ISIN, its result and `saw`.
+
+Give every earlier Bond you find, and check EVERY one's payments in the Issuer's Regulation 57 filings on NSE and BSE. Give `earlier_bonds_complete` too. The Bonds are shown apart (section 5), never counted in the Risk score or Data coverage, and never judged: the report never says a Bond was "paid properly".
+
+```json
+{
+  "earlier_bonds": [
+    {
+      "isin": "INE296A07RR1",
+      "issue_date": "2023-04-01",
+      "maturity_date": "2026-04-01",
+      "source_url": "https://www.indiabondinfo.nsdl.com/csqs/qs.html?isin=INE296A07RR1",
+      "fetched_at": "2026-12-16",
+      "quote": "EXAMPLE: INE296A07RR1 Bajaj Finance Limited NCD, date of allotment 01-04-2023",
+      "payments": [
+        {
+          "kind": "paid",
+          "date": "2023-10-01",
+          "quote": "EXAMPLE: Interest on the debentures paid on the due date 2023-10-01",
+          "isin_quote": "EXAMPLE: Regulation 57 certificate, INE296A07RR1 Bajaj Finance Limited NCD",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-reg57-a.pdf",
+          "fetched_at": "2026-12-16"
+        },
+        {
+          "kind": "missed",
+          "date": "2024-04-01",
+          "quote": "EXAMPLE: INE296A07RR1 interest due 2024-04-01 not paid",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-one-a.pdf",
+          "fetched_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "isin": "INE296A07RQ3",
+      "issue_date": "2021-09-15",
+      "maturity_date": null,
+      "source_url": "https://www.indiabondinfo.nsdl.com/csqs/qs.html?isin=INE296A07RQ3",
+      "fetched_at": "2026-12-16",
+      "quote": "EXAMPLE: INE296A07RQ3 Bajaj Finance Limited NCD, date of allotment 15-09-2021",
+      "payments_checked": {
+        "status": "not_found",
+        "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-reg57-b.pdf",
+        "fetched_at": "2026-12-16"
+      }
+    }
+  ],
+  "earlier_bonds_complete": true,
+  "defaults": {
+    "events": [
+      {
+        "event_date": {"value": "2024-04-01", "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-one-a.pdf", "fetched_at": "2026-12-15", "status": "agent_found", "quote": "EXAMPLE: INE296A07RR1 interest due 2024-04-01 not paid"},
+        "kind": {"value": "default", "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-one-a.pdf", "fetched_at": "2026-12-15", "status": "agent_found", "quote": "EXAMPLE: INE296A07RR1 interest due 2024-04-01 not paid"},
+        "description": {"value": "Interest payment on a debenture not made on the due date", "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-one-a.pdf", "fetched_at": "2026-12-15", "status": "agent_found", "quote": "EXAMPLE: INE296A07RR1 interest due 2024-04-01 not paid"}
+      }
+    ]
+  }
+}
+```
+
+## earlier_bonds_complete: whether the list holds every Bond
+
+`true` when the source lists no more earlier Bonds than you gave; `false` when it holds more (for example more than 20). Required with a list that is not empty, refused without one. The report says so when it is `false`. It is given in the block above.
+
+## earlier_bonds_checked: the page searched, when none is found
+
+If you searched and found no earlier Bond, give an empty `earlier_bonds` list and `earlier_bonds_checked`: `status` `not_found`, with the NSDL, NSE, BSE, SEBI or rating agency page you searched and the day you read it. Give it only with an empty list.
+
+```json
+{
+  "earlier_bonds": [],
+  "earlier_bonds_checked": {
+    "status": "not_found",
+    "source_url": "https://www.indiabondinfo.nsdl.com/csqs/qs.html?isin=INE296A07RS9",
     "fetched_at": "2026-12-16"
   }
 }
@@ -842,9 +988,9 @@ The Search record. A list of items, each with these keys (`saw` is needed for ev
 
 `saw` is the exact words that came back (3 to 300 characters, for a page read with the Issuer's name or the ISIN): the first result's title, the website's own "no results" line, or the error. Without it neither a website nor a topic counts as looked for. A website that finds nothing or fails one way (`site:` web search, or ` on ` its own search) must be tried the other way too, unless its own search found nothing. Do not give the same words for two websites: add the search words or the page title shown beside them. `payment_status`, `issuer_filings` and `issue_purpose` need a page read on NSE or BSE, or a look on both.
 
-The topics are `bond_facts`, `acuite`, `infomerics`, `crisil`, `icra`, `care`, `indiaratings`, `stated_warnings`, `default_history`, `payment_status`, `issuer_filings`, `group_entities`, `financials`, `issue_purpose` and `news`. A topic may have several items; the gap then reads "source unavailable" only when every one with its `saw` was `unavailable`. An address under `rating_pages` is recorded by the script: `read` when the page was read, also when no Rating of this Bond came out of it.
+The topics are `bond_facts`, `acuite`, `infomerics`, `crisil`, `icra`, `care`, `indiaratings`, `stated_warnings`, `default_history`, `payment_status`, `issuer_filings`, `group_entities`, `earlier_bonds`, `financials`, `issue_purpose` and `news`, and `group_ratings`. A topic may have several items; the gap then reads "source unavailable" only when every one with its `saw` was `unavailable`. An address under `rating_pages` is recorded by the script: `read` when the page was read, also when no Rating of this Bond came out of it.
 
-A topic with a gap (a fact that is `not_checked` or left out) must have at least one item, or `run.py` makes no report (exit 1) and names the topic. `stated_warnings` needs none while no current agency Rating is given. A Government bond needs only `bond_facts` and `news`. Every website on the list in SKILL.md ("Websites every run must try") needs a try as well, or no report is made: `<ISIN> on <website>` for a lookup in the website's own search, `site:<website> <Issuer name>` for a web search held to it, with any topic that fits. A website a fact is cited from needs none (NSE and BSE do, unless the address holds the ISIN). A general search counts for its topic but for no website. Record only searches you really made: the report lists all of them, and each gap shows its reason from them ("no search recorded", "a search is noted, but not what it showed", "source unavailable" or "searched, no usable fact found").
+A topic with a gap (a fact that is `not_checked` or left out) must have at least one item, or `run.py` makes no report (exit 1) and names the topic. `group_ratings` is asked for company by company instead: each group company looked up needs records, with `saw`, that name the company and together cover all six agency websites: one `<company> site:acuite.in OR site:infomerics.com OR site:crisilratings.com OR site:icra.in OR site:careratings.com OR site:indiaratings.co.in`, or several (some site:, some `<company> on <website>` when the search has no OR). They count for no website of the Issuer. A company with no Rating then reads "no long-term Rating found at the six agencies"; without them, "Not checked". When a page under `group_lists` is a group company's own rating page, its Rating must be given (`group_entities`), or one more `group_ratings` record with that page's address as `looked_at`, `result` `nothing_found` and `saw` says it states no long-term Rating. `earlier_bonds` needs one search for the list; and each listed Bond with a known ISIN that has neither `payments` nor `payments_checked` needs one more record, topic `earlier_bonds`, whose `looked_at` names its ISIN (for example `INE296A07RP5 Regulation 57 payment on bseindia.com`), with `saw`: without it the Bond reads "Not checked (no search recorded)". `stated_warnings` needs none while no current agency Rating is given. A Government bond needs only `bond_facts` and `news`. Every website on the list in SKILL.md ("Websites every run must try") needs a try as well, or no report is made: `<ISIN> on <website>` for a lookup in the website's own search, `site:<website> <Issuer name>` for a web search held to it, with any topic that fits. A website a fact is cited from needs none (NSE and BSE do, unless the address holds the ISIN). A general search counts for its topic but for no website. Record only searches you really made: the report lists all of them, and each gap shows its reason from them ("no search recorded", "a search is noted, but not what it showed", "source unavailable" or "searched, no usable fact found").
 
 ```json
 {

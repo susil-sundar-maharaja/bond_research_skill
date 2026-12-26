@@ -125,7 +125,8 @@ class MissingTest(unittest.TestCase):
     def test_every_unread_part_with_no_search_is_missing(self):
         data = cases.build("nothing_checked")
         missing = searches.missing(data["searches"], sections.parts(data), False)
-        self.assertEqual(set(missing), set(searches.TOPICS) - {"stated_warnings"})
+        # The Ratings of group companies are asked for company by company (group_lists.asks).
+        self.assertEqual(set(missing), set(searches.TOPICS) - {"stated_warnings", "group_ratings"})
         data["searches"] = [item("news")]
         self.assertNotIn("news", searches.missing(data["searches"], sections.parts(data), False))
 
@@ -225,6 +226,18 @@ class RunTest(unittest.TestCase):
                                                              "Tata Steel Limited", own)),
                                    saw="No results on " + one.name) for one in sites.SITES
                               for own in ((True,) if one.no_web_search else (True, False))]
+        code, out, err = self.call(found)
+        self.assertEqual(code, 1)  # the ICRA rationale's group list is still to read
+        self.assertIn("group_lists", err)
+        found["group_lists"] = [{"source_url": found["ratings"]["icra"]["rating"]["source_url"],
+                                 "fetched_at": "2026-12-15", "rows": [],
+                                 "saw": "Tata Steel Limited: rationale"}]
+        code, out, err = self.call(found)
+        self.assertEqual(code, 1)  # and whether it has a parent company (review of ticket 22)
+        self.assertIn("group_parent_checked", err)
+        found["group_parent_checked"] = {"status": "not_found", "source_url": found[
+            "group_lists"][0]["source_url"], "fetched_at": "2026-12-15",
+            "saw": "Tata Steel Limited: promoters and their shareholding"}
         code, out, err = self.call(found)
         self.assertEqual(code, 0, err)
         self.assertIn("Report saved:", out)

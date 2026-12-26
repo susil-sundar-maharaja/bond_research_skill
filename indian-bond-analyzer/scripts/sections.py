@@ -17,9 +17,9 @@ import types
 
 import bundle
 from fetch import Result
-from analyze import (compare, defaults, exchange_ratings, facts, financials, group, history,
-                     issuer_filings, news, purpose, ratings, resolve, risk, searches, signals,
-                     stated_warnings)
+from analyze import (compare, defaults, earlier_bonds, exchange_ratings, facts, financials, group,
+                     history, issuer_filings, news, purpose, ratings, resolve, risk, searches,
+                     signals, stated_warnings)
 
 # reads: keys of earlier sections the validator also checks against (given after its own keys).
 # parts: the section's one reading of its parts (analyze/part.py), given the section's own keys,
@@ -125,6 +125,13 @@ def _financials(context):
 
 def _issue_purpose(context):
     section, notes, warnings = purpose.collect(context.found, context.fields, context.run_day)
+    # One issue size (ticket 22 Part C): a Bond fact the agent did not give or found nothing of
+    # (or that is faulty, which is told once, there) takes the Stated purpose's own size, with its
+    # source and quote. A Bond fact with a value is the agent's own and wins.
+    size = purpose.size_fact(section)
+    if (size and "issue_size" not in context.broken
+            and context.fields["issue_size"]["status"] in ("not_checked", "not_found")):
+        context.fields["issue_size"] = size
     return {"issue_purpose": section}, notes, warnings
 
 
@@ -143,6 +150,8 @@ SECTIONS = (
     Section(("news",), news.step, news.validate, ("fields",), parts=news.parts),
     Section(("group_entities",), group.step, group.validate, ("fields", "ratings", "news"),
             parts=group.parts),
+    Section(("earlier_bonds",), earlier_bonds.step, earlier_bonds.validate,
+            ("defaults", "fields", "isin", "issue_purpose"), parts=earlier_bonds.parts),
     Section(("data_coverage", "risk"), risk.step, risk.validate),
     Section(("exchange_ratings",), exchange_ratings.step, exchange_ratings.validate, ("isin",),
             parts=exchange_ratings.parts),
@@ -194,6 +203,7 @@ def validate(data):
             if key not in data:
                 raise bundle.ContractError("Bundle: {} is missing".format(key))
         section.validate(*(data[key] for key in section.keys + section.reads))
+    purpose.check_size_tie(data["fields"], data["issue_purpose"])
 
 
 def parts(data):

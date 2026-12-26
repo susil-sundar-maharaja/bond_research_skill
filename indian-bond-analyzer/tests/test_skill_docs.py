@@ -150,6 +150,15 @@ class SkillMdTest(unittest.TestCase):
             with self.subTest(words):
                 self.assertIn(words, part)
 
+    def test_it_asks_for_every_earlier_bond_and_every_ones_payments(self):
+        start = self.text.index("`earlier_bonds`")
+        part = self.text[start:self.text.index("\n### ", start)].lower()
+        for words in ("nsdl india bond info", "nse", "bse", "outstanding debentures", "annexure",
+                      "regulation 57", "every earlier bond", "earlier_bonds_complete",
+                      "payments_checked", "defaults.events", "never say", "not counted"):
+            with self.subTest(words):
+                self.assertIn(words, part)
+
     def test_it_says_when_a_news_item_may_carry_a_signal(self):
         start = self.text.index("### News")
         part = self.text[start:self.text.index("\n## ", start)].lower()
@@ -283,13 +292,21 @@ class FactsFileFormatTest(unittest.TestCase):
                                "issuer_filings_checked": "issuer_filings",
                                "group_entities": "group_entities",
                                "group_entities_checked": "group_entities",
+                               "group_lists": "group_entities",
+                               "earlier_bonds": "earlier_bonds",
+                               "earlier_bonds_complete": "earlier_bonds",
+                               "earlier_bonds_checked": "earlier_bonds",
+                               "group_parent_checked": "group_entities",
                                "news_names": "news", "searches": "searches",
                                "exchange_ratings": "exchange_ratings"}[key]
                     self.assertNotEqual(data[section], baseline[section], key)
         self.assertEqual(seen, {"fields", "rating_pages", "ratings", "rating_history",
                                 "trust_signals", "stated_warnings", "issuer_filings",
                                 "issuer_filings_checked", "group_entities",
-                                "group_entities_checked", "defaults", "financials",
+                                "group_entities_checked", "group_lists",
+                                "group_parent_checked", "defaults",
+                                 "earlier_bonds", "earlier_bonds_complete",
+                                 "earlier_bonds_checked", "financials",
                                 "issue_purpose", "news", "news_names",
                                 "exchange_ratings", "searches"})
 

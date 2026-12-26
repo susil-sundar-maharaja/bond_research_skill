@@ -181,21 +181,21 @@
           "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-one-a.pdf",
           "fetched_at": "2026-12-15",
           "status": "agent_found",
-          "quote": "EXAMPLE: interest due 2024-04-01 not paid"
+          "quote": "EXAMPLE: INE296A07RR1 interest due 2024-04-01 not paid"
         },
         "kind": {
           "value": "default",
           "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-one-a.pdf",
           "fetched_at": "2026-12-15",
           "status": "agent_found",
-          "quote": "EXAMPLE: interest due 2024-04-01 not paid"
+          "quote": "EXAMPLE: INE296A07RR1 interest due 2024-04-01 not paid"
         },
         "description": {
           "value": "Interest payment on a debenture not made on the due date",
           "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-one-a.pdf",
           "fetched_at": "2026-12-15",
           "status": "agent_found",
-          "quote": "EXAMPLE: interest due 2024-04-01 not paid"
+          "quote": "EXAMPLE: INE296A07RR1 interest due 2024-04-01 not paid"
         }
       }
     ],
@@ -327,6 +327,78 @@
       }
     ]
   },
+  "group_entities": [
+    {
+      "name": "Bajaj Finserv Limited",
+      "relation": "holding_company",
+      "relation_quote": "EXAMPLE: Bajaj Finance Limited is a subsidiary of Bajaj Finserv Limited",
+      "relation_source_url": "https://www.crisilratings.com/en/rationale/example-now.html",
+      "fetched_at": "2026-12-16"
+    }
+  ],
+  "group_lists": [
+    {
+      "source_url": "https://www.crisilratings.com/en/rationale/example-now.html",
+      "fetched_at": "2026-12-16",
+      "rows": [],
+      "saw": "Bajaj Finance Limited: rating rationale (no list of consolidated entities)"
+    },
+    {
+      "source_url": "https://www.icra.in/Rationale/example-now",
+      "fetched_at": "2026-12-16",
+      "rows": [],
+      "saw": "Bajaj Finance Limited: rationale (no annexure of entities consolidated)"
+    }
+  ],
+  "earlier_bonds": [
+    {
+      "isin": "INE296A07RR1",
+      "issue_date": "2023-04-01",
+      "maturity_date": "2026-04-01",
+      "source_url": "https://www.indiabondinfo.nsdl.com/csqs/qs.html?isin=INE296A07RR1",
+      "fetched_at": "2026-12-16",
+      "quote": "EXAMPLE: INE296A07RR1 Bajaj Finance Limited NCD, date of allotment 01-04-2023",
+      "payments": [
+        {
+          "kind": "paid",
+          "date": "2023-10-01",
+          "quote": "EXAMPLE: Interest on the debentures paid on the due date 2023-10-01",
+          "isin_quote": "EXAMPLE: Regulation 57 certificate, INE296A07RR1 Bajaj Finance Limited NCD",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-reg57-a.pdf",
+          "fetched_at": "2026-12-16"
+        },
+        {
+          "kind": "missed",
+          "date": "2024-04-01",
+          "quote": "EXAMPLE: INE296A07RR1 interest due 2024-04-01 not paid",
+          "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-one-a.pdf",
+          "fetched_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "isin": "INE296A07RQ3",
+      "issue_date": "2021-09-15",
+      "maturity_date": "2024-09-15",
+      "source_url": "https://www.indiabondinfo.nsdl.com/csqs/qs.html?isin=INE296A07RQ3",
+      "fetched_at": "2026-12-16",
+      "quote": "EXAMPLE: INE296A07RQ3 Bajaj Finance Limited NCD, date of allotment 15-09-2021",
+      "payments_checked": {
+        "status": "not_found",
+        "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/example-reg57-b.pdf",
+        "fetched_at": "2026-12-16"
+      }
+    },
+    {
+      "isin": "INE296A07RP5",
+      "issue_date": "2019-02-01",
+      "maturity_date": null,
+      "source_url": "https://www.indiabondinfo.nsdl.com/csqs/qs.html?isin=INE296A07RP5",
+      "fetched_at": "2026-12-16",
+      "quote": "EXAMPLE: INE296A07RP5 Bajaj Finance Limited NCD, date of allotment 01-02-2019"
+    }
+  ],
+  "earlier_bonds_complete": false,
   "searches": [
     {
       "topic": "acuite",
@@ -467,6 +539,27 @@
       "searched_at": "2026-12-16",
       "result": "unavailable",
       "saw": "This site can't be reached"
+    },
+    {
+      "topic": "earlier_bonds",
+      "looked_at": "INE296A07RP5 payment Regulation 57 on bseindia.com",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "No records found for INE296A07RP5"
+    },
+    {
+      "topic": "earlier_bonds",
+      "looked_at": "Bajaj Finance Limited debentures on indiabondinfo.nsdl.com",
+      "searched_at": "2026-12-16",
+      "result": "read",
+      "saw": "Bajaj Finance Limited: 3 bonds listed (indiabondinfo.nsdl.com)"
+    },
+    {
+      "topic": "group_ratings",
+      "looked_at": "Bajaj Finserv Limited site:acuite.in OR site:infomerics.com OR site:crisilratings.com OR site:icra.in OR site:careratings.com OR site:indiaratings.co.in",
+      "searched_at": "2026-12-16",
+      "result": "nothing_found",
+      "saw": "Your search - Bajaj Finserv Limited - did not match any documents"
     }
   ]
 }

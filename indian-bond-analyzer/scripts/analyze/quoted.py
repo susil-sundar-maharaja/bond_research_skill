@@ -9,6 +9,8 @@ group, news) keep what is their own (categories, words, dates, sources) and read
 - statement_fault: the quote states a present or past fact. A word of HYPOTHETICAL (a condition or
   a rating sensitivity, as a whole word; "may" too, except as the month before a year) or of
   NEGATIONS (as a whole word, failing closed) is refused.
+- hypothetical_fault: only the hypothetical half of statement_fault, for a quote whose event is
+  itself a non-payment ("not paid", which a negation check would refuse).
 - groups_fault: the quote holds one word of every group of required words, each at the start of
   a word ("rbi" inside "turbine" does not count): a floor, never proof of meaning.
 - event_fault: those three in that order, for a quote that states an event.
@@ -68,15 +70,25 @@ def plain_words(quote):
     return None if bare is None else _words(bare)
 
 
-def statement_fault(words, what="the weakness"):
-    """Why the quote (read by plain_words) is not a present or past statement of fact: a
-    hypothetical or rating-sensitivity word, or a negation, as whole words; else None. what
-    names the thing the quote must state."""
+def hypothetical_fault(words):
+    """Why the quote (read by plain_words) is not a present or past statement of fact because
+    it holds a hypothetical or rating-sensitivity word, as a whole word; else None. A negation
+    is not looked at: for a quote whose event is itself a non-payment ("not paid")."""
     found = _HYPOTHETICAL.search(words)
     if found:
         return ("the quote holds {!r}, a hypothetical or rating-sensitivity word: quote only a "
                 "present or past statement of fact, never a rating sensitivity or a condition"
                 .format(found.group()))
+    return None
+
+
+def statement_fault(words, what="the weakness"):
+    """Why the quote (read by plain_words) is not a present or past statement of fact: a
+    hypothetical or rating-sensitivity word, or a negation, as whole words; else None. what
+    names the thing the quote must state."""
+    hypothetical = hypothetical_fault(words)
+    if hypothetical:
+        return hypothetical
     negated = _NEGATION.search(words)
     if negated:
         return ("the quote holds {!r}, a negation (no, not, nil, without, never, none, absence, "

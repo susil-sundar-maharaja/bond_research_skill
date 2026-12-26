@@ -50,6 +50,7 @@ import re
 import sys
 import tempfile
 import unicodedata
+import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -57,9 +58,10 @@ if HERE not in sys.path:
 
 import bundle  # noqa: E402
 import sections  # noqa: E402
-from analyze import (agencies, defaults, exchange_ratings, facts, figures, group,  # noqa: E402
-                     issuer_filings, news, part, purpose, purpose_classes, resolve, risk, screen, searches, sites,
-                     signals, stated_warnings)
+from analyze import (agencies, defaults, earlier_bonds, exchange_ratings, facts,  # noqa: E402
+                     figures, group, group_lists, issuer_filings, news, part, purpose,
+                     purpose_classes, resolve, risk, screen, searches, sites, signals,
+                     stated_warnings)
 
 DISCLAIMER = os.path.join(os.path.dirname(HERE), "DISCLAIMER.md")
 NOT_STATED = "Not stated"
@@ -89,11 +91,27 @@ ISSUER_FILINGS_NOTE = ("These are the Issuer's filings on NSE or BSE, and orders
                        "filed, not judged.")
 # For a group company that is shown, with nothing given on its Ratings or warnings.
 NONE_GIVEN = "Not checked (none given)"
+# A group company whose search of all six agencies found no Rating (ticket 22).
+NO_GROUP_RATING = "no long-term Rating found at the six agencies"
 # Change 4 (2026-12-19): the one fixed line over the group companies (ADR 0007).
-GROUP_NOTE = ("These are other companies of the Issuer's group, each shown with a quote that "
-              "states how it is related to the Issuer. Their Ratings and warnings are about "
-              "those other companies, quoted from their own sources. The group evidence does "
-              "not say this Issuer will or will not pay.")
+GROUP_NOTE = ("These are other companies of the Issuer's group, each shown with the source "
+              "that states how it is related to the Issuer: a quote, or a rating agency's list "
+              "of the companies it consolidates or combines (their words are given with the "
+              "sources at the end). Their Ratings and warnings are about those other companies, "
+              "quoted from their own sources. The group evidence does not say this Issuer will "
+              "or will not pay.")
+# Ticket 22 Part B: the fixed lines over the earlier Bonds of the Issuer.
+EARLIER_BONDS_NOTE = ("These are other Bonds the Issuer issued before this one, as a depository, "
+                      "an exchange, SEBI or a rating agency lists them. A late or missed payment "
+                      "is also in the Default history above, where the Risk score counts it; "
+                      "nothing here is counted in the Risk score or Data coverage.")
+EARLIER_BONDS_KINDS_NOTE = ("Paid, Late and Missed are as the filing states, Agent-found from the "
+                            "linked page; the fetch dates and exact words are at the end of the "
+                            "report.")
+EARLIER_BONDS_PAYMENTS_NOTE = ("A missing payment record does not show that a payment was made or "
+                               "missed.")
+EARLIER_BONDS_MORE = ("The source lists more earlier Bonds than are shown here: check its full "
+                      "list.")
 # Change 5 (2026-12-19): the one fixed line over News when a headline carries a signal (ADR 0006).
 NEWS_SIGNALS_NOTE = ("A news signal is counted from the words of the headline, as the outlet "
                      "published it; it is not a judgement of the news.")
@@ -241,9 +259,11 @@ def _issuer_name(data):
 
 
 def _cited_for_bond(data):
-    """The addresses cited for this Bond and its Issuer. The group companies' pages are left out:
-    they are about other companies, so they are no try of a website for this Bond."""
-    return tuple(url for key, parts in sections.parts(data).items() if key != "group_entities"
+    """The addresses cited for this Bond and its Issuer. The group companies' pages and the
+    earlier Bonds' pages are left out: they are about other companies and other Bonds, so they
+    are no try of a website for this Bond."""
+    return tuple(url for key, parts in sections.parts(data).items()
+                 if key not in ("group_entities", "earlier_bonds")
                  for one in parts for url, _ in one.sources)
 
 
@@ -650,13 +670,14 @@ def _defaults(data):
                         "Payment-status disclosures",
                         (("due_date", "Due date"), ("status", "Status as filed")),
                         "No filing exists.", _why(data, "payment_status"))
-    return out + _issuer_filings(data) + _group_companies(data)
+    return out + _issuer_filings(data) + _earlier_bonds(data) + _group_companies(data)
 
 
-def _counted(found, item, at):
-    """The "Counted as" words of the group signals one Rating or warning carries."""
+def _counted(found, item, *at):
+    """The "Counted as" words of the group signals the Ratings or warnings at these places
+    carry, each once."""
     names = [part.reader_name(group.SIGNAL_NAMES, one["signal"]) for one in found
-             if one["item"] == item and one["at"] == at]
+             if one["item"] == item and one["at"] in at]
     return "".join(" Counted as: {}.".format(name) for name in dict.fromkeys(names))
 
 
@@ -670,41 +691,192 @@ def _group_companies(data):
         one = _parts(data, "group_entities")["group_entities"]
         return out + ["- {}: Not found. {}; no group company is named there.".format(
             title, _checked(one.sources)), ""]
-    every = group.signals(section)
+    return out + group_lines(data) + [""]
+
+
+_SITE_NAMES = (("bseindia.com", "BSE"), ("nseindia.com", "NSE"), ("nseindia.in", "NSE"),
+               ("sebi.gov.in", "SEBI"))
+
+
+def _site_name(url):
+    """A short name for a link: BSE, NSE, SEBI, NSDL, a rating agency's name, else its host."""
+    for host, name in _SITE_NAMES:
+        if facts.on_sites(url, (host,)):
+            return name
+    registry = facts.registry_name(url)
+    if registry:
+        return registry
+    for agency in agencies.all_keys():
+        if facts.on_sites(url, agencies.domains(agency)):
+            return _name(agency)
+    return (urllib.parse.urlsplit(url).hostname or url).removeprefix("www.")
+
+
+def _short_link(url):
+    """A short Markdown link with the site's name as its text. The fetch date and the exact words
+    are in section 10 (earlier_bonds_words), under the same address."""
+    return "[{}]({})".format(_site_name(url), url)
+
+
+def _payment_record(data, one):
+    """The Payment record cell of an earlier Bond, short: its rows with the same kind and date
+    merged (Paid 2025-03-01 ([BSE](...))), or Not found with the page checked, or Not checked with
+    its reason."""
+    if one["payments"]:
+        merged = {}
+        for row in one["payments"]:
+            merged.setdefault((row["kind"], row["date"]), []).append(row["source_url"])
+        return "; ".join("{} {} ({})".format(
+            part.reader_name(earlier_bonds.KIND_NAMES, kind), day,
+            ", ".join(_short_link(url) for url in dict.fromkeys(urls)))
+            for (kind, day), urls in merged.items())
+    if one["payments_checked"]:
+        return "Not found: no payment record on {}".format(
+            _short_link(one["payments_checked"]["source_url"]))
+    return earlier_bonds.unchecked_reason(one, data["searches"])
+
+
+def _earlier_bonds(data):
+    title = earlier_bonds.TITLE
+    out = ["#### " + title, "", EARLIER_BONDS_NOTE, ""]
+    section = data["earlier_bonds"]
+    if section["state"] == "not_checked":
+        return out + ["- {}: {}.".format(title, _why(data, "earlier_bonds")), ""]
+    if section["state"] == "not_found":
+        one = _parts(data, "earlier_bonds")["earlier_bonds"]
+        return out + ["- {}: Not found. {}; no earlier Bond is listed there.".format(
+            title, _checked(one.sources)), ""]
+    out += [EARLIER_BONDS_KINDS_NOTE, "",
+            "| Bond (ISIN) | Issued | Matures | Payments | Source |", "|---|---|---|---|---|"]
+    for one in section["bonds"]:
+        out.append("| {} | {} | {} | {} | {} |".format(
+            one["isin"] or "ISIN not stated", one["issue_date"],
+            one["maturity_date"] or NOT_STATED, _cell(_payment_record(data, one)),
+            _short_link(one["source_url"])))
+    out += ["", EARLIER_BONDS_PAYMENTS_NOTE]
+    if section["complete"] is False:
+        out.append(EARLIER_BONDS_MORE)
+    return out + [""]
+
+
+def earlier_bonds_words(data):
+    """Section 10's compact place for what section 5's short table leaves out (rules.md rule 4):
+    for each Bond and payment its link, fetch date and exact quote, and the words that show the
+    ISIN where the payment page does not carry it."""
+    out = []
+    for one in data["earlier_bonds"]["bonds"]:
+        name = one["isin"] or "Bond issued {}".format(one["issue_date"])
+        out.append("- {}, listed: {}. {}.".format(
+            name, _quote(one["quote"]), _links([(one["source_url"], one["fetched_at"])])))
+        for row in one["payments"]:
+            held = " Words of the same page that hold the ISIN: {}.".format(
+                _quote(row["isin_quote"])) if row.get("isin_quote") else ""
+            out.append("- {}, {} {}: {}.{} {}.".format(
+                name, part.reader_name(earlier_bonds.KIND_NAMES, row["kind"]).lower(),
+                row["date"], _quote(row["quote"]), held,
+                _links([(row["source_url"], row["fetched_at"])])))
+        if one["payments_checked"]:
+            page = one["payments_checked"]
+            out.append("- {}, payment record: no record found on {}.".format(
+                name, _links([(page["source_url"], page["fetched_at"])])))
+    return out
+
+
+def _links(pairs):
+    return "; ".join("<{}> (fetched {})".format(url, _day(fetched))
+                     for url, fetched in dict.fromkeys(pairs))
+
+
+def _group_rating(row, since):
+    """One group Rating in a few words: agency, symbol (outlook), date, whether it is older
+    than the 12 months (since), the script's change note (group.change_words)."""
+    change = group.change_words(row)
+    return "{}{} by {}, {} {}{}{}".format(
+        row["rating"], " ({})".format(row["outlook_or_watch"]) if row["outlook_or_watch"] else "",
+        _name(row["agency"]), "as listed in" if row.get("date_kind") == "list" else "dated",
+        row["rating_date"], ", older than 12 months" if group.is_older(row, since) else "",
+        ", " + change if change else "")
+
+
+def group_lines(data):
+    """Section 5's lines of a found group (ticket 22): one short line per company (name,
+    relation, Ratings with date and change note, or whether a search found none, source links,
+    Agent-found, what is counted), a line of its own for each warning, one line naming the
+    companies past the limit. The quotes behind them are in section 10 (group_words)."""
+    section = data["group_entities"]
+    every, out, since = group.signals(section), [], group.window_start(section)
     for entity in section["entities"]:
         found = [one for one in every if one["entity"] == entity["name"]]
         how = part.reader_name(group.RELATION_NAMES, entity["relation"])
         if entity["via"]:
             how += ", related through " + entity["via"]
-        named = ("; the company is named on the page as {}".format(_quote(entity["entity_quote"]))
-                 if entity["entity_quote"] else "")
-        out.append("- **{}** ({}): relation as the page states it (fetched {}): {}{}. "
-                   "Agent-found. {}".format(
-                       entity["name"], how, _day(entity["fetched_at"]),
-                       _quote(entity["relation_quote"]), named,
-                       _source(entity["relation_source_url"], entity["fetched_at"])))
-        for at, row in enumerate(entity["ratings"]):
-            out.append("  - Rating by {}: {}, {}, dated {}, instrument {}. Agent-found. Quote: "
-                       "{}. {}{}".format(
-                           _name(row["agency"]), row["rating"],
-                           "outlook or watch {}".format(row["outlook_or_watch"])
-                           if row["outlook_or_watch"] else "outlook or watch " + NOT_STATED,
-                           row["rating_date"], row["instrument"], _quote(row["quote"]),
-                           _source(row["source_url"], row["fetched_at"]),
-                           _counted(found, "rating", at)))
-        if not entity["ratings"]:
-            out.append("  - Ratings of this company: {}.".format(NONE_GIVEN))
+        if entity["ratings"]:
+            what = "; ".join(_group_rating(row, since) for row in entity["ratings"])
+        else:
+            searched = group_lists.searched(data["searches"], entity["name"])
+            what = NO_GROUP_RATING if searched == "searched" else "Ratings: " + (
+                searches.UNAVAILABLE if searched == "unavailable" else searches.NO_SEARCH)
+        pages = [(row["source_url"], row["fetched_at"]) for row in entity["ratings"]] + [
+            (entity["relation_source_url"], entity["fetched_at"])]
+        counted = _counted(found, "rating", *range(len(entity["ratings"])))
+        out.append("- **{}** ({}): {}. Agent-found. Source: {}.{}".format(
+            entity["name"], how, what, _links(pages), counted))
         for at, row in enumerate(group.warnings_of(entity)):
             category = row["category"]
-            out.append("  - {} ({}), stated {}: {}. Agent-found.{} {}{}".format(
+            out.append("  - {} ({}), stated {}. Agent-found.{} Source: {}.{}".format(
                 part.reader_name(group.CATEGORY_NAMES, category),
                 group.CATEGORY_MEANINGS.get(category, "as stated"), row["date"],
-                _quote(row["quote"]),
                 " {}.".format(group.ABOUT_ISSUER) if row["about_issuer"] else "",
-                _source(row["source_url"], row["fetched_at"]), _counted(found, "warning", at)))
-        if not group.warnings_of(entity):
-            out.append("  - Warnings about this company: {}.".format(NONE_GIVEN))
-    return out + [""]
+                _links([(row["source_url"], row["fetched_at"])]),
+                _counted(found, "warning", at)))
+    if section["more"]:
+        out.append("- Also on these lists, not looked up (more than {} companies): {}. "
+                   "Agent-found. Source: {}.".format(
+                       group.MAX_ENTITIES, "; ".join(section["more"]),
+                       _links([(one["source_url"], one["fetched_at"])
+                               for one in section["lists"] if one["rows"]])))
+    return out
+
+
+def group_words(data):
+    """Section 10's compact place for the words behind the group lines of section 5 (rules.md
+    rule 4): each list as its page gives it, each relation quote, each Rating and warning
+    quote, with its link and fetch date."""
+    section, out = data["group_entities"], []
+    parent = section["parent_checked"]
+    if parent:
+        out.append("- No parent or holding company: {} shows {}.".format(
+            _links([(parent["source_url"], parent["fetched_at"])]), _quote(parent["saw"])))
+    for one in section["lists"]:
+        link = _links([(one["source_url"], one["fetched_at"])])
+        if not one["rows"]:
+            out.append("- No list of companies on {}; the page showed {}.".format(
+                link, _quote(one["saw"])))
+            continue
+        words = ("heading " + _quote(one["heading"]) if one.get("heading")
+                 else "sentence " + _quote(one["sentence"]))
+        rows = "; ".join(_quote(row["name"]) + (" ({})".format(_quote(row["rationale"]))
+                                                if row["rationale"] else "")
+                         for row in one["rows"])
+        out.append("- List on {}: {}; rows: {}.".format(link, words, rows))
+    for entity in section["entities"]:
+        name = entity["name"]
+        if entity["relation_quote"]:
+            out.append("- {}: relation {}{}. {}.".format(
+                name, _quote(entity["relation_quote"]),
+                "; named on the page as " + _quote(entity["entity_quote"])
+                if entity["entity_quote"] else "",
+                _links([(entity["relation_source_url"], entity["fetched_at"])])))
+        for row in entity["ratings"]:
+            out.append("- {}, Rating by {}: {}{}. {}.".format(
+                name, _name(row["agency"]), _quote(row["quote"]),
+                "; earlier: " + _quote(row["previous"]["quote"]) if row.get("previous") else "",
+                _links([(row["source_url"], row["fetched_at"])])))
+        for row in group.warnings_of(entity):
+            out.append("- {}, {}: {}. {}.".format(
+                name, part.reader_name(group.CATEGORY_NAMES, row["category"]),
+                _quote(row["quote"]), _links([(row["source_url"], row["fetched_at"])])))
+    return out
 
 
 def _issuer_filings(data):
@@ -763,6 +935,24 @@ def _news(data):
 
 # --- part 2: the Bond --------------------------------------------------------------------------
 
+def _size_elsewhere(data):
+    """(size, website) of an issue size that only the Stated purpose states, on a website Bond
+    facts may not come from (so it is no Bond fact: ticket 22 Part C); else None."""
+    stated = data["issue_purpose"]["stated"]
+    if (data["fields"]["issue_size"]["status"] == "not_checked" and data["issue_purpose"]["applies"]
+            and stated["state"] == "found" and stated["issue_size"]
+            and purpose.size_fact(data["issue_purpose"]) is None):
+        return stated["issue_size"]["value"], urllib.parse.urlsplit(stated["source_url"]).hostname
+    return None
+
+
+def _size_elsewhere_words(data):
+    """The words that stand for "no search recorded" when section 8 states the issue size."""
+    size, host = _size_elsewhere(data)
+    return ("Not read as a Bond fact: see section 8, which states the size ({}) from {}, a website "
+            "Bond facts may not come from, so it is not taken as a Bond fact".format(size, host))
+
+
 def _snapshot(data):
     out = ["### 7. Bond snapshot", ""]
     fields, why = data["fields"], _why(data, "bond_facts")
@@ -770,7 +960,9 @@ def _snapshot(data):
         if one.state == "not_applicable":  # a company-only fact of a Government bond
             continue
         key, label, meaning = one.name, one.label, resolve.FACT_MEANINGS.get(one.name)
-        out.append(_cited("**{}**".format(label), fields[key], missing=why).replace(
+        missing = _size_elsewhere_words(data) if key == "issue_size" and _size_elsewhere(
+            data) else why
+        out.append(_cited("**{}**".format(label), fields[key], missing=missing).replace(
             "- **{}**:".format(label), "- **{}:**".format(label), 1))
         if meaning:
             out.append("  - What it means: {}".format(meaning))
@@ -894,6 +1086,10 @@ def _checklist(data):
             "ISIN (see the Name mismatch warning at the top of the report).")
     for kind, words in (("unread", "that were not checked"), ("not_found", "that were not found")):
         some = labels("fields", kind)
+        if kind == "unread" and _size_elsewhere(data):
+            some = [one for one in some if one != _parts(data, "fields")["issue_size"].label]
+            add("Check the Bond fact {}: {}.".format(
+                _parts(data, "fields")["issue_size"].label, _size_elsewhere_words(data)), 7)
         if some:
             add("Check the Bond facts {} ({}): {}.".format(
                 words, ", ".join(some), _why(data, "bond_facts") if kind == "unread" else
@@ -970,6 +1166,9 @@ def _checklist(data):
             add("Check the group companies' evidence at their sources{}: it is about other "
                 "companies, not this Issuer's own record.".format(
                     " ({})".format(", ".join(kinds)) if kinds else ""), 5)
+        if data["earlier_bonds"]["bonds"]:
+            add("Check the earlier Bonds' payment records at their sources: this report shows "
+                "only what the pages it read state.", 5)
         issue = data["issue_purpose"]
         if labels("issue_purpose", "unread"):
             add("Check the Stated purpose in the offer document: {}.".format(
@@ -1059,7 +1258,8 @@ def _fetched_days(data):
 # apply to the rest).
 _UNREAD = (("fields", "{}"), ("ratings", "Rating from {}"), ("stated_warnings", "{}"),
            ("financials", "{}"), ("defaults", "{}"), ("issuer_filings", "{}"),
-           ("group_entities", "{}"), ("issue_purpose", "{}"), ("news", "{}"))
+           ("group_entities", "{}"), ("earlier_bonds", "{}"), ("issue_purpose", "{}"),
+           ("news", "{}"))
 _TOPIC_OF = {"fields": "bond_facts", "history": "default_history"}
 
 
@@ -1073,6 +1273,9 @@ def _not_checked(data):
             by_part = key in ("ratings", "defaults")  # these sections have a topic for each part
             topic = _TOPIC_OF.get(one.name if by_part else key, one.name if by_part else key)
             if government and topic not in searches.GOVERNMENT_TOPICS:
+                continue
+            if key == "fields" and one.name == "issue_size" and _size_elsewhere(data):
+                out.append((words.format(one.label), _size_elsewhere_words(data)))
                 continue
             out.append((words.format(one.label), _warnings_why(data) if key == "stated_warnings"
                         else _why(data, topic)))
@@ -1098,6 +1301,12 @@ def _sources(data):
     out += ["- <{}> (fetched {})".format(url, ", ".join(sorted(seen[url]))) for url in sorted(seen)]
     if not seen:
         out.append("- No source could be read.")
+    words = [] if _is_government(data) else earlier_bonds_words(data)
+    if words:
+        out += ["", "### Earlier Bonds: the words behind section 5", ""] + words
+    words = [] if _is_government(data) else group_words(data)
+    if words:
+        out += ["", "### Group companies: the words behind section 5", ""] + words
     out += ["", "### Websites checked", "", "Every report must try each of these websites. This is "
             "the agent's own record of how each one went.", "", "| Website | How it went |",
             "|---|---|"]

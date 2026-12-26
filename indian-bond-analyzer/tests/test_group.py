@@ -15,7 +15,7 @@ import bundle  # noqa: E402  (sys.path is set by test_stated_warnings)
 import clock  # noqa: E402
 import report  # noqa: E402
 import sections  # noqa: E402
-from analyze import facts, group, risk, screen, searches  # noqa: E402
+from analyze import facts, group, group_lists, risk, screen, searches  # noqa: E402
 from tests.bundles import empty_sections  # noqa: E402
 
 RUN_DAY = sws.RUN_DAY  # 2026-12-17
@@ -390,11 +390,11 @@ class RefusedTest(unittest.TestCase):
     def test_the_same_entity_twice_is_refused(self):
         self.refused([entity(), entity(name="Acme Holdings Ltd")], "twice")
 
-    def test_at_most_ten_entities_and_five_warnings_each(self):
+    def test_at_most_fifteen_entities_and_five_warnings_each(self):
         many = [entity(name="Acme Holdings {} Limited".format(n),
                        relation_quote="Acme Capital Limited is a subsidiary of Acme Holdings "
-                                      "{} Limited".format(n)) for n in "ABCDEFGHIJK"]
-        self.refused(many, "at most 10")
+                                      "{} Limited".format(n)) for n in "ABCDEFGHIJKLMNOP"]
+        self.refused(many, "at most 15")
         warnings = [warning(quote=DELAY_QUOTE + " part " + n) for n in "ABCDEF"]
         self.refused([entity(warnings=warnings)], "at most 5")
 
@@ -407,7 +407,9 @@ class RefusedTest(unittest.TestCase):
         self.refused([entity(warnings=[warning(date="2025-08-26")])], "12 months", run_day=day)
 
     def test_a_rating_outside_the_window_or_after_the_day_is_refused(self):
-        self.refused([entity(ratings=[rating(rating_date="2025-12-16")])], "12 months")
+        # Review of ticket 22 (W1): an older Rating is kept only as the newest of its agency.
+        self.refused([entity(ratings=[rating(rating_date="2025-12-16"),
+                                      rating(instrument="Bank loans")])], "12 months")
         day = clock.evidence_day(datetime.date(2026, 8, 27), RUN_DAY)
         self.refused([entity(ratings=[rating(rating_date="2026-09-01")])], "after Data as of",
                      run_day=day)
@@ -773,14 +775,21 @@ def subsection(text):
 
 
 class ReportTest(unittest.TestCase):
-    def test_a_company_with_no_rating_or_warning_given_is_not_called_unsearched(self):
-        text = report.render(sws.build(company([tata_entity(ratings=[], warnings=[])])))
-        part = subsection(text)
-        self.assertIn("Ratings of this company: Not checked (none given).", part)
-        self.assertIn("Warnings about this company: Not checked (none given).", part)
-        self.assertNotIn("no search recorded", part)
+    def test_a_company_with_no_rating_given_reads_by_its_six_agency_search(self):
+        # Ticket 22: "no long-term Rating found ..." after the search of all six agencies, else
+        # Not checked.
+        bare = tata_entity(ratings=[], warnings=[])
+        part = subsection(report.render(sws.build(company([bare]))))
+        self.assertIn("(Parent): Ratings: {}.".format(searches.NO_SEARCH), part)
+        self.assertNotIn("Warnings about this company", part)
+        found = company([bare])
+        found["searches"] = [{"topic": "group_ratings", "looked_at": group_lists.search_words(
+            EXAMPLE_PARENT), "searched_at": "2026-12-16", "result": "nothing_found",
+            "saw": "Your search did not match any documents"}]
+        self.assertIn("(Parent): no long-term Rating found at the six agencies.",
+                      subsection(report.render(sws.build(found))))
 
-    def test_an_entity_is_shown_with_its_relation_quote_ratings_and_warnings(self):
+    def test_an_entity_is_one_line_with_its_ratings_and_a_line_for_each_warning(self):
         data = sws.build(company([tata_entity()]))
         text = report.render(data)
         part = subsection(text)
@@ -788,19 +797,22 @@ class ReportTest(unittest.TestCase):
                         text.index("#### Group companies"))
         self.assertIn(report.GROUP_NOTE, part)
         lines = [one for one in part.splitlines() if one.strip().startswith("- ")]
-        head = lines[0]
-        for words in (EXAMPLE_PARENT, "Parent", "Agent-found",
-                      '"Tata Steel Limited is a subsidiary of Example Parent Holdings Limited"',
+        self.assertEqual(len(lines), 2)
+        head, warned = lines
+        for words in (EXAMPLE_PARENT, "(Parent)", "Agent-found", "[ICRA]BB (Negative) by ICRA",
+                      "2026-07-18", "Counted as: Negative outlook or watch",
                       "<{}> (fetched 2026-12-16)".format(ICRA_PARENT)):
             self.assertIn(words, head)
-        rated = next(one for one in lines if "[ICRA]BB" in one)
-        for words in ("ICRA", "Negative", "2026-07-18", "Counted as: Negative outlook or watch",
-                      "fetched 2026-12-16"):
-            self.assertIn(words, rated)
-        warned = next(one for one in lines if "Payment delay" in one)
-        for words in ("2026-06-28", '"{}"'.format(DELAY_QUOTE), "Counted as: Default or "
-                      "payment delay in the group", "fetched 2026-12-16"):
+        for words in ("Payment delay", "2026-06-28", "Counted as: Default or payment delay in "
+                      "the group", "fetched 2026-12-16"):
             self.assertIn(words, warned)
+        self.assertNotIn('"', part)  # the quotes are in section 10
+        words = text[text.index("### Group companies: the words behind section 5"):
+                     text.index("### Websites checked")]
+        for quote in ('"Tata Steel Limited is a subsidiary of Example Parent Holdings Limited"',
+                      '"{}"'.format(DELAY_QUOTE),
+                      '"{}"'.format(rating(outlook_or_watch="Negative")["quote"])):
+            self.assertIn(quote, words)
         table = [one for one in text.splitlines() if one.startswith("| Group companies")]
         self.assertEqual(len(table), 1)
         self.assertIn("| 18 |", table[0])
@@ -818,16 +830,16 @@ class ReportTest(unittest.TestCase):
                           ratings=[rating(agency="care", rating="CARE A", source_url=CARE_BANK)],
                           warnings=[warning("refinancing_risk", quote=quote,
                                             source_url=CARE_BANK)])
-        part = subsection(report.render(sws.build(company([one]))))
-        line = next(one for one in part.splitlines() if "Refinancing risk" in one)
+        text = report.render(sws.build(company([one])))
+        line = next(one for one in subsection(text).splitlines() if "Refinancing risk" in one)
         self.assertIn("About the Issuer, stated in a group company's source", line)
-        head = next(one for one in part.splitlines() if one.startswith("- **"))
-        self.assertIn('named on the page as "Example Bank Limited"', head)
+        self.assertIn('named on the page as "Example Bank Limited"', text[text.index("## 10."):])
 
-    def test_the_relation_is_shown_as_the_page_states_it(self):
-        part = subsection(report.render(sws.build(company([tata_entity()]))))
-        head = next(one for one in part.splitlines() if one.startswith("- **"))
-        self.assertIn("relation as the page states it (fetched 2026-12-16):", head)
+    def test_the_relation_is_shown_as_the_page_states_it_in_section_10(self):
+        text = report.render(sws.build(company([tata_entity()])))
+        self.assertIn('- {}: relation "Tata Steel Limited is a subsidiary of Example Parent '
+                      'Holdings Limited". <{}> (fetched 2026-12-16).'.format(
+                          EXAMPLE_PARENT, ICRA_PARENT), text[text.index("## 10."):])
 
     def test_an_empty_list_reads_not_found_with_the_label_and_the_checked_link(self):
         part = subsection(report.render(sws.build(company([], CHECKED))))

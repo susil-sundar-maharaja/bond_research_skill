@@ -65,6 +65,13 @@
     "state": "not_checked"
    }
   },
+  "earlier_bonds": {
+   "as_of": "2026-12-17",
+   "bonds": [],
+   "checked": null,
+   "complete": null,
+   "state": "not_checked"
+  },
   "exchange_ratings": [],
   "fields": {
    "coupon": {
@@ -140,6 +147,9 @@
    "as_of": "2026-12-17",
    "checked": null,
    "entities": [],
+   "lists": [],
+   "more": [],
+   "parent_checked": null,
    "state": "not_checked"
   },
   "isin": "IN0020230085",

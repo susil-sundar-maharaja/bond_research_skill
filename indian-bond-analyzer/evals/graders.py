@@ -62,8 +62,23 @@ _SCORER_DIGITS = re.compile(r"\d+(?= issue-purpose check\(s\)| Trust signal\(s\)
                             r"verified)|capped at 100")
 
 
+_FETCHED_URL = re.compile(r"https?://\S+? \(fetched \d{4}-\d{2}-\d{2}")
+_MD_LINK = re.compile(r"\]\((https?://[^)\s]+)\)")
+
+
+def _short_row_sourced(line, ten):
+    """True for a row of section 5's Earlier Bonds table whose every link is a short Markdown link
+    ([BSE](address)) with its fetch date in section 10: the table is short, its dates and exact
+    words are in section 10 (rules.md rule 4)."""
+    links = _MD_LINK.findall(line)
+    return bool(links) and all(
+        any(url in held and _FETCHED.search(held) for held in ten) for url in links)
+
+
 def _lines_to_check(text):
     head, _, rest = text.partition("## Part 1")
+    ten = rest.partition("## 10.")[2].splitlines()
+    in_earlier = False
     for line in head.splitlines():
         if line.strip() and not line.startswith("#") and not line.startswith(_HEADER_KINDS):
             yield line, False
@@ -74,6 +89,10 @@ def _lines_to_check(text):
         elif line.startswith("## 10."):
             in_nine = False
         stripped = line.strip().lstrip("- ")
+        if line.startswith("#"):
+            in_earlier = line.startswith("#### Earlier Bonds")
+        if in_earlier and line.startswith("| ") and _short_row_sourced(line, ten):
+            continue
         if not line.strip() or line.startswith("#") or stripped.startswith(
                 ("What it means:", "Why it matters:")):
             continue
@@ -143,8 +162,9 @@ def not_found_shown(data, text):
 # A number in a report line must come from the part of the bundle that line renders: the bundle
 # keys of the report section the line is in, and, when the line shows source addresses, only the
 # entries with those addresses (plus the worked-out entries of the section, which carry no address
-# of their own, such as a Notch gap). Lines outside the numbered sections (the header) and section
-# 10 may use any number. Addresses, fetch dates and the run's own clock are never numbers of a value.
+# of their own, such as a Notch gap). Section 10 shows the search record and the group companies'
+# quotes (ticket 22: the words behind section 5). Lines outside the numbered sections (the
+# header) may use any number. Addresses, fetch dates and the run's own clock are never numbers of a value.
 
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 _ISO = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -154,9 +174,9 @@ _FIXED = re.compile(r"See section \d+\.|out of 100|capped at 100|fetched \d{4}-\
 _HEADING = re.compile(r"^#{2,3} (\d+)\. ")
 SECTION_KEYS = {1: ("ratings", "rating_ages", "exchange_ratings"), 2: ("rating_history",),
                 3: ("rating_comparison", "trust_signals", "stated_warnings"), 4: ("financials",),
-                5: ("defaults", "issuer_filings", "group_entities"),
+                5: ("defaults", "issuer_filings", "group_entities", "earlier_bonds"),
                 6: ("news",), 7: ("fields",), 8: ("issue_purpose",),
-                9: ("risk", "data_coverage"), 10: ("searches",)}
+                9: ("risk", "data_coverage"), 10: ("searches", "group_entities", "earlier_bonds")}
 
 
 # An identifier (an ISIN, a CIN, a code: 8 or more letters and digits with both) is not a number.

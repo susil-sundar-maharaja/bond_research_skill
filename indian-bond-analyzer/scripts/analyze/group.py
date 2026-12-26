@@ -38,18 +38,29 @@ rules and refuses the rest with a message for the agent.
   the Issuer is kept here, marked about_issuer: a Stated warning needs the Issuer's own current
   rationale (ADR 0003), and this one is in a group company's source.
 - At most MAX_ENTITIES entities, MAX_RATINGS Ratings and MAX_WARNINGS warnings each.
+- Group lists (ticket 22, analyze/group_lists.py): every company on a proved list in
+  "group_lists" is an entity by itself, made by the script, with the relation its row states
+  (relation_quote null, listed: the [list, row] places that name it). An item without a
+  relation_quote ({name, ratings, warnings}) only adds Ratings and warnings to such a company;
+  an item with one works as above and wins on the relation. Past MAX_ENTITIES, the names are
+  kept in the section's "more".
+- A Rating may give date_kind "list" (the date of a list of outstanding ratings, maybe a
+  month) and previous, the last different Rating on the same page (no 12-month limit; the
+  script words the change, change_words, and counts a cut from it only inside the window).
+names, abbreviations and pages are read by analyze/group_names.py.
 signals(section) gives the group signals the script computes from what is kept (SIGNALS); the
 Risk factor (analyze/risk.py, group) counts each kind once.
 """
 
+import calendar
 import datetime
 import re
 import urllib.parse
 
 import bundle
 import clock
-from analyze import (agencies, facts, issuer_filings, news, outlook, part, quoted, rating_reader,
-                     resolve, stated_warnings)
+from analyze import (agencies, facts, group_lists, group_names, issuer_filings, news, outlook,
+                     part, quoted, rating_reader, resolve, stated_warnings)
 from analyze.facts import FactsError
 
 KEY, CHECKED_KEY = "group_entities", "group_entities_checked"
@@ -115,129 +126,67 @@ DEFAULT_BELOW = "B-"
 DOWNGRADE_NOTCHES = 2
 ABOUT_ISSUER = "About the Issuer, stated in a group company's source"
 
-MAX_ENTITIES, MAX_RATINGS, MAX_WARNINGS = 10, 10, 5
+# Ticket 22: up to 15 companies are looked up; the rest of a list is kept and shown by name.
+MAX_ENTITIES, MAX_RATINGS, MAX_WARNINGS = 15, 10, 5
 ENTITY_KEYS = ("name", "relation", "relation_quote", "relation_source_url", "fetched_at")
 OPTIONAL_KEYS = ("via", "entity_quote", "ratings", "warnings")
+# An item for a company on a group list gives only these: the script works out its relation.
+ADDED_KEYS = ("name", "ratings", "warnings")
 RATING_KEYS = ("agency", "rating", "outlook_or_watch", "rating_date", "instrument",
                "source_url", "fetched_at", "quote")
+# date_kind: "action" (the default: the date of the rating action) or "list" (the date of a
+# list of outstanding ratings, which states no action date; it may be a month, YYYY-MM).
+# previous: the last different Rating on the same page, earlier than rating_date.
+RATING_OPTIONAL = ("date_kind", "previous")
+DATE_KINDS = ("action", "list")
+PREVIOUS_KEYS = ("rating", "outlook_or_watch", "rating_date", "quote")
 WARNING_KEYS = ("category", "quote", "date", "source_url", "fetched_at")
 CHECKED_KEYS = ("status", "source_url", "fetched_at")
-_ENTITY_BUNDLE = set(ENTITY_KEYS) | set(OPTIONAL_KEYS) | {"status"}
+_ENTITY_BUNDLE = set(ENTITY_KEYS) | set(OPTIONAL_KEYS) | {"status", "listed"}
 _RATING_BUNDLE = set(RATING_KEYS) | {"status"}
 _WARNING_BUNDLE = set(WARNING_KEYS) | {"status", "about_issuer"}
-SECTION_KEYS = {"state", "as_of", "entities", "checked"}
+NOT_STATED = "not stated"
+SECTION_KEYS = {"state", "as_of", "entities", "checked", "lists", "more", "parent_checked"}
 STATES = ("found", "not_found", "not_checked")
 
 
-# --- names -------------------------------------------------------------------------------------
+# --- names (analyze/group_names.py) --------------------------------------------------------------
 
-def _text(quote):
-    """A quote as names are looked for in it: plain words (quoted.plain_words), "and"
-    dropped (so "&" and "and" are the same), or None when it is not plain one-line text."""
-    words = quoted.plain_words(quote) if isinstance(quote, str) else None
-    return None if words is None else " ".join(w for w in words.split() if w != "and")
-
-
-def core(name):
-    """A company name as a quote must hold it: plain words without a leading "the", the legal
-    ending (Limited, Ltd ...) and "and"; None when nothing is left."""
-    words = _text(name)
-    parts = words.split() if words else []
-    if parts and parts[0] == "the":
-        parts = parts[1:]
-    while parts and parts[-1] in news.LEGAL_SUFFIXES:
-        parts = parts[:-1]
-    return " ".join(parts) or None
-
-
-def _form(name):
-    found = core(name)
-    return tuple(found.split()) if found else None
-
-
-def _tokens(text):
-    words = _text(text)
-    return words.split() if words else []
-
-
-# An abbreviation a quote states in brackets right after a company's name: "IL&FS Financial
-# Services Ltd. (IFIN)", "Limited (IL&FS, rated ...)". Only text up to a comma or the bracket's
-# end is read.
-_ABBREVIATION = re.compile(r"\(\s*([^(),;]{2,30}?)\s*[,)]")
-
-
-def _brackets(quote):
-    """(the words before, the abbreviation) for each bracket in a quote."""
-    for found in _ABBREVIATION.finditer(quote if isinstance(quote, str) else ""):
-        before = _tokens(quote[:found.start()])
-        while before and before[-1] in news.LEGAL_SUFFIXES:
-            before.pop()
-        form = _form(found.group(1))
-        if form and len("".join(form)) >= 2 and not all(w in news.NOT_A_NAME for w in form):
-            yield tuple(before), form
+core, names_company, page_key = group_names.core, group_names.names_company, group_names.page_key
+_text, _form, _tokens = group_names.plain, group_names.form, group_names.tokens
+_spans, _own_pages, _is_own = group_names.spans, group_names.own_pages, group_names.is_own
 
 
 def _quotes(entities):
     for one in filter(None, entities):
-        yield one["relation_quote"]
+        if one.get("relation_quote"):
+            yield one["relation_quote"]
         if one.get("entity_quote"):
             yield one["entity_quote"]
         for row in one["ratings"] + one["warnings"]:
             yield row["quote"]
+            if row.get("previous"):
+                yield row["previous"]["quote"]
 
 
-def _names(issuer, aliases, entities):
-    """The name forms by company ("issuer", or an entity's index): its core name; for the
-    Issuer also its short names (news_names); and every abbreviation a quote states in
-    brackets right after a core name. An abbreviation two companies would share is dropped
-    (never guessed). An entity whose core name is a form of the Issuer is refused (review of
-    change 4): the Issuer is never its own group company."""
-    cores = {"issuer": tuple(issuer.split())}
-    cores.update((at, _form(one["name"])) for at, one in enumerate(entities) if one)
-    forms = {key: {name} for key, name in cores.items()}
-    forms["issuer"].update(form for form in map(_form, aliases) if form)
-    for quote in _quotes(entities):
-        for before, form in _brackets(quote):
-            for key, name in cores.items():
-                if before[-len(name):] == name and form != name:
-                    forms[key].add(form)
+def _names(issuer, aliases, entities, cores=None, quotes=()):
+    """The name forms by company ("issuer", or an entity's index; cores adds other companies by
+    key): its core name; for the Issuer also its short names (news_names); and every
+    abbreviation a quote states in brackets right after a core name (group_names.forms). An
+    entity whose core name is a form of the Issuer is refused (review of change 4): the Issuer
+    is never its own group company."""
+    every = {"issuer": tuple(issuer.split())}
+    every.update((at, _form(one["name"])) for at, one in enumerate(entities) if one)
+    every.update(cores or {})
+    forms = group_names.forms(every, {"issuer": {form for form in map(_form, aliases) if form}},
+                              list(_quotes(entities)) + list(quotes))
     for at, one in enumerate(entities):
-        if one and cores[at] in forms["issuer"]:
+        if one and every[at] in forms["issuer"]:
             raise FactsError("The facts file {}[{}].name {!r} is the Issuer itself (its name, a "
                              "short name or an abbreviation a quote gives it): only other "
                              "companies of the group are listed here (the Issuer's own Ratings "
                              "are in the Ratings).".format(KEY, at, one["name"]))
-    owners = {}
-    for key, found in forms.items():
-        for form in found:
-            owners.setdefault(form, set()).add(key)
-    for form, keys in owners.items():
-        if len(keys) > 1:
-            for key in keys:
-                if cores[key] != form:
-                    forms[key].discard(form)
-    return forms
-
-
-def _spans(tokens, forms):
-    """[(start, end, company)] of the names in tokens, the longest form first, never
-    overlapping (so a shorter name inside a longer one does not count), and which tokens they
-    take."""
-    flat = sorted(((form, key) for key, found in forms.items() for form in found),
-                  key=lambda pair: -len(pair[0]))
-    taken, spans = [False] * len(tokens), []
-    for form, key in flat:
-        size = len(form)
-        for at in range(len(tokens) - size + 1):
-            if tuple(tokens[at:at + size]) == form and not any(taken[at:at + size]):
-                taken[at:at + size] = [True] * size
-                spans.append((at, at + size, key))
-    return sorted(spans, key=lambda span: span[0]), taken
-
-
-def names_company(text, key, forms):
-    """True when the text names the company (key) by one of its forms."""
-    return any(span[2] == key for span in _spans(_tokens(text), forms)[0])
+    return group_names.unshared(forms, every)
 
 
 # --- relations ----------------------------------------------------------------------------------
@@ -256,8 +205,7 @@ PAGE = "page"  # the company whose own rating page the quote is on
 FILLER = ("is", "was", "are", "were", "has", "been", "a", "an", "the", "its", "their", "wholly",
           "owned", "step", "down", "incorporated", "in", "as", "both") + news.LEGAL_SUFFIXES
 # A relation the quote states as past is not the group now: refused (re-review of change 4).
-PAST_WORDS = ("formerly", "former", "erstwhile", "ceased", "ceases", "earlier")
-_PAST = re.compile(r"\b(" + "|".join(PAST_WORDS) + r")\b")
+PAST_WORDS, _PAST = group_lists.PAST_WORDS, group_lists.PAST
 _NOUNS = ("company", "companies", "concern", "concerns", "entity", "entities")
 _LEAD = ("the", "its", "their", "a", "an", "is", "are", "namely", "viz")
 _OF_LEAD = ("the", "its", "their", "a", "an")
@@ -360,10 +308,22 @@ def _clause_facts(tokens, aside, forms, page):
     return found
 
 
+def _clauses(quote):
+    """The clauses of a quote: a ";" ends one, unless it is inside brackets ("(YPIPL; 'Crisil
+    A/Positive')", rule 5 of ticket 22)."""
+    found, depth, start = [], 0, 0
+    for at, char in enumerate(quote):
+        depth = depth + 1 if char == "(" else max(depth - 1, 0) if char == ")" else depth
+        if char == ";" and depth == 0:
+            found.append(quote[start:at])
+            start = at + 1
+    return found + [quote[start:]]
+
+
 def relation_facts(quote, forms, page=False):
-    """The relations a quote states, clause by clause (a ";" ends a clause)."""
+    """The relations a quote states, clause by clause (_clauses)."""
     found = []
-    for clause in quote.split(";"):
+    for clause in _clauses(quote):
         found += _clause_facts(*_bracketed(clause), forms, page)
     return found
 
@@ -383,49 +343,34 @@ def _allowed(found, entity, anchor):
     return allowed
 
 
-def _issuer(fields):
+def _issuer(fields, kind=False):
+    """The Issuer's core name (or, with kind, the kind of its legal ending), or None."""
     entry = fields.get("issuer_name") if isinstance(fields, dict) else None
     if isinstance(entry, dict) and entry.get("status") in bundle.HAS_VALUE:
-        return core(entry.get("value"))
+        return (group_names.kind if kind else core)(entry.get("value"))
     return None
 
 
-# --- pages ------------------------------------------------------------------------------------
-
-_TRACKING = re.compile(r"utm_.*|fbclid|gclid|mc_cid|mc_eid", re.I)
-
-
-def page_key(url):
-    """A page address as compared (review of change 4): no scheme, the host in lower case
-    without www., no trailing slash, no fragment, the query as a set without tracking
-    parameters."""
-    parts = urllib.parse.urlsplit(url if isinstance(url, str) else "")
-    name = (parts.hostname or "").lower()
-    name = name[4:] if name.startswith("www.") else name
-    query = frozenset(pair for pair in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
-                      if not _TRACKING.fullmatch(pair[0]))
-    return name, parts.path.rstrip("/"), query
-
-
-def _own_pages(ratings):
-    """The page keys of every page an Issuer's own Rating field was read on, and of its stated
-    rationale_url."""
-    pages = set()
-    for fields in (ratings or {}).values():
-        for field in (fields or {}).values() if isinstance(fields, dict) else ():
-            if isinstance(field, dict) and field.get("status") in bundle.NEEDS_SOURCE:
-                pages.add(page_key(field.get("source_url")))
-                if isinstance(field.get("value"), str) and bundle.valid_url(field["value"]):
-                    pages.add(page_key(field["value"]))
-    return pages
+def _check_parent(raw, issuer, aliases, entities, run_day):
+    """group_parent_checked (group_lists.check_parent), refused when a parent or holding
+    company is among the companies; None when not given."""
+    if raw is None:
+        return None
+    if issuer is None:
+        raise FactsError("The facts file {}: the Issuer name is not stated, so the page cannot "
+                         "be checked. Give the Issuer name in fields first.".format(
+                             group_lists.PARENT_KEY))
+    checked = group_lists.check_parent(raw, run_day, _names(issuer, aliases, []),
+                                       RELATION_HOSTS)
+    parents = [one["name"] for one in entities if one["relation"] in THROUGH_PARENTS]
+    if parents:
+        raise FactsError("The facts file {} says the Issuer has no parent or holding company, "
+                         "but {} is given as one. Remove {}.".format(
+                             group_lists.PARENT_KEY, parents[0], group_lists.PARENT_KEY))
+    return checked
 
 
-def _is_own(url, own):
-    """True when url is a page of the Issuer's own Rating: the same host and path, with every
-    query parameter of that page (more added, such as "?x=1", do not make it another page)."""
-    name, path, query = page_key(url)
-    return any(name == n and path == p and q <= query for n, p, q in own)
-
+# --- the Issuer's short names ---------------------------------------------------------------
 
 def _aliases(given):
     """The short names of the Issuer the facts file gives for News (news_names)."""
@@ -463,22 +408,60 @@ def _text_value(raw, key, where, optional=False):
                                                         " or null" if optional else ""))
 
 
-def _date_fault(day, run_day):
+def _date_fault(day, run_day, old=False):
+    """Why a date cannot be taken, or None; old: one before the 12 months may be (a Rating)."""
     if not clock.is_date(day):
         return "is not a date. Give YYYY-MM-DD"
     if day > clock.last_day(run_day):
         return "is {}".format(clock.after_words(run_day))
     since = clock.a_year_before(run_day).isoformat()
-    if day < since:
+    if day < since and not old:
         return ("is before {}: only the 12 months to {} are taken. Leave it out".format(
             since, run_day.isoformat()))
     return None
 
 
-def _check_date(day, where, run_day):
-    fault = _date_fault(day, run_day)
+def _check_date(day, where, run_day, shown=None, old=False):
+    fault = _date_fault(day, run_day, old)
     if fault:
-        raise FactsError("{} {} {}.".format(where, day, fault))
+        raise FactsError("{} {} {}.".format(where, shown or day, fault))
+
+
+def day_of(row):
+    """The date a Rating is judged by: its rating_date, or the first day of its month when a
+    list of outstanding ratings gives only a month (date_kind list)."""
+    day = row["rating_date"]
+    if row.get("date_kind") == "list" and isinstance(day, str) and re.fullmatch(
+            r"\d{4}-\d{2}", day):
+        return day + "-01"
+    return day
+
+
+def _span(row):
+    """(first day, last day) a Rating's date stands for: the whole month for a month of a
+    list of outstanding ratings, else its day. A month is never ordered against a day in it."""
+    day = row["rating_date"]
+    if day_of(row) == day:
+        return day, day
+    year, month = map(int, day.split("-"))
+    return day + "-01", "{}-{:02d}".format(day, calendar.monthrange(year, month)[1])
+
+
+def _before(one, other):
+    """True when one Rating's date is surely before the other's."""
+    return _span(one)[1] < _span(other)[0]
+
+
+def window_start(section):
+    """The first day (YYYY-MM-DD) of the 12 months to the section's run day: a group Rating
+    before it is shown as older and counts for no signal."""
+    return clock.a_year_before(clock.from_bundle(section["as_of"],
+                                                 section.get("checked_on"))).isoformat()
+
+
+def is_older(row, since):
+    """True when a group Rating is from before the 12 months (since, window_start)."""
+    return day_of(row) < since
 
 
 def _read(text):
@@ -491,8 +474,42 @@ def _folded(text):
     return " ".join(str(text).split()).casefold()
 
 
+def _check_previous(raw, where, run_day):
+    """The last different Rating the same page states (no 12-month limit): a long-term symbol,
+    dated before the Rating, with a quote that holds it."""
+    previous = raw["previous"]
+    _shape(previous, where, PREVIOUS_KEYS)
+    for key in ("rating", "quote"):
+        _text_value(previous, key, where)
+    _text_value(previous, "outlook_or_watch", where, optional=True)
+    if _read(previous["rating"]) is None:
+        raise FactsError("{}.rating {!r} must be one long-term Rating symbol as published.".format(
+            where, previous["rating"]))
+    if not (clock.is_date(previous["rating_date"])
+            and previous["rating_date"] < _span(raw)[0]):
+        raise FactsError("{}.rating_date {} must be a date, YYYY-MM-DD, earlier than the Rating's "
+                         "own date {} (before its month, for the month of a list: a day in it "
+                         "cannot be ordered).".format(where, previous["rating_date"],
+                                                      raw["rating_date"]))
+    values = tuple(previous[key] for key in ("rating", "outlook_or_watch") if previous[key])
+    facts.check_source(KEY, where, "agent_found", raw["source_url"], raw["fetched_at"], {},
+                       run_day, quote=previous["quote"], values=values)
+    _holds(previous, where)
+
+
+def _holds(row, where):
+    for key in ("rating", "outlook_or_watch"):
+        if row[key] is not None and _folded(row[key]) not in _folded(row["quote"]):
+            raise FactsError("{}.quote must hold the {} {!r} as published.".format(
+                where, "Rating" if key == "rating" else "outlook or watch", row[key]))
+
+
 def _check_rating(raw, where, run_day, own):
-    _shape(raw, where, RATING_KEYS)
+    _shape(raw, where, RATING_KEYS, RATING_OPTIONAL)
+    if raw.get("date_kind", "action") not in DATE_KINDS:
+        raise FactsError("{}.date_kind must be action (the date of the rating action, the "
+                         "default) or list (the date of a list of outstanding ratings).".format(
+                             where))
     agency = raw["agency"]
     if agency not in agencies.all_keys():
         raise FactsError("{}.agency {!r} is not one of {}.".format(
@@ -504,20 +521,24 @@ def _check_rating(raw, where, run_day, own):
         raise FactsError("{}.rating {!r} must be one long-term Rating symbol as published (a "
                          "short-term or unreadable one is not taken).".format(where,
                                                                              raw["rating"]))
-    _check_date(raw["rating_date"], where + ".rating_date", run_day)
+    _check_date(day_of(raw), where + ".rating_date", run_day, raw["rating_date"], old=True)
     hosts = agencies.domains(agency)
     values = tuple(raw[key] for key in ("rating", "instrument", "outlook_or_watch") if raw[key])
     facts.check_source(KEY, where, "agent_found", raw["source_url"], raw["fetched_at"],
                        {"agent_found": facts.site(where, hosts)}, run_day, quote=raw["quote"],
                        values=values)
-    for key in ("rating", "outlook_or_watch"):
-        if raw[key] is not None and _folded(raw[key]) not in _folded(raw["quote"]):
-            raise FactsError("{}.quote must hold the {} {!r} as published.".format(
-                where, "Rating" if key == "rating" else "outlook or watch", raw[key]))
+    _holds(raw, where)
     if _is_own(raw["source_url"], own):
         raise FactsError("{}.source_url is a page of the Issuer's own Rating: a group company's "
                          "Rating is read from that company's own rating page.".format(where))
-    return dict(raw, status="agent_found")
+    if raw.get("previous") is not None:
+        _check_previous(raw, where + ".previous", run_day)
+    checked = dict(raw, status="agent_found")
+    if checked.get("date_kind") == "action":
+        del checked["date_kind"]
+    if "previous" in checked and checked["previous"] is None:
+        del checked["previous"]
+    return checked
 
 
 def quote_fault(category, quote):
@@ -564,7 +585,7 @@ def _about_issuer(entities, forms):
 
 def _rating_order(one):
     return (agencies.all_keys().index(one["agency"]),
-            -datetime.date.fromisoformat(one["rating_date"]).toordinal())
+            -datetime.date.fromisoformat(day_of(one)).toordinal())
 
 
 def _warning_order(one):
@@ -581,20 +602,69 @@ def _list(raw, key, where, limit):
     return items
 
 
-def _check_entity(raw, at, run_day, own):
-    where = "The facts file {}[{}]".format(KEY, at)
-    _shape(raw, where, ENTITY_KEYS, OPTIONAL_KEYS)
-    for key in ("name", "relation_quote"):
-        _text_value(raw, key, where)
-    if raw["relation"] not in RELATIONS:
-        raise FactsError("{}.relation {!r} is not one of {}.".format(
-            where, raw["relation"], ", ".join(RELATIONS)))
+def _check_name(raw, where):
+    _text_value(raw, "name", where)
     name = core(raw["name"])
     if name is None or len(name.replace(" ", "")) < 2:
         raise FactsError("{}.name must be the company's name as published.".format(where))
     if all(word in news.NOT_A_NAME for word in name.split()):
         raise FactsError("{}.name {!r} names a kind of firm, a place or a regulator, not one "
                          "company: give its full name.".format(where, raw["name"]))
+
+
+def _check_rows(raw, where, run_day, own):
+    """(ratings, warnings) of an item, checked and in order."""
+    ratings = [_check_rating(one, "{}.ratings[{}]".format(where, n), run_day, own)
+               for n, one in enumerate(_list(raw, "ratings", where, MAX_RATINGS))]
+    keys = [(one["agency"], _folded(one["instrument"]), one["rating_date"]) for one in ratings]
+    if len(set(keys)) != len(keys):
+        raise FactsError("{}.ratings gives the same agency, instrument and date twice.".format(
+            where))
+    since = clock.a_year_before(run_day).isoformat()
+    for n, one in enumerate(ratings):
+        if is_older(one, since) and any(other["agency"] == one["agency"] and _before(one, other)
+                                        for other in ratings):
+            raise FactsError(
+                "{}.ratings[{}].rating_date {} is older than the 12 months to {}: an older "
+                "Rating is taken only when it is the newest one given of that agency. Leave it "
+                "out.".format(where, n, one["rating_date"], run_day.isoformat()))
+    warnings = [_check_warning(one, "{}.warnings[{}]".format(where, n), run_day)
+                for n, one in enumerate(_list(raw, "warnings", where, MAX_WARNINGS))]
+    keys = [(one["date"], quoted.plain_words(one["quote"])) for one in warnings]
+    if len(set(keys)) != len(keys):
+        raise FactsError("{}.warnings gives the same quote on the same date twice.".format(where))
+    return sorted(ratings, key=_rating_order), sorted(warnings, key=_warning_order)
+
+
+def _check_added(raw, where, run_day, own):
+    """An item with no relation_quote: the Ratings and warnings of a company on a group list,
+    whose relation the script works out (group_lists)."""
+    for key in raw:
+        if key not in ADDED_KEYS:
+            raise FactsError(
+                "{} has {!r} but no relation_quote. An item without one gives only name, ratings "
+                "and warnings, for a company on a list in {} (the script works out its "
+                "relation). To state a relation, give relation, relation_quote, "
+                "relation_source_url and fetched_at.".format(where, key, group_lists.KEY))
+    if "name" not in raw:
+        raise FactsError("{}.name is missing.".format(where))
+    _check_name(raw, where)
+    ratings, warnings = _check_rows(raw, where, run_day, own)
+    return {"name": raw["name"], "relation": None, "relation_quote": None,
+            "relation_source_url": None, "fetched_at": None, "via": None, "entity_quote": None,
+            "status": "agent_found", "ratings": ratings, "warnings": warnings}
+
+
+def _check_entity(raw, at, run_day, own):
+    where = "The facts file {}[{}]".format(KEY, at)
+    if isinstance(raw, dict) and "relation_quote" not in raw:
+        return _check_added(raw, where, run_day, own)
+    _shape(raw, where, ENTITY_KEYS, OPTIONAL_KEYS)
+    _text_value(raw, "relation_quote", where)
+    if raw["relation"] not in RELATIONS:
+        raise FactsError("{}.relation {!r} is not one of {}.".format(
+            where, raw["relation"], ", ".join(RELATIONS)))
+    _check_name(raw, where)
     via = raw.get("via")
     if via is not None and not (isinstance(via, str) and core(via)):
         raise FactsError("{}.via must be the name of a listed parent or holding company, or "
@@ -613,21 +683,9 @@ def _check_entity(raw, at, run_day, own):
             raise FactsError("{}.entity_quote must hold the company's full name, {!r} (the "
                              "heading or a sentence of the relation page that names it)."
                              .format(where, raw["name"]))
-    ratings = [_check_rating(one, "{}.ratings[{}]".format(where, n), run_day, own)
-               for n, one in enumerate(_list(raw, "ratings", where, MAX_RATINGS))]
-    keys = [(one["agency"], _folded(one["instrument"]), one["rating_date"]) for one in ratings]
-    if len(set(keys)) != len(keys):
-        raise FactsError("{}.ratings gives the same agency, instrument and date twice.".format(
-            where))
-    warnings = [_check_warning(one, "{}.warnings[{}]".format(where, n), run_day)
-                for n, one in enumerate(_list(raw, "warnings", where, MAX_WARNINGS))]
-    keys = [(one["date"], quoted.plain_words(one["quote"])) for one in warnings]
-    if len(set(keys)) != len(keys):
-        raise FactsError("{}.warnings gives the same quote on the same date twice.".format(where))
+    ratings, warnings = _check_rows(raw, where, run_day, own)
     return dict({key: raw[key] for key in ENTITY_KEYS}, via=via, entity_quote=entity_quote,
-                status="agent_found",
-                ratings=sorted(ratings, key=_rating_order),
-                warnings=sorted(warnings, key=_warning_order))
+                status="agent_found", ratings=ratings, warnings=warnings)
 
 
 _WHAT = {"subsidiary": "a subsidiary", "parent": "the parent or holding company",
@@ -646,7 +704,8 @@ def _own_page(one, forms, at):
 def _check_relation(one, at, by_name, forms):
     """The relation quote of a checked entity: a statement that names the entity and the
     Issuer (or, with via, the listed parent it is related through) and joins them with a
-    relation word in one clause, in the direction the relation label says."""
+    relation word in one clause, in the direction the relation label says. True when it does;
+    else raise FactsError."""
     where = "The facts file {}[{}].relation_quote".format(KEY, at)
     text = _text(one["relation_quote"])
     if text is None:
@@ -696,19 +755,23 @@ def _check_relation(one, at, by_name, forms):
         if not allowed & {"subsidiary", "sister", "group_company"}:
             raise FactsError("{} must state that {} is a subsidiary or a group company of {}."
                              .format(where, one["name"], label))
-        return
+        return True
     if one["relation"] not in allowed:
         what = ("subsidiary" if "subsidiary" in allowed else "parent" if "parent" in allowed
                 else "group")
         raise FactsError("{} states that {} is {} of the Issuer, so relation must be {}, not "
                          "{!r}.".format(where, one["name"], _WHAT[what],
                                         " or ".join(sorted(allowed)), one["relation"]))
+    return True
 
 
-def check_entities(raw, issuer, own, run_day, aliases=()):
-    """Check a list of entities (facts file shape). Return the checked entities, in the order
-    given. issuer is the Issuer's name (core); own the page keys of its own Ratings; aliases its
-    short names (news_names). Raise FactsError."""
+def check_entities(raw, issuer, own, run_day, aliases=(), lists=(), issuer_kind=None):
+    """Check a list of entities (facts file shape) with the checked group lists. Return
+    (entities, more): the agent's items with a relation quote, in the order given, then every
+    company the lists make (group_lists), the parent first, at most MAX_ENTITIES in all; more
+    holds the names past that limit. issuer is the Issuer's name (core); own the page keys of
+    its own Ratings; aliases its short names (news_names); issuer_kind the kind of its legal
+    ending (group_names.kind). Raise FactsError."""
     if len(raw) > MAX_ENTITIES:
         raise FactsError("The facts file {}: give at most {} entities.".format(KEY, MAX_ENTITIES))
     by_name, problems = {}, facts.Problems()
@@ -726,15 +789,27 @@ def check_entities(raw, issuer, own, run_day, aliases=()):
     # None in the place of a faulty entity, so each keeps its position in the list.
     entities = [problems.attempt(check, item) for item in enumerate(raw)]
     faulty = bool(problems.found)
-    forms = problems.attempt(_names, issuer, aliases, entities)
-    if forms is not None:
-        problems.attempt(_about_issuer, entities, forms)
+    made = problems.attempt(group_lists.table, lists, entities,
+                            lambda cores, quotes: _names(issuer, aliases, entities, cores, quotes),
+                            issuer_kind)
+    result = None
+    if made is not None:
+        problems.attempt(_about_issuer, entities, made.forms)
+        parents = []
         for at, one in enumerate(entities):
             # Its parent may be the faulty one: then the link through it cannot be judged.
-            if one and not (faulty and one["via"] is not None):
-                problems.attempt(_check_relation, one, at, by_name, forms)
+            if one and one["relation_quote"] and not (faulty and one["via"] is not None):
+                if problems.attempt(_check_relation, one, at, by_name, made.forms) and (
+                        one["relation"] in THROUGH_PARENTS and one["via"] is None):
+                    parents.append(at)
+        pages = {at: {page_key(row["source_url"]) for row in one["ratings"]}
+                 for at, one in enumerate(entities) if one}
+        found = problems.attempt(group_lists.relations, lists, made, own, parents, pages)
+        if found is not None and not faulty:
+            result = problems.attempt(group_lists.merge, entities, found, made, lists,
+                                      MAX_ENTITIES)
     problems.finish()
-    return entities
+    return result
 
 
 def _check_checked(raw, run_day):
@@ -749,39 +824,62 @@ def _check_checked(raw, run_day):
 
 
 def check_group(given, fields, ratings, run_day, issuer_unknown=False):
-    """Check the facts file's "group_entities" and "group_entities_checked". Return None when
-    the list is missing, else (entities, checked): checked is the page checked for an empty
-    list, else None. Raise FactsError."""
+    """Check the facts file's "group_entities", "group_entities_checked", "group_lists" and
+    "group_parent_checked". Return None when none is given, else (state, entities, checked,
+    lists, more, parent_checked): found when there is a company; not_found with checked, the
+    page checked for an empty list; not_checked when no company is given or made (only
+    lists that make none, or only group_parent_checked). An empty group_entities beside lists
+    that make companies adds nothing. Raise FactsError."""
     given = given or {}
-    if KEY not in given:
+    if not any(key in given for key in (KEY, group_lists.KEY, group_lists.PARENT_KEY)):
         if CHECKED_KEY in given:
             raise FactsError('The facts file gives "{}" without "{}": give the list too (an '
                              "empty list when you searched and found none).".format(
                                  CHECKED_KEY, KEY))
         return None
-    raw = given[KEY]
+    raw = given.get(KEY, [])
     if not isinstance(raw, list):
         raise FactsError('The facts file "{}" must be a list of entities, an empty list (with '
                          '"{}") when you searched and found none.'.format(KEY, CHECKED_KEY))
     if raw and CHECKED_KEY in given:
         raise FactsError("The facts file {} contradicts {}: you listed companies there, so "
                          "something was found. Remove {}.".format(CHECKED_KEY, KEY, CHECKED_KEY))
-    if not raw:
-        if CHECKED_KEY not in given:
-            raise FactsError('The facts file "{}" is empty: give "{}" too, {{status: not_found, '
-                             "source_url, fetched_at}}, the page you searched; leave both out if "
-                             "you could not search.".format(KEY, CHECKED_KEY))
-        return [], _check_checked(given[CHECKED_KEY], run_day)
-    if issuer_unknown:  # no relation to the Issuer can be judged: only each company itself
+    if CHECKED_KEY in given and KEY not in given:
+        raise FactsError('The facts file gives "{}" without "{}": give the list too (an '
+                         "empty list when you searched and found none).".format(
+                             CHECKED_KEY, KEY))
+    own = _own_pages(ratings)
+    problems = facts.Problems()
+    lists = (problems.attempt(group_lists.check, given[group_lists.KEY], run_day)
+             if group_lists.KEY in given else [])
+    if issuer_unknown or lists is None:  # only each company itself can be judged
         if len(raw) <= MAX_ENTITIES:
-            own = _own_pages(ratings)
-            facts.each(enumerate(raw), lambda item: _check_entity(item[1], item[0], run_day, own))
+            problems.attempt(facts.each, enumerate(raw),
+                             lambda item: _check_entity(item[1], item[0], run_day, own))
+        problems.finish()
         return None
     issuer = _issuer(fields)
-    if issuer is None:
+    if issuer is None and (raw or lists):
         raise FactsError("The facts file {}: the Issuer name is not stated, so no relation to "
                          "it can be checked. Give the Issuer name in fields first.".format(KEY))
-    return check_entities(raw, issuer, _own_pages(ratings), run_day, _aliases(given)), None
+    entities, more = check_entities(raw, issuer, own, run_day, _aliases(given), lists,
+                                    _issuer(fields, kind=True)) if raw or lists else ([], [])
+    parent = _check_parent(given.get(group_lists.PARENT_KEY), issuer, _aliases(given), entities,
+                           run_day)
+    if entities and CHECKED_KEY in given:
+        raise FactsError("The facts file {} contradicts {}: the lists in {} name companies of "
+                         "the group, so something was found. Remove {}.".format(
+                             CHECKED_KEY, KEY, group_lists.KEY, CHECKED_KEY))
+    if entities:
+        return "found", entities, None, lists, more, parent
+    if KEY in given:
+        if CHECKED_KEY not in given:
+            raise FactsError('The facts file "{}" is empty and no list in "{}" names a company: '
+                             'give "{}" too, {{status: not_found, source_url, fetched_at}}, the '
+                             "page you searched; leave both out if you could not search.".format(
+                                 KEY, group_lists.KEY, CHECKED_KEY))
+        return "not_found", [], _check_checked(given[CHECKED_KEY], run_day), lists, [], parent
+    return "not_checked", [], None, lists, [], parent
 
 
 def _the_ask(run_day):
@@ -800,17 +898,23 @@ def _the_ask(run_day):
         "{{category ({categories}), quote, date, source_url (a rating agency, NSE or BSE), "
         "fetched_at}})}}. Ratings and warnings dated {since} to {today} only; at most {most} "
         "companies and {warnings} warnings each. If you searched and found none, give an empty "
-        'list and "{checked}": {{status: not_found, source_url, fetched_at}}.').format(
+        'list and "{checked}": {{status: not_found, source_url, fetched_at}}. Give too, under '
+        '"{lists}", the list of companies each agency\'s rationale consolidates or combines, '
+        "every row: each company on it is then shown by itself, and an item for it gives only "
+        "{{name, ratings, warnings}} (an empty \"{key}\" beside lists that name companies adds "
+        "nothing). A Rating older than the 12 months is taken only as the newest one of its "
+        "agency, and counts for no signal.").format(
             key=KEY, checked=CHECKED_KEY, relations=", ".join(RELATIONS),
             categories=", ".join(CATEGORIES), since=since, today=run_day.isoformat(),
-            most=MAX_ENTITIES, warnings=MAX_WARNINGS)
+            most=MAX_ENTITIES, warnings=MAX_WARNINGS, lists=group_lists.KEY)
 
 
-def _section(run_day, state, entities=(), checked=None):
+def _section(run_day, state, entities=(), checked=None, lists=(), more=(), parent=None):
     section = {"state": state, "as_of": run_day.isoformat()}
     if clock.checked_on(run_day) is not None:  # an evidence day (clock.evidence_day)
         section["checked_on"] = clock.checked_on(run_day).isoformat()
-    section.update(entities=list(entities), checked=checked)
+    section.update(entities=list(entities), checked=checked, lists=list(lists), more=list(more),
+                   parent_checked=parent)
     return section
 
 
@@ -819,12 +923,11 @@ def collect(given, fields, ratings, run_day, issuer_unknown=False):
     Bond fields; ratings the bundle's Ratings of the Issuer; run_day the run clock."""
     found = check_group(given, fields, ratings, run_day, issuer_unknown)
     if found is None:
-        notes = [] if resolve.is_government(fields) else [_the_ask(run_day)]
-        return _section(run_day, "not_checked"), notes, []
-    entities, checked = found
-    if not entities:
-        return _section(run_day, "not_found", checked=checked), [], []
-    return _section(run_day, "found", entities), [], []
+        found = ("not_checked", [], None, [], [], None)
+    state, entities, checked, lists, more, parent = found
+    notes = [_the_ask(run_day)] if state == "not_checked" and not resolve.is_government(
+        fields) else []
+    return _section(run_day, state, entities, checked, lists, more, parent), notes, []
 
 
 def step(context):
@@ -845,11 +948,23 @@ def _signal(kind, one, item, at, row, what, about=False):
             "category": row.get("category")}
 
 
-def _entity_signals(one):
+def _cut_from_previous(row, since):
+    """True when a Rating's previous one on the same page (rule 7 of ticket 22) is two or more
+    notches higher, on a recognised instrument, and dated inside the window (since): then the
+    cut is too."""
+    previous = row.get("previous")
+    return bool(previous) and previous["rating_date"] >= since and (
+        rating_reader.instrument_key(row["instrument"]) is not None) and (
+        _read(row["rating"]).position - _read(previous["rating"]).position >= DOWNGRADE_NOTCHES)
+
+
+def _entity_signals(one, since):
+    """The signals of one company; a Rating older than the 12 months (since) counts for none."""
     found = []
     ratings = one["ratings"]
+    recent = [not is_older(row, since) for row in ratings]
     for at, row in enumerate(ratings):
-        if not rating_reader.at_least(_read(row["rating"]), DEFAULT_BELOW):
+        if recent[at] and not rating_reader.at_least(_read(row["rating"]), DEFAULT_BELOW):
             found.append(_signal("group_default_or_delay", one, "rating", at, row,
                                  "rated {} by {}".format(row["rating"],
                                                          agencies.display_name(row["agency"]))))
@@ -859,13 +974,15 @@ def _entity_signals(one):
                                  "payment delay stated", row["about_issuer"]))
     for at, row in enumerate(ratings):
         key = rating_reader.instrument_key(row["instrument"])
-        if key is None:
+        if key is None or not recent[at]:
             continue
         older = [other for other in ratings if other["agency"] == row["agency"]
                  and rating_reader.instrument_key(other["instrument"]) == key
-                 and other["rating_date"] < row["rating_date"]
+                 and _before(other, row)
                  and _read(row["rating"]).position - _read(other["rating"]).position
                  >= DOWNGRADE_NOTCHES]
+        if not older and _cut_from_previous(row, since):
+            older = [row["previous"]]
         if older:
             found.append(_signal("group_downgrade", one, "rating", at, row,
                                  "{} by {}, down from {}".format(
@@ -879,7 +996,7 @@ def _entity_signals(one):
     for at, row in enumerate(ratings):  # newest first within an agency
         newest.setdefault((row["agency"], _folded(row["instrument"])), (at, row))
     for at, row in sorted(newest.values(), key=lambda pair: pair[0]):
-        if outlook.is_negative(row["outlook_or_watch"]):
+        if recent[at] and outlook.is_negative(row["outlook_or_watch"]):
             found.append(_signal("group_negative_watch", one, "rating", at, row,
                                  "{} by {}".format(row["outlook_or_watch"],
                                                    agencies.display_name(row["agency"]))))
@@ -896,11 +1013,30 @@ def signals(section):
     warnings (never the agent's judgement): [{signal, entity, relation, via, item ("rating" or
     "warning"), at (its index in the entity's list), date, source_url, what, about_issuer}], by
     entity, then in SIGNALS order."""
-    found = []
+    found, since = [], window_start(section)
     for one in section["entities"]:
-        mine = _entity_signals(one)
+        mine = _entity_signals(one, since)
         found += sorted(mine, key=lambda s: SIGNALS.index(s["signal"]))
     return found
+
+
+def change_words(row):
+    """How a group Rating changed from its previous one on the same page, worded by the
+    script: "upgraded from ...", "downgraded from ...", "outlook was ..."; None when there is
+    no previous Rating or nothing changed."""
+    previous = row.get("previous")
+    if not previous:
+        return None
+    then = previous["rating"] + (" ({})".format(previous["outlook_or_watch"])
+                                 if previous["outlook_or_watch"] else "")
+    now, before = _read(row["rating"]).position, _read(previous["rating"]).position
+    if now != before:
+        return "{} from {} on {}".format("upgraded" if now < before else "downgraded", then,
+                                         previous["rating_date"])
+    if _folded(row["outlook_or_watch"] or "") != _folded(previous["outlook_or_watch"] or ""):
+        return "outlook was {} on {}".format(previous["outlook_or_watch"] or NOT_STATED,
+                                             previous["rating_date"])
+    return None
 
 
 def warnings_of(one):
@@ -919,38 +1055,62 @@ def host(url):
 # --- the parts of this section (analyze/part.py) -----------------------------------------------
 
 def parts(section):
-    """The group as one part: found with every page as a source, not_found with the page
-    checked, not_checked unread. Data coverage does not count it (risk.NOT_COUNTED)."""
+    """The group as one part: found with every page as a source (the lists' pages too),
+    not_found with the page checked, not_checked unread. Data coverage does not count it
+    (risk.NOT_COUNTED)."""
     sources = []
     for one in section["entities"]:
         sources.append((one["relation_source_url"], one["fetched_at"]))
         sources += [(row["source_url"], row["fetched_at"])
                     for row in one["ratings"] + one["warnings"]]
+    if section["state"] != "not_checked":
+        sources += [(one["source_url"], one["fetched_at"]) for one in section["lists"]]
     if section["checked"]:
         sources += part.page_sources(section["checked"])
+    if section["parent_checked"]:
+        sources += part.page_sources(section["parent_checked"])
     return [part.Part(KEY, TITLE, part.of_state(section["state"]), part.unique(sources))]
 
 
 # --- the bundle contract of this section: "group_entities" ---------------------------------------
 
+def _rows_as_given(row, keys):
+    raw = {key: row[key] for key in keys}
+    raw.update((key, row[key]) for key in RATING_OPTIONAL if key in row)
+    return raw
+
+
 def _as_given(one):
-    """A bundle entity as the facts file gave it, so the same checks can read it again."""
-    raw = {key: one[key] for key in ENTITY_KEYS}
-    if one["via"] is not None:
-        raw["via"] = one["via"]
-    if one["entity_quote"] is not None:
-        raw["entity_quote"] = one["entity_quote"]
-    raw["ratings"] = [{key: row[key] for key in RATING_KEYS} for row in one["ratings"]]
+    """A bundle entity as the facts file gave it, so the same checks can read it again: an
+    item with its relation quote, or, for a company the lists make, only what an item added."""
+    if one["relation_quote"] is None:
+        raw = {"name": one["name"]}
+    else:
+        raw = {key: one[key] for key in ENTITY_KEYS}
+        if one["via"] is not None:
+            raw["via"] = one["via"]
+        if one["entity_quote"] is not None:
+            raw["entity_quote"] = one["entity_quote"]
+    raw["ratings"] = [_rows_as_given(row, RATING_KEYS) for row in one["ratings"]]
     raw["warnings"] = [{key: row[key] for key in WARNING_KEYS} for row in one["warnings"]]
     return raw
 
 
+def _shaped(one):
+    return (isinstance(one, dict) and set(one) == _ENTITY_BUNDLE
+            and isinstance(one["ratings"], list) and isinstance(one["warnings"], list)
+            and all(isinstance(r, dict) and set(r) - set(RATING_OPTIONAL) == _RATING_BUNDLE
+                    for r in one["ratings"])
+            and all(isinstance(w, dict) and set(w) == _WARNING_BUNDLE for w in one["warnings"]))
+
+
 def validate(section, fields, ratings, news_section=None):
     """Check the bundle's "group_entities" against the Bond fields (the Issuer's name) and its
-    Ratings: found (entities that are exactly what the checks make of them: each relation
-    quoted, Ratings and warnings dated in the 12 months to as_of, in order, with status and
-    about_issuer as worked out), not_found (the page checked) or not_checked (nothing). Raise
-    bundle.ContractError."""
+    Ratings: found (entities that are exactly what the checks make of the lists and the items
+    again: each relation quoted or worked out from a list, every company of a list there,
+    Ratings and warnings dated in the 12 months to as_of, in order, with status and
+    about_issuer as worked out), not_found (the page checked) or not_checked (nothing). The
+    lists are as checked in every state. Raise bundle.ContractError."""
     def fail(where, reason):
         raise bundle.ContractError("Bundle: group_entities{} {}".format(where, reason))
 
@@ -967,6 +1127,12 @@ def validate(section, fields, ratings, news_section=None):
              "later checked_on, the run day)")
     if not isinstance(entities, list) or bool(entities) != (state == "found"):
         fail(".entities", "must be a list, not empty exactly when found")
+    fault = group_lists.shape_fault(section["lists"])
+    if fault:
+        fail(".lists", fault)
+    if not (isinstance(section["more"], list) and all(isinstance(one, str)
+                                                      for one in section["more"])):
+        fail(".more", "must be a list of names")
     if state == "not_found":
         if not (isinstance(checked, dict) and set(checked) == {"source_url", "fetched_at"}):
             fail(".checked", "must be the page checked: source_url and fetched_at")
@@ -976,26 +1142,36 @@ def validate(section, fields, ratings, news_section=None):
             fail(".checked", str(error))
     elif checked is not None:
         fail(".checked", "is only for a not_found section")
-    if state != "found":
-        return
     for at, one in enumerate(entities):
-        where = ".entities[{}]".format(at)
-        if not (isinstance(one, dict) and set(one) == _ENTITY_BUNDLE
-                and isinstance(one["ratings"], list) and isinstance(one["warnings"], list)
-                and all(isinstance(r, dict) and set(r) == _RATING_BUNDLE
-                        for r in one["ratings"])
-                and all(isinstance(w, dict) and set(w) == _WARNING_BUNDLE
-                        for w in one["warnings"])):
-            fail(where, "must have exactly {}, with its ratings and warnings".format(
-                ", ".join(sorted(_ENTITY_BUNDLE))))
+        if not _shaped(one):
+            fail(".entities[{}]".format(at), "must have exactly {}, with its ratings and "
+                 "warnings".format(", ".join(sorted(_ENTITY_BUNDLE))))
+    parent = section["parent_checked"]
+    if parent is not None:
+        if not (isinstance(parent, dict) and set(parent) == set(group_lists.PARENT_KEYS)
+                - {"status"}):
+            fail(".parent_checked", "must be the page read: source_url, fetched_at and saw")
+        try:
+            _check_parent(dict(parent, status="not_found"), _issuer(fields),
+                          _news_aliases(news_section), entities, run_day)
+        except FactsError as error:
+            fail(".parent_checked", str(error))
+    if not (entities or section["lists"] or section["more"]):
+        return
     issuer = _issuer(fields)
     if issuer is None:
         fail("", "needs a stated Issuer name in fields")
+    items = [_as_given(one) for one in entities
+             if one["relation_quote"] is not None or one["ratings"] or one["warnings"]]
     try:
-        again = check_entities([_as_given(one) for one in entities], issuer, _own_pages(ratings),
-                               run_day, _news_aliases(news_section))
+        lists = group_lists.check(group_lists.as_given(section["lists"]), run_day)
+        again = check_entities(items, issuer, _own_pages(ratings), run_day,
+                               _news_aliases(news_section), lists, _issuer(fields, kind=True))
     except FactsError as error:
         fail(".entities", str(error))
-    if again != entities:
+    if lists != section["lists"]:
+        fail(".lists", "must be as checked")
+    if again != (entities, section["more"]):
         fail(".entities", "must be as checked: status agent_found, about_issuer as worked out, "
-             "Ratings by agency then newest first, warnings newest first")
+             "every company of the lists with its relation and rows (listed), the parent "
+             "first, Ratings by agency then newest first, warnings newest first")

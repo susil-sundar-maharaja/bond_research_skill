@@ -696,8 +696,12 @@ class EveryNumberHasASourceTest(unittest.TestCase):
         reason = self.SCORER_DIGITS.sub("", cells[2])
         self.assertNotRegex(reason, r"\d", row)
 
+    MD_LINK = re.compile(r"\]\((https?://[^)\s]+)\)")
+
     def lines_to_check(self, text):
         head, _, rest = text.partition("## Part 1")
+        ten = rest.partition("## 10.")[2].splitlines()
+        in_earlier = False
         in_nine = False
         for line in head.splitlines():
             if not line.strip() or line.startswith("#") or line.startswith(self.HEADER_KINDS):
@@ -709,6 +713,10 @@ class EveryNumberHasASourceTest(unittest.TestCase):
             elif line.startswith("## 10."):
                 in_nine = False
             stripped = line.strip().lstrip("- ")
+            if line.startswith("#"):
+                in_earlier = line.startswith("#### Earlier Bonds")
+            if in_earlier and line.startswith("| ") and self.short_row_sourced(line, ten):
+                continue
             if not line.strip() or line.startswith("#") or stripped.startswith(
                     ("What it means:", "Why it matters:", "Searched for ")):
                 continue
@@ -722,6 +730,13 @@ class EveryNumberHasASourceTest(unittest.TestCase):
                         r"\d", re.sub(r"See section \d+\.", "", line)):
                     continue  # its only digits are the pointer to a numbered section
             yield line
+
+    def short_row_sourced(self, line, ten):
+        """A row of section 5's Earlier Bonds table is short: its links are short Markdown links
+        ([BSE](address)) and each address is in section 10 with its fetch date."""
+        links = self.MD_LINK.findall(line)
+        return bool(links) and all(any(url in held and self.FETCHED.search(held) for held in ten)
+                                   for url in links)
 
     def test_every_sourced_line_has_a_link_and_a_fetch_date(self):
         checked = 0

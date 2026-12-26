@@ -54,8 +54,16 @@ A filing the Issuer made on NSE or BSE (a corporate announcement), or a SEBI or 
 _Avoid_: red flag, disclosure breach (the skill does not judge)
 
 **Group company**
-Another company of the Issuer's group: its parent, a subsidiary, a sister company, its holding company or a group company. It is listed only when a quote on a rating agency, NSE, BSE, SEBI or RBI page names both it and the Issuer and states the relation (or, for a sister or group company, names it and a listed parent: one hop); a relation is never inferred from a shared name, and the Issuer is never its own Group company (ADR 0007). Its Ratings and warnings are shown as its own sources state them, and the script counts group signals from them; they are about the other company and never say whether this Issuer will pay.
+Another company of the Issuer's group: its parent, a subsidiary, a sister company, its holding company or a group company. It is listed only when a quote on a rating agency, NSE, BSE, SEBI or RBI page names both it and the Issuer and states the relation (or, for a sister or group company, names it and a listed parent: one hop), or when it is on a Group list; a relation is never inferred from a shared name, and the Issuer is never its own Group company (ADR 0007). Its Ratings and warnings are shown as its own sources state them, and the script counts group signals from them; they are about the other company and never say whether this Issuer will pay.
 _Avoid_: affiliate, related party, contagion (the skill does not judge)
+
+**Group list**
+A rating agency page's own list of the companies it consolidates or combines with the company it rates: an annexure such as "List of entities consolidated", or the one sentence that names them, quoted with every row and its rationale. A Group list shows the group only when it names the Issuer (a row, its heading or sentence), is on the Issuer's own rating page, or names a parent already shown (one hop); one linked only by rows "Subsidiary of <the Issuer>" shows those rows alone. Every company it shows is then a Group company, made by the script with the relation its row states ("Subsidiary of ..."), so none can be left out (ADR 0007, amended 2026-12-26 and 2026-12-27).
+_Avoid_: consolidation list, group structure (too vague)
+
+**Earlier Bond**
+Another Bond the Issuer issued before the analysed Bond, repaid or still running, listed by a depository, an exchange, SEBI or a rating agency, with its ISIN (when the source gives one), issue and maturity dates and a payment record: rows of paid (only from an NSE or BSE page), late or missed, each with the words of its page, or "Not found" (the page was checked), or "Not checked" with its reason. A payment row is about its own Bond (its ISIN in the quote, the page address or an isin_quote). A late or missed payment is also a Default history row on the same date, where the Risk score counts it; an Earlier Bond is never counted in the Risk score or Data coverage. A missing payment record does not show that a payment was made or missed. Not the same as an earlier issue (the Issuer's earlier offerings read for the Purpose checks).
+_Avoid_: old bond, previous bond, paid properly (the skill does not judge)
 
 **Default history**
 The recorded defaults and payment delays of the Issuer, oldest first, each with its date, kind (default, payment delay, or rating default) and source. A rating default is a Rating of D, taken from the Rating itself and never worked out. Found by the agent (ADR 0001); shown as published, with no judgement about cause or blame.

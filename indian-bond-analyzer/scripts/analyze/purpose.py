@@ -77,6 +77,43 @@ def _stated(issue):
             "classes": _union(issue["objects"])}
 
 
+def size_fact(section):
+    """The Bond fact issue_size the Stated purpose gives (ticket 22 Part C): its size with its
+    own source, fetch date and quote, or None when the purpose does not apply, is not found, has
+    no size or was read on a website Bond facts may not come from (resolve.BOND_FACT_HOSTS).
+    sections.py uses it only for a Bond fact the agent did not give."""
+    stated = section["stated"]
+    size = stated["issue_size"]
+    if not (section["applies"] and stated["state"] == "found" and size
+            and facts.on_sites(stated["source_url"], resolve.BOND_FACT_HOSTS)):
+        return None
+    return {"value": size["value"], "source_url": stated["source_url"],
+            "fetched_at": stated["fetched_at"], "status": "agent_found", "quote": size["quote"]}
+
+
+def check_size_tie(fields, section):
+    """The bundle contract of Part C: when the Stated purpose gives a usable size (size_fact), the
+    Bond fact issue_size is not left unstated, and one that carries the purpose's source and quote
+    carries its value. Raise bundle.ContractError."""
+    size = size_fact(section)
+    if size is None:
+        return
+    fact = fields.get("issue_size")
+    if not isinstance(fact, dict):
+        return
+    if fact["status"] in ("not_checked", "not_found"):
+        raise bundle.ContractError(
+            "Bundle: fields.issue_size is {} while the Stated purpose states the size {} on {}: "
+            "the Bond fact must take it (one issue size)".format(
+                fact["status"], size["value"], size["source_url"]))
+    if ((fact.get("source_url"), fact.get("quote")) == (size["source_url"], size["quote"])
+            and fact["value"] != size["value"]):
+        raise bundle.ContractError(
+            "Bundle: fields.issue_size carries the Stated purpose's source and quote with the "
+            "value {!r}, not the {!r} the purpose states (one issue size)".format(
+                fact["value"], size["value"]))
+
+
 def _earlier(old):
     return {"state": _STATE[old["state"]], "source_url": old["source_url"],
             "fetched_at": old["fetched_at"],

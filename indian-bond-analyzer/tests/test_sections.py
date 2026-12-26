@@ -24,7 +24,7 @@ def field(**overrides):
 # Every section key of a bundle, in the order the sections are checked.
 SECTION_KEYS = ["ratings", "rating_history", "rating_ages", "rating_comparison", "defaults", "trust_signals",
                 "stated_warnings", "issuer_filings", "financials", "issue_purpose", "news",
-                "group_entities", "data_coverage", "risk", "exchange_ratings", "searches"]
+                "group_entities", "earlier_bonds", "data_coverage", "risk", "exchange_ratings", "searches"]
 
 
 class EverySectionIsRequiredTest(unittest.TestCase):

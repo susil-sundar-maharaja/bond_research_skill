@@ -447,12 +447,13 @@ COVERAGE = (("bond_facts", "Bond facts"), ("ratings", "Ratings"),
 # signals are checks on the other sections' data, not data of their own, and the warnings the
 # agencies state are read from the Ratings' own rationales (change 2: coverage unchanged), and
 # the Issuer's exchange and regulator filings do not change it either (change 3), nor do the
-# group companies (change 4: they are other companies), nor a Rating an exchange shows (it is not
+# group companies (change 4: they are other companies), nor the Issuer's earlier Bonds (ticket
+# 22: other Bonds; a late or missed payment counts in the Default history), nor a Rating an exchange shows (it is not
 # read from the agency's own page).
 COVERAGE_PARTS = {"bond_facts": "fields", "ratings": "ratings", "defaults": "defaults",
                   "financials": "financials", "issue_purpose": "issue_purpose", "news": "news"}
 NOT_COUNTED = ("trust_signals", "stated_warnings", "issuer_filings", "group_entities",
-               "exchange_ratings")
+               "earlier_bonds", "exchange_ratings")
 NO_RATING_REASON = "No readable long-term Rating is stated, so no score is given."
 _BAD_BANDS = ("Insufficient data", "Not applicable")
 BANDS = ("Low", "Moderate", "Elevated", "High") + _BAD_BANDS

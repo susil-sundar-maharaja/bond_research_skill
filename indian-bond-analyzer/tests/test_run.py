@@ -56,7 +56,7 @@ class RunTest(unittest.TestCase):
         self.assertEqual(keys, ["isin", "created_at", "fields", "name_mismatch", "ratings", "rating_history",
                                 "rating_ages", "rating_comparison", "warnings", "notes", "defaults",
                                 "trust_signals", "stated_warnings", "issuer_filings", "financials",
-                                "issue_purpose", "news", "group_entities",
+                                "issue_purpose", "news", "group_entities", "earlier_bonds",
                                 "data_coverage", "risk", "exchange_ratings", "searches"])
 
     def test_old_python_stops_with_message_and_no_bundle(self):

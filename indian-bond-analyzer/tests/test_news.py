@@ -41,7 +41,8 @@ class NotCheckedTest(unittest.TestCase):
         # the group section reads News's short names of the Issuer (review of change 4)
         order = [one.keys for one in sections.SECTIONS]
         at = order.index(("news",))
-        self.assertEqual(order[at + 1:at + 3], [("group_entities",), ("data_coverage", "risk")])
+        self.assertEqual(order[at + 1:at + 4], [("group_entities",), ("earlier_bonds",),
+                                                ("data_coverage", "risk")])
         last = sections.SECTIONS[at]
         self.assertIs(last.step, news.step)
         self.assertIs(last.validate, news.validate)

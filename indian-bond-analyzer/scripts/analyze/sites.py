@@ -96,6 +96,8 @@ def _tried(site, one, isin, issuer):
     """(result, whether it was a visit and not a web search) of a recorded search when it was a
     try of this site with its proof, else None."""
     saw = one.get("saw")
+    if one["topic"] == "group_ratings":  # a group company's Ratings (group_lists.TOPIC)
+        return None
     if not saw or (one["result"] == "read" and saw != searches.SCRIPT_SAW["read"] and not (
             _holds_isin(saw, isin) or _names_issuer(saw, issuer))):
         return None

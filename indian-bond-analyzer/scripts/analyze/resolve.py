@@ -41,12 +41,16 @@ CHOICES = {
 # Optional facts-file keys, checked by analyze/ratings.py, analyze/history.py and
 # analyze/defaults.py, analyze/signals.py, analyze/financials.py, analyze/purpose.py and
 # analyze/news.py (news, news_names), analyze/stated_warnings.py, analyze/issuer_filings.py and
-# analyze/group.py (group_entities, group_entities_checked), analyze/exchange_ratings.py and
+# analyze/group.py (group_entities, group_entities_checked, and group_lists and
+# group_parent_checked through analyze/group_lists.py), analyze/earlier_bonds.py
+# (earlier_bonds, earlier_bonds_complete, earlier_bonds_checked), analyze/exchange_ratings.py and
 # analyze/searches.py.
 RATING_KEYS = {"rating_pages", "ratings", "rating_history", "defaults", "trust_signals",
                "stated_warnings", "issuer_filings", "issuer_filings_checked", "financials",
                "issue_purpose", "news", "news_names", "group_entities",
-               "group_entities_checked", "exchange_ratings", "searches"}
+               "group_entities_checked", "group_lists", "group_parent_checked", "earlier_bonds",
+               "earlier_bonds_complete", "earlier_bonds_checked", "exchange_ratings",
+               "searches"}
 COMPANY_ONLY_FIELDS = ("issuer_business", "issuer_ownership")
 # The Reader name of each Bond fact, in the order the report shows them.
 FACT_LABELS = {"issuer_name": "Issuer name", "issuer_type": "Issuer type",
@@ -155,7 +159,9 @@ def _given_fields(isin, found, run_day, problems):
         problem = ('The facts file must be {"isin": "...", "fields": {...}} and nothing '
                          'else but the optional "rating_pages", "ratings", "rating_history", "defaults", '
                          '"trust_signals", "stated_warnings", "issuer_filings", "issuer_filings_checked", '
-                         '"group_entities", "group_entities_checked", '
+                         '"group_entities", "group_entities_checked", "group_lists", '
+                         '"group_parent_checked", '
+                         '"earlier_bonds", "earlier_bonds_complete", "earlier_bonds_checked", '
                          '"financials", "issue_purpose", "news", "news_names", '
                          '"exchange_ratings" and "searches": '
                          '"isin" is text and "fields" is an object.')

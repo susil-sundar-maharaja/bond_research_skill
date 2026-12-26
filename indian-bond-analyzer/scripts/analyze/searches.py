@@ -44,6 +44,11 @@ TOPICS.update({
     "payment_status": ("Payment-status disclosures", "defaults", ("payment_status",)),
     "issuer_filings": ("Exchange and regulator filings", "issuer_filings", None),
     "group_entities": ("Group companies", "group_entities", None),
+    # One search of all six agencies for each group company's Ratings (ticket 22,
+    # analyze/group_lists.py); a gate of its own, never a gap of a part.
+    "group_ratings": ("Ratings of group companies", "group_entities", ("group_ratings",)),
+    # Other Bonds of the Issuer and their payments (ticket 22 Part B, analyze/earlier_bonds.py).
+    "earlier_bonds": ("Earlier Bonds", "earlier_bonds", None),
     "financials": ("Financials", "financials", None),
     "issue_purpose": ("Stated purpose", "issue_purpose", None),
     "news": ("News", "news", None)})

@@ -65,6 +65,18 @@ class StatementFaultTests(unittest.TestCase):
         self.assertIsNone(self.fault("Notional covenant breach, nilgiri branch"))
 
 
+class HypotheticalFaultTests(unittest.TestCase):
+    def fault(self, text):
+        return quoted.hypothetical_fault(quoted.plain_words(text))
+
+    def test_a_hypothetical_word_is_refused_and_a_negation_is_not(self):
+        self.assertIn("'could'", self.fault("The payment could be delayed"))
+        self.assertIsNone(self.fault("The interest was not paid on the due date"))
+
+    def test_the_month_may_is_not_hypothetical(self):
+        self.assertIsNone(self.fault("Interest remained unpaid on 1 May 2025"))
+
+
 class GroupsFaultTests(unittest.TestCase):
     GROUPS = (("covenant",), ("breach", "default"))
 

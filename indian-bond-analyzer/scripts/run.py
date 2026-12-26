@@ -144,7 +144,8 @@ def _given(found, section, part, government=False):
 
 
 def _still_to_do(data, context):
-    """The asks for the topics with no search and the websites not tried. When the facts file
+    """The asks for the topics with no search, the group's lists and the Ratings searches of its
+    companies (analyze/group_lists.py), and the websites not tried. When the facts file
     has faults, nothing about a part it gives and that is faulty, and nothing at all while the
     search record itself is faulty."""
     import report
@@ -166,6 +167,12 @@ def _still_to_do(data, context):
               or not _given(context.found, *searches.TOPICS[topic][1:], government=government)]
     if topics:
         asks.append(searches.the_ask(topics))
+    if not context.issuer_unknown and "group_entities" not in broken:
+        from analyze import group_lists
+        asks += group_lists.asks(data)
+    if "earlier_bonds" not in broken:
+        from analyze import earlier_bonds
+        asks += earlier_bonds.asks(data)
     if not context.issuer_unknown:
         named = context.fields_to_check["issuer_name"]["value"]
         cited = (list(_addresses(context.found)) + list(_rating_pages(context.found))

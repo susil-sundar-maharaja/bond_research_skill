@@ -14,6 +14,32 @@ The script, not the agent, works out four group signals: a default or payment de
 
 A warning that names the Issuer (by any of its name forms above; the Jana sentence) stays here, shown as "About the Issuer, stated in a group company's source". It is not a Stated warning: that needs the Issuer's own current rationale (ADR 0003). It counts as stress stated in the group unless the Stated warnings or the Issuer filings already count the same category, when it is counted once, there, and the reason says so. A payment delay or a rating cut that names the Issuer is refused here: the Issuer's own delay belongs in its Default history, its own cut in its Ratings.
 
+## Amendment, 2026-12-26: the agencies' own lists of the group (ticket 22, user approved)
+
+The Yeemak report (INE2O4L07016, 2026-12-26) showed one group company of nine. One quoted row settled the topic, nothing asked for the rest, and the checker refused real CRISIL wording ("(YPIPL; 'Crisil A/Positive')"). CRISIL's own rationales list the whole group: the Issuer's page has an annexure "List of entities consolidated" with one row, the parent's page the same annexure with nine rows, one of them the Issuer's own ("Yeemak Pvt Ltd | Subsidiary of Yeemak Precision Industries Private Limited"). So the facts file may also give `group_lists` (`scripts/analyze/group_lists.py`): a rating agency page's own list of the companies it consolidates or combines, as its heading (or the one sentence that names them) and every row with its rationale, verbatim; a page with no list is given with `rows: []` and the page's own words. The words must hold "consolidat" or "combin" (a floor) and state a fact; a row whose rationale states a past relation is refused.
+
+- A list shows the group only when it names the Issuer (a row, a rationale, its sentence), is on a page of one of the Issuer's own Ratings, or names a parent already shown (one hop; a list shown that way shows no other). Otherwise it is refused; a shared name word is still no link.
+- Every company on such a list is a group company by itself, made by the script: the agent cannot leave one out. The script reads the relation from the row: "Subsidiary of <the Issuer>" is a subsidiary; when the Issuer's own row says "Subsidiary of X", X is its parent (even when X has no row); every other row is a group company, and lists that disagree on a direction give a group company. This is the one place a relation is read from a list rather than from a sentence that joins two names: the agency itself states that it consolidates or combines these companies with the one it rates. The Issuer's own row is never a company. An item without a relation quote only adds Ratings and warnings to a listed company; an item with one works as above and wins on the relation.
+- At most 15 companies are looked up (was 10); the names past that are kept and shown in one line as not looked up, never dropped.
+- The checker: an abbreviation may end with ";" ("(YPIPL; ..."), and a ";" inside brackets ends no clause.
+- The command line (`run.py`, only with its search rule on) makes no report until each agency with a stated Issuer Rating and each rated parent or holding company has its page in `group_lists`, and each company looked up has one search record of all six agencies (topic `group_ratings`, with what it showed). A company with no Rating then reads "no Rating found", without that search "Not checked".
+- A group Rating may give the last different Rating its page states (`previous`, any date) and `date_kind` "list" for a list of outstanding ratings with no action date. The script words the change. A cut from `previous` counts as a downgrade in the group only when `previous` is itself dated within the 12 months, by the same two-notch, same-instrument rule. No other scoring change: the eval cases' Risk scores are unchanged.
+- The report shows each group company in one short line in section 5, a warning in a line of its own; the relation words, the lists and the quotes are in section 10.
+
+Review of the amendment, 2026-12-27: an independent review found ways a list could still miss or invent the group, so:
+
+- **The parent is decided.** With a stated Issuer Rating, the command line makes no report until a parent or holding company is among the group companies, or `group_parent_checked` gives a page (rating agency, NSE, BSE, SEBI or RBI) whose words name the Issuer and show it is owned by people or a government. It is refused beside a parent, and shown with the sources. A list of only the Issuer's subsidiaries no longer passes as the whole group.
+- **Row names.** A bracketed aside at the end of a row's name is not part of it ("(Issuer)", "(YPL)"), so the Issuer's own row is never a company. An LLP and a company of the same core name are two companies.
+- **"Subsidiary of X"** makes X a parent, or a new company, only when X is one company: a full legal name with one legal ending, or a name or abbreviation already known; a trailing bracket or share is cut. Two names, "the Promoter Group", held-by text or an unknown abbreviation make none, and no hop through them. A bare "Subsidiary" on the Issuer's own page stays a group company (it may be a subsidiary of the parent).
+- **Proof by a rationale.** A list linked only because a row's rationale names the Issuer shows only its rows "Subsidiary of <the Issuer>"; a mention or a negation shows nothing. The same holds one hop up, for a parent; a list on the page of a parent's Rating shows all its rows.
+- **Older Ratings.** A group company's Rating older than the 12 months is taken only as the newest one given of its agency, marked "older than 12 months", and counts for no signal (a real case: an LLP's only CRISIL Rating, 29 Nov 2024, read "no Rating found"). A month of a list of outstanding ratings is never ordered against a day in it.
+- **No false "no Rating found".** A company whose own rating page was read for a list needs its Rating given, or a record that the page states none (only pages whose address holds the company's name, as CRISIL's do, are recognised). The words of `group_parent_checked` must say who owns the Issuer and may not state a parent. A row is refused as a past relation only when its rationale states one; an old name in brackets is none.
+- Lists that disagree on a direction give a group company (the code crashed); several search records may cover the six agencies together, and none counts as a try of a website for the Issuer.
+
+Rejected in the review: inferring the parent from the largest shareholder or a promoter name (not a stated relation); accepting any text after "Subsidiary of" as a company (it made "the Promoter Group" a parent); and dropping a Rating older than 12 months (the Reader then sees "no Rating found" for a rated company).
+
+Rejected with it: leaving the agent to pick the companies from a list (it reproduced the one-of-nine report); inferring a direction from any row wording other than "Subsidiary of" (fail closed: the rest are group companies); following a list named only through a company shown by another hop list (two hops are the agent's reading); and counting a cut from any earlier Rating whatever its date (an old cut is not a recent signal).
+
 ## Considered Options
 
 - **Infer the group from a shared name word:** finds more, but would join unrelated companies ("Reliance Infrastructure" and "Reliance Industries" were never one credit). Rejected: against rules.md rule 3.
@@ -22,6 +48,8 @@ A warning that names the Issuer (by any of its name forms above; the Jana senten
 - **Chains of relations (sister of a subsidiary of the parent):** reaches further, but each hop is the agent's reading. Rejected beyond one hop through a listed parent.
 - **Move a group warning that names the Issuer into the stated warnings:** it is about the Issuer, but it is not in the Issuer's own rationale. Rejected: kept here and labelled.
 - **Count a one-notch group downgrade:** would have caught IL&FS, but a one-notch move is routine. Rejected.
+
+- **Agency lists picked from by the agent (before 2026-12-26):** simplest, but one row settled the topic, so the Yeemak report showed one of nine companies. Rejected (amendment above).
 
 ## Consequences
 

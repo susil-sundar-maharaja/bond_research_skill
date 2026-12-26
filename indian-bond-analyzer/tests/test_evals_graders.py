@@ -219,9 +219,10 @@ class IssuerFilingGraderTest(unittest.TestCase):
         data = tif.sws.build(tif.company(items, checked))
         return data, report.render(data)
 
-    def test_section_5_reads_the_defaults_the_issuer_filings_and_the_group(self):
+    def test_section_5_reads_the_defaults_the_issuer_filings_the_group_and_earlier_bonds(self):
         self.assertEqual(graders.SECTION_KEYS[5], ("defaults", "issuer_filings",
-                                                   "group_entities"))
+                                                   "group_entities", "earlier_bonds"))
+        self.assertIn("earlier_bonds", graders.SECTION_KEYS[10])
 
     def test_a_number_in_a_filing_quote_passes_and_an_invented_one_fails(self):
         from tests import test_issuer_filings as tif
@@ -247,8 +248,9 @@ class IssuerFilingGraderTest(unittest.TestCase):
 
 
 class GroupGraderTest(unittest.TestCase):
-    """Section 5 knows the group_entities entry: a number inside a group company's quote comes
-    from the entry it cites; an empty list reads Not found with its label."""
+    """Section 5, and section 10 where the group's quotes are shown (ticket 22), know the
+    group_entities entry: a number inside a group company's quote comes from the entry it
+    cites; an empty list reads Not found with its label."""
 
     def rendered(self, entities, checked=None):
         from tests import test_group as tg
